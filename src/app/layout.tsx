@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
+import PageTransition from "@/components/layout/PageTransition";
 import RootHeader from "@/components/layout/RootHeader";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import Consent from "@/components/analytics/Consent";
@@ -83,7 +84,9 @@ export default async function RootLayout({
     >
       <body className="h-full flex flex-col text-ink" style={{ backgroundColor: 'var(--page)' }}>
         <RootHeader hiddenHrefs={hiddenHrefs} menu={menu} />
-        <div className="flex-1 min-h-0">{children}</div>
+        <div className="flex-1 min-h-0">
+          <PageTransition>{children}</PageTransition>
+        </div>
         <JsonLd data={websiteJsonLd()} />
         <JsonLd data={organizationJsonLd()} />
         <GoogleAnalytics />
