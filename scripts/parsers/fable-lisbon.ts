@@ -1,5 +1,6 @@
 import { makeId, upsertEvents } from '../lib/upsert';
 import type { NewEvent } from '../../src/db/schema';
+import { topicTags } from '../lib/tags';
 
 const LINKTREE = 'https://linktr.ee/fablelisbon';
 
@@ -123,7 +124,8 @@ export async function run(): Promise<void> {
       imageUrl: image ?? null,
       ticketsUrl: sourceUrl,
       price: formatPrice(ev.offers),
-      tags: ['lisbon', 'books', ...(PERFORMANCE.test(title) ? ['open-mic'] : ['workshop'])],
+      // From the event itself: Fable is a bookshop, but its embroidery workshop isn't #books.
+      tags: topicTags(title, ev.description),
       sourceUrl,
       sourceName: 'Fable',
       externalId: sourceUrl.match(/(\d+)\/?$/)?.[1] ?? null,

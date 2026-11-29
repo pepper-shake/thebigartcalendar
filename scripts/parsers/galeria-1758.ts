@@ -1,5 +1,6 @@
 import { makeId, upsertEvents } from '../lib/upsert';
 import type { NewEvent } from '../../src/db/schema';
+import { topicTags } from '../lib/tags';
 
 const BASE = 'https://galeria1758.pt';
 
@@ -121,7 +122,7 @@ export async function run(): Promise<void> {
       imageUrl: p.images[0]?.src ?? null,
       ticketsUrl: p.permalink,
       price: price > 0 ? `€${Math.round(price)}` : null,
-      tags: known?.[2] ?? ['workshop', 'lisbon'],
+      tags: known?.[2] ?? topicTags(title, description),
       sourceUrl: p.permalink,
       sourceName: 'Galeria 1758',
       externalId: null,
