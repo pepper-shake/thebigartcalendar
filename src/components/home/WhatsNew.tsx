@@ -50,7 +50,7 @@ function Card({ item, lead, position }: { item: WhatsNewItem; lead: boolean; pos
       <div className={s.feedImg}>
         {event.image && (
           // eslint-disable-next-line @next/next/no-img-element -- scraped remote images, as in EventCard
-          <img src={event.image} alt={event.title} loading="lazy" />
+          <img src={event.image} alt="" loading="lazy" />
         )}
       </div>
       <div className={s.feedMeta}>
