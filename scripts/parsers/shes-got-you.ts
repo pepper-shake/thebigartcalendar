@@ -90,7 +90,9 @@ export async function collect(): Promise<NewEvent[]> {
     const { venue, city, country } = place(ev);
 
     events.push({
-      id: makeId(sourceUrl, title, startDate),
+      // Keyed on the event's own page + date, not the title: they retitle events
+      // ("Xmas Party" → "Xmas Party × Joana Harris"), which made a second row.
+      id: makeId(sourceUrl, '', startDate),
       title,
       type: 'workshop',
       startDate,
