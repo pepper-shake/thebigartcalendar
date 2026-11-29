@@ -50,7 +50,7 @@
   inset: 0;
   background-color: rgb(90 31 46 / 0.4);
 }
-.hero h1 {
+.hero .wordmark {
   position: relative;
   z-index: 1;
   color: var(--page);

@@ -118,7 +118,8 @@ export default function EventCard({ event, hideImage = false, variant = 'scheme'
             {event.image ? (
               <img
                 src={event.image}
-                alt={event.title}
+                // Decorative: the title is right above, inside the same link.
+                alt=""
                 className="w-full h-full object-cover"
                 style={isPast ? { filter: 'grayscale(1)' } : undefined}
               />

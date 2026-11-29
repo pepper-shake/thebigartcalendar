@@ -5,7 +5,7 @@ import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import EventDetail from '@/components/seo/EventDetail';
 import { Band, EventRow, PAGE_INNER } from '@/components/layout/Band';
 import JsonLd from '@/components/seo/JsonLd';
-import { getEventBySlug, getCurrentEvents } from '@/lib/events';
+import { getEventBySlug, getCurrentEvents, eventPageTitle } from '@/lib/events';
 import { eventJsonLd } from '@/lib/jsonld';
 import { typeMeta } from '@/lib/eventTypes';
 import { OG_BASE, absoluteUrl, REGION } from '@/lib/site';
@@ -24,16 +24,19 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     ? event.description.replace(/\s+/g, ' ').trim().slice(0, 155)
     : `${typeMeta(event.type).label} in ${event.city || REGION} — ${formatDateRange(event)}.`;
   const url = absoluteUrl(`/events/${slug}`);
+  // No " — The Big Art Calendar" suffix: the name + city + date already run
+  // long, and Google shows the site name separately.
+  const title = await eventPageTitle(event);
 
   return {
-    title: event.title,
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     // og:type stays 'website': Open Graph has no "event" type (Facebook
     // dropped it), and Google reads the event from the JSON-LD instead.
     openGraph: {
       ...OG_BASE,
-      title: event.title,
+      title,
       description,
       url,
       ...(event.image ? { images: [{ url: event.image }] } : {}),

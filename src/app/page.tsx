@@ -10,7 +10,7 @@ import NextDays from '@/components/home/NextDays';
 import s from '@/components/home/Home.module.css';
 import JsonLd from '@/components/seo/JsonLd';
 import SiteFooter from '@/components/layout/SiteFooter';
-import { OG_BASE, SITE_NAME, SITE_DESCRIPTION, SITE_TAGLINE, absoluteUrl } from '@/lib/site';
+import { OG_BASE, REGION, SITE_NAME, SITE_DESCRIPTION, SITE_TAGLINE, absoluteUrl } from '@/lib/site';
 
 // Regenerated at most every 10 minutes instead of on every visit: the homepage
 // gets the most traffic, and per-request DB reads are what eat Neon's compute
@@ -33,8 +33,10 @@ export default async function HomePage() {
   return (
     <div className={`${s.home} min-h-full flex flex-col`} style={{ backgroundColor: 'var(--page)' }}>
       <main className="flex-1">
-        {/* Figma "Home page" 387:2803: a full-bleed photo with the wordmark as
-            the page's h1. The fixed SiteHeader lies over its top. */}
+        {/* Figma "Home page" 387:2803: a full-bleed photo with the wordmark.
+            The fixed SiteHeader lies over its top. The wordmark is a <p>; the
+            h1 is a visually hidden description of the site, so search engines
+            read what the page is about rather than just the name. */}
         <section className={s.hero}>
           <Image
             src="/home/hero.jpg"
@@ -43,11 +45,12 @@ export default async function HomePage() {
             sizes="100vw"
             preload
           />
-          <h1 className="lowercase">
+          <h1 className="sr-only">Art events, workshops and exhibitions across {REGION}</h1>
+          <p className={`${s.wordmark} lowercase`} aria-hidden="true">
             the big
             <br />
             art calendar.
-          </h1>
+          </p>
           <p className={s.heroTagline}>
             We promote art and culture by sharing inspiring upcoming creative workshops. Join!
           </p>

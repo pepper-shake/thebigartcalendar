@@ -6,6 +6,7 @@ import { eventSlug, citySlug } from '@/lib/slug';
 import { buildPlaceMatcher, linkPlaces } from '@/lib/place-match';
 import { assignCardSchemes } from '@/lib/eventColor';
 import { sentenceCase } from '@/lib/sentenceCase';
+import { formatDateCompact } from '@/lib/format';
 
 // Read-side selectors for SEO routes. Everything funnels through getAllEvents()
 // → toArtEvent() (the curation-safe chokepoint in ARCHITECTURE.md), so hidden
@@ -54,6 +55,29 @@ export async function getCurrentEvents(): Promise<ArtEvent[]> {
  *  (past included) so old links keep resolving. */
 export async function getEventBySlug(slug: string): Promise<ArtEvent | undefined> {
   return (await getPublishedEvents()).find((e) => eventSlug(e) === slug);
+}
+
+/** The event page's <title>: "Ceramic workshop in Lisbon · 1 Dec 2026".
+ *  Many events share a name (Disco Wheel lists every slot as "Ceramic
+ *  workshop"), so the city and date make each page's title unique; the start
+ *  time is added only when another event has the same name on the same day.
+ *  " in City" is skipped when the name already says it. */
+export async function eventPageTitle(event: ArtEvent): Promise<string> {
+  const city = event.city && !event.title.toLowerCase().includes(event.city.toLowerCase()) ? ` in ${event.city}` : '';
+  const start = formatDateCompact(event.date);
+  let when = start;
+  if (event.endDate && event.endDate !== event.date) {
+    const [sy] = event.date.split('-');
+    const [ey] = event.endDate.split('-');
+    // "1 Dec – 15 Jan 2027"; keep the start year only when the years differ.
+    when = `${sy === ey ? start.replace(/ \d{4}$/, '') : start} – ${formatDateCompact(event.endDate)}`;
+  } else if (event.startTime) {
+    const twin = (await getPublishedEvents()).some(
+      (e) => e.id !== event.id && e.title === event.title && e.date === event.date,
+    );
+    if (twin) when += `, ${event.startTime}`;
+  }
+  return `${event.title}${city} · ${when}`;
 }
 
 /** Current events of a given type, start-date ascending. */

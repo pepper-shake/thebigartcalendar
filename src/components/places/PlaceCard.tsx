@@ -42,7 +42,7 @@ export default function PlaceCard({ place, upcomingCount }: { place: Place; upco
         <div className="overflow-hidden" style={{ aspectRatio: '4 / 3' }}>
           <EventImage
             candidates={[place.imageUrl, SITE_DEFAULT_IMAGE].filter((u): u is string => !!u)}
-            alt={place.name}
+            alt=""
             loading="lazy"
             className="w-full h-full object-cover"
           />
