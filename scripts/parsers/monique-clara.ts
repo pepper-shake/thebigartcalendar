@@ -1,4 +1,5 @@
 import { makeId, upsertEvents } from '../lib/upsert';
+import { listing, type Listing } from '../lib/stale';
 import type { NewEvent } from '../../src/db/schema';
 
 const BASE = 'https://www.moniqueclara.com';
@@ -71,10 +72,11 @@ function summary(description: string, title: string): string {
 }
 
 /** Fetch + build without writing (also used for dry runs). */
-export async function collect(): Promise<NewEvent[]> {
+export async function collect(skipped: string[] = []): Promise<NewEvent[]> {
   const res = await fetch(`${BASE}/products.json?limit=100`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const products: BigCartelProduct[] = await res.json();
+  if (products.length >= 100) skipped.push('products.json page full (100)');
   const workshops = products.filter(
     (p) => p.status === 'active' && p.categories.some((c) => /workshop/i.test(c.name)),
   );
@@ -125,6 +127,9 @@ export async function collect(): Promise<NewEvent[]> {
   return events;
 }
 
-export async function run(): Promise<void> {
-  await upsertEvents(await collect());
+export async function run(): Promise<Listing> {
+  const skipped: string[] = [];
+  const events = await collect(skipped);
+  await upsertEvents(events);
+  return listing('Monique Clara Studio', events, skipped);
 }

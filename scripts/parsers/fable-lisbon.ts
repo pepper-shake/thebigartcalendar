@@ -1,4 +1,5 @@
 import { makeId, upsertEvents } from '../lib/upsert';
+import { listing, type Listing } from '../lib/stale';
 import type { NewEvent } from '../../src/db/schema';
 import { topicTags } from '../lib/tags';
 
@@ -76,24 +77,27 @@ function formatPrice(offers: JsonLdEvent['offers']): string | null {
   return `€${Number.isInteger(n) ? n : n.toFixed(2)}`;
 }
 
-export async function run(): Promise<void> {
+export async function run(): Promise<Listing> {
   const res = await fetch(LINKTREE);
   if (!res.ok) throw new Error(`Linktree HTTP ${res.status}`);
   const urls = eventbriteLinks(await res.text());
 
   const today = new Date().toISOString().split('T')[0];
   const events: NewEvent[] = [];
+  const skipped: string[] = [];
 
   for (const url of urls) {
     await new Promise((r) => setTimeout(r, 300));
     const page = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
     if (!page.ok) {
       console.warn(`[Fable] ${url}: HTTP ${page.status}, skipping`);
+      skipped.push(url);
       continue;
     }
     const ev = jsonLdEvent(await page.text());
     if (!ev?.name || !ev.startDate) {
       console.warn(`[Fable] ${url}: no Event JSON-LD, skipping`);
+      skipped.push(url);
       continue;
     }
     if (/Cancelled|Postponed/i.test(ev.eventStatus ?? '')) continue;
@@ -135,4 +139,5 @@ export async function run(): Promise<void> {
 
   console.log(`[Fable] ${events.length} upcoming event(s) found via Linktree → Eventbrite`);
   await upsertEvents(events);
+  return listing('Fable', events, skipped);
 }

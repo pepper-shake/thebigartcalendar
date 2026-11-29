@@ -1,4 +1,5 @@
 import { makeId, upsertEvents } from '../lib/upsert';
+import { listing, type Listing } from '../lib/stale';
 import type { NewEvent } from '../../src/db/schema';
 
 const BASE = 'https://ajudalab.pt';
@@ -130,7 +131,7 @@ function inferYear(month: number, day: number, today: Date): number {
   return candidate < lookback ? y + 1 : y;
 }
 
-export async function run(): Promise<void> {
+export async function run(): Promise<Listing> {
   const res = await fetch(FORM_URL);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const options = extractOptions(await res.text());
@@ -139,6 +140,7 @@ export async function run(): Promise<void> {
   const today = now.toISOString().split('T')[0];
   const events: NewEvent[] = [];
   const seenDays = new Set<string>();
+  const skipped: string[] = [];
 
   for (const option of options) {
     if (!option.trim() || SKIP.test(option)) continue;
@@ -147,6 +149,7 @@ export async function run(): Promise<void> {
     const workshop = WORKSHOPS.find((w) => w.match.test(option));
     if (!d || !workshop) {
       console.warn(`[Ajuda Lab] Unparsed form option, skipping: "${option}"`);
+      skipped.push(`"${option}"`);
       continue;
     }
 
@@ -154,6 +157,7 @@ export async function run(): Promise<void> {
     const month = MONTHS[monthName.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')];
     if (!month) {
       console.warn(`[Ajuda Lab] Unknown month "${monthName}" in: "${option}"`);
+      skipped.push(`"${option}"`);
       continue;
     }
     const day = Number(dd);
@@ -209,4 +213,5 @@ export async function run(): Promise<void> {
 
   console.log(`[Ajuda Lab] ${events.length} upcoming session(s) found in registration form`);
   await upsertEvents(events);
+  return listing('Ajuda Lab', events, skipped);
 }

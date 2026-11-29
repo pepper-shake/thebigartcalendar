@@ -13,6 +13,8 @@ export function makeId(sourceUrl: string, title: string, startDate: string): str
 
 export async function upsertEvents(newEvents: NewEvent[]): Promise<void> {
   if (newEvents.length === 0) return;
+  // Dev dry runs (scripts/dev/stale-dry-run.ts) run parsers without writing.
+  if (process.env.SCRAPE_DRY_RUN) return;
   // One INSERT … ON CONFLICT can't touch the same id twice, so drop repeats
   // within a batch (last wins) instead of failing the whole source.
   newEvents = [...new Map(newEvents.map((e) => [e.id, e])).values()];
