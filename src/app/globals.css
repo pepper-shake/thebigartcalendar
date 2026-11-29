@@ -381,3 +381,33 @@
     font-weight: 300;
   }
 }
+/* Page change (PageTransition.tsx, inspired by danielamuntyan.com): the new
+   page wipes up over the old one through a soft-edged mask, 0.5s. The header
+   sits outside the transition and stays put. Off for reduced motion. */
+::view-transition-old(.page-out) {
+  animation: none;
+}
+::view-transition-new(.page-in) {
+  animation: page-wipe-up 0.5s cubic-bezier(0.27, 0, 0.51, 1) both;
+  mask-image: linear-gradient(transparent 0%, transparent 33.333%, #000 66.667%, #000 100%);
+  mask-size: 100% 300%;
+  mask-repeat: no-repeat;
+}
+@keyframes page-wipe-up {
+  from {
+    mask-position: 0% 0%;
+  }
+  to {
+    mask-position: 0% 100%;
+  }
+}
+.site-header {
+  view-transition-name: site-header;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -8,6 +8,8 @@ const CANONICAL_ORIGIN = "https://thebigartcalendar.com";
 const ALIAS_HOSTS = ["thebigartcalendar.vercel.app", "www.thebigartcalendar.com"];
 
 const nextConfig: NextConfig = {
+  // Page-change wipe (src/components/layout/PageTransition.tsx).
+  experimental: { viewTransition: true },
   async redirects() {
     return ALIAS_HOSTS.map((host) => ({
       source: "/:path*",
