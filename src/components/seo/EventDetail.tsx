@@ -61,7 +61,14 @@ const tagStyle: React.CSSProperties = {
   padding: '8px 16px',
 };
 
+const TYPE_WORDS = ['workshop', 'workshops', 'exhibition', 'gallery', 'fair', 'performance', 'auction', 'event', 'art'];
+
 export default function EventDetail({ event }: { event: ArtEvent }) {
+  // City and type tags (#lisbon, #workshop) repeat what the page already says,
+  // so only topic tags (#ceramics, #embroidery) are shown.
+  const redundant = new Set([event.city, event.country, ...TYPE_WORDS].filter(Boolean).map((x) => x!.toLowerCase()));
+  const tags = (event.tags ?? []).filter((t) => !redundant.has(t.toLowerCase()));
+
   // A finished event's image is shown in grayscale (it's kept for reference but
   // no longer promoted).
   const now = new Date();
@@ -153,9 +160,9 @@ export default function EventDetail({ event }: { event: ArtEvent }) {
             </div>
           )}
 
-          {event.tags && event.tags.length > 0 && (
+          {tags.length > 0 && (
             <div className="flex flex-wrap" style={{ gap: 8 }}>
-              {event.tags.map((t) => (
+              {tags.map((t) => (
                 <span key={t} style={tagStyle}>
                   #{t}
                 </span>

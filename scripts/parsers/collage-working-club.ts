@@ -1,5 +1,6 @@
 import { makeId, upsertEvents } from '../lib/upsert';
 import type { NewEvent } from '../../src/db/schema';
+import { topicTags } from '../lib/tags';
 import { jsonLdEvent } from './fable-lisbon';
 
 const ORGANISER = 'https://www.eventbrite.pt/o/collage-working-club-55562553233';
@@ -110,7 +111,7 @@ export async function collect(): Promise<NewEvent[]> {
       imageUrl: image ?? null,
       ticketsUrl: sourceUrl,
       price: formatPrice(l.ticket_availability),
-      tags: ['collage', 'paper', 'workshop'],
+      tags: [...new Set(['collage', ...topicTags(l.name, ev?.description)])],
       sourceUrl,
       sourceName: 'Collage Working Club',
       externalId: l.eventbrite_event_id,

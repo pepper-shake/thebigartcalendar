@@ -2,6 +2,7 @@ import { makeId, upsertEvents } from '../lib/upsert';
 import { MANUAL_EVENTS } from '../manual/events';
 import type { LinktreeLink } from '../lib/google-form';
 import type { NewEvent } from '../../src/db/schema';
+import { topicTags } from '../lib/tags';
 
 const LINKTREE = 'https://linktr.ee/amz.amazonas';
 const ORGANISER = 'Amazonas';
@@ -193,7 +194,7 @@ export async function collect(): Promise<NewEvent[]> {
             : 'Workshop at the Amazonas market, 8 Marvila, Lisbon. Details and booking at the sign-up link.',
         imageUrl: link.modifiers?.thumbnailUrl ?? null,
         ticketsUrl: link.url,
-        tags: [parsed.type, ...(parsed.type === 'fair' ? ['market'] : []), 'lisbon'],
+        tags: [...new Set([...(parsed.type === 'fair' ? ['market'] : []), ...topicTags(parsed.title)])],
         sourceUrl: link.url!,
         sourceName: ORGANISER,
         externalId: `linktree:${link.id}`,

@@ -1,9 +1,10 @@
 import { makeId, upsertEvents } from '../lib/upsert';
 import type { NewEvent } from '../../src/db/schema';
+import { topicTags } from '../lib/tags';
 
 const LISTING = 'https://shesgotyou.com/events/';
 
-// She's Got You runs workshops and gatherings for women in Lisbon. Its /events/
+// She's Got You runs workshops and gatherings for women, mostly in Lisbon. Its /events/
 // page carries a schema.org ItemList of the *upcoming* events in JSON-LD (past
 // ones stay on the page as cards but drop out of the list), each with start/end
 // (UTC offset), venue, price, image and its own page URL — so one request,
@@ -16,7 +17,7 @@ interface JsonLdEvent {
   startDate?: string;
   endDate?: string;
   eventStatus?: string;
-  location?: { name?: string };
+  location?: { name?: string; address?: { addressLocality?: string; addressCountry?: string } };
   image?: string | string[];
   offers?: { price?: string } | { price?: string }[];
   url?: string;
@@ -42,6 +43,21 @@ export function listedEvents(html: string): JsonLdEvent[] {
 function splitLocal(iso?: string): [string | null, string | null] {
   const m = iso?.match(/^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2}))?/);
   return m ? [m[1], m[2] ?? null] : [null, null];
+}
+
+// Most events are in Lisbon, but not all: "Girls Who Vibe Code: London
+// edition" (Battersea Power Station) was saved as a Lisbon event while the city
+// was hard-coded. The JSON-LD address gives an ISO country code.
+const COUNTRIES: Record<string, string> = { PT: 'Portugal', GB: 'United Kingdom', UK: 'United Kingdom' };
+
+function place(ev: JsonLdEvent): { venue: string | null; city: string; country: string } {
+  const name = ev.location?.name?.trim() ?? '';
+  // "Battersea Power Station, London" → venue + city when the address has none.
+  const [, venuePart, cityPart] = name.match(/^(.*?),\s*([^,]+)$/) ?? [null, name, null];
+  const city = ev.location?.address?.addressLocality?.trim() || cityPart?.trim() || 'Lisbon';
+  const code = ev.location?.address?.addressCountry?.trim().toUpperCase();
+  const country = code ? (COUNTRIES[code] ?? code) : city === 'London' ? 'United Kingdom' : 'Portugal';
+  return { venue: venuePart?.trim() || null, city, country };
 }
 
 function formatPrice(offers: JsonLdEvent['offers']): string | null {
@@ -71,6 +87,7 @@ export async function collect(): Promise<NewEvent[]> {
     const sourceUrl = ev.url ?? LISTING;
     const title = ev.name.trim();
     const image = Array.isArray(ev.image) ? ev.image[0] : ev.image;
+    const { venue, city, country } = place(ev);
 
     events.push({
       id: makeId(sourceUrl, title, startDate),
@@ -81,9 +98,9 @@ export async function collect(): Promise<NewEvent[]> {
       startTime,
       endTime,
       // "Meia Lua Mercearia, Lisbon" — the site gives no street address.
-      venue: ev.location?.name?.replace(/,\s*Lisbon$/i, '').trim() || null,
-      city: 'Lisbon',
-      country: 'Portugal',
+      venue,
+      city,
+      country,
       address: null,
       organiserName: 'She’s Got You',
       organiserUrl: 'https://shesgotyou.com/',
@@ -91,7 +108,7 @@ export async function collect(): Promise<NewEvent[]> {
       imageUrl: image ?? null,
       ticketsUrl: sourceUrl,
       price: formatPrice(ev.offers),
-      tags: ['lisbon', 'workshop', 'women'],
+      tags: [...new Set([...topicTags(title, ev.description), 'women'])],
       sourceUrl,
       sourceName: 'She’s Got You',
       externalId: sourceUrl.match(/\/events\/([^/]+)\/?$/)?.[1] ?? null,

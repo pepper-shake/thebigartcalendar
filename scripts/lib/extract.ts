@@ -123,7 +123,7 @@ For each event return an object with these fields:
 - imageUrl: absolute image URL or null (only if clearly an event image, not a logo)
 - ticketsUrl: booking/tickets URL or null
 - price: price string e.g. "€40", "Free", "from £15" or null
-- tags: lowercase string array or null
+- tags: 1–4 lowercase topic tags describing THIS event's medium, craft or audience (e.g. "ceramics", "embroidery", "printmaking", "writing", "kids"), taken from the event's own title and description — not from what the organiser or venue usually does. Never the city or the event type ("lisbon", "workshop", "exhibition"). null if nothing fits
 - sourceUrl: URL of the specific event page (or the listing page URL if no individual page exists)
 
 Use these defaults when the value is not found in the text:
