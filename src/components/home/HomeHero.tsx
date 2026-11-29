@@ -89,6 +89,7 @@ export default function HomeHero({ weekend, workshop }: { weekend: HeroBadge; wo
               src={c.image}
               alt=""
               fill
+              loading="eager" // above the fold; the first card is the page's LCP
               sizes="(min-width: 1024px) 370px, (min-width: 640px) 33vw, 78vw"
               className={s.heroCardImg}
             />
