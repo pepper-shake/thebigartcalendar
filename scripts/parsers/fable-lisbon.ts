@@ -37,7 +37,10 @@ interface JsonLdEvent {
 function eventbriteLinks(html: string): string[] {
   const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
   if (!m) throw new Error('Linktree __NEXT_DATA__ not found');
-  const links: LinktreeLink[] = JSON.parse(m[1])?.props?.pageProps?.account?.links ?? [];
+  const pageProps = JSON.parse(m[1])?.props?.pageProps;
+  // Linktree moved the links from pageProps.account.links to pageProps.links
+  // (seen 2026-11); read both so a shape flip back doesn't silently zero us.
+  const links: LinktreeLink[] = pageProps?.links ?? pageProps?.account?.links ?? [];
   return links
     .filter((l) => !!l.url && /eventbrite\.[a-z.]+\/e\//i.test(l.url) && !SKIP.test(l.title ?? ''))
     .map((l) => l.url!.split('?')[0]); // drop the affiliate/tracking query
