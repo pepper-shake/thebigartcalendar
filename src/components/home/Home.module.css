@@ -628,7 +628,8 @@
 
 /* Motion (inspired by danielamuntyan.com): on load the hero settles in, one
    piece after another — each fades up a few px out of a soft blur on a long
-   ease-out — and the card artwork sharpens from a blur. Further down, the
+   ease-out. Each card moves as one object (image, badge, text and button
+   together). Further down, the
    editor's-choice row and the newsletter rise in as they scroll into view
    (CSS scroll-driven animations; browsers without them just show the content).
    Pure CSS, so the server-rendered content is all there for crawlers, and
@@ -638,13 +639,6 @@
     opacity: 0;
     transform: translateY(14px);
     filter: blur(6px);
-  }
-}
-@keyframes sharpen {
-  from {
-    opacity: 0;
-    transform: scale(1.06);
-    filter: blur(16px);
   }
 }
 @keyframes rise {
@@ -674,25 +668,6 @@
   .heroCard:nth-child(3) {
     animation-delay: 0.65s;
   }
-  .heroCardImg {
-    animation: sharpen 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    animation-delay: inherit;
-  }
-  .heroCardText,
-  .heroCardCta,
-  .heroBadge {
-    animation: settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  }
-  .heroCard:nth-child(1) :is(.heroCardText, .heroCardCta, .heroBadge) {
-    animation-delay: 0.75s;
-  }
-  .heroCard:nth-child(2) :is(.heroCardText, .heroCardCta, .heroBadge) {
-    animation-delay: 0.85s;
-  }
-  .heroCard:nth-child(3) :is(.heroCardText, .heroCardCta, .heroBadge) {
-    animation-delay: 0.95s;
-  }
-
   @supports (animation-timeline: view()) {
     .label,
     .item,
