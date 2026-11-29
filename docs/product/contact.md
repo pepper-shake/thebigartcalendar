@@ -8,5 +8,29 @@
 - **Right:** the form, 620px wide, fields 40px apart. Each is an 18px Newsreader label over a 50px writing space closed by a `#9F8080` hairline (oxblood on focus); the message field is 220px tall overall. "Send" is the blush button from the header (oxblood on `#E4B6D1`, colours swap on hover).
 - `SiteFooter flush` straight after.
 
-## ⚠️ The form doesn't send anything yet
-`handleSubmit` only shows "Thank you — we'll be in touch soon." Nothing is stored or e-mailed. People who write in (including "Share your space" from [where-art-happens.md](where-art-happens.md)) are lost, so the e-mail address on the page is the only working channel. To fix this, either store messages in a table, as the newsletter does (that needs a hand-made table: see the db:push landmine in AGENTS.md), or send them with an e-mail provider.
+## Sending a message
+[ContactForm.tsx](../../src/app/contact/ContactForm.tsx) is a plain `<form>` posting to the server action [`sendContactMessage`](../../src/app/actions/contact.ts) (`useActionState`, like the newsletter), so it also works before hydration / without JS. "Share your space" requests from [where-art-happens.md](where-art-happens.md) arrive this way too.
+
+1. **Validate** name (≤200 chars), e-mail (loose format check, ≤254) and message (≤5000). Errors show inline under each field (meta 15px, oxblood, the field's line turns oxblood) and the typed values are kept. A filled honeypot field (`company`) gets a fake success and nothing is saved.
+2. **Store** the message in `contact_messages`. This row is the record. If the insert fails, the visitor sees "Something went wrong" and nothing else happens.
+3. **E-mail** it as plain text via [Resend](https://resend.com) (REST API, `RESEND_API_KEY`, Vercel Marketplace integration) to `CONTACT_TO_EMAIL` (default joyoflittlething@gmail.com), with **Reply-To set to the visitor**, so replying in Gmail answers them. On success `emailed_at` is set. If sending fails (no key, Resend error), the failure is logged, `emailed_at` stays null and the visitor still gets the thank-you.
+4. **Thank-you**: "Thank you — we'll be in touch soon." replaces the form, and the GA event `contact_submit` is sent ([analytics.md](../references/analytics.md)).
+
+**Reading messages:** check the inbox, or query `contact_messages` in Retool / `npm run db:studio`. Rows where `emailed_at IS NULL` were never e-mailed.
+
+**Sender:** `CONTACT_FROM_EMAIL` (default `The Big Art Calendar <onboarding@resend.dev>`). Resend's shared `onboarding@resend.dev` address only delivers to the e-mail of the Resend account itself. To send to any other inbox, verify the site's domain in Resend (DNS records) and set `CONTACT_FROM_EMAIL` to an address on it, e.g. `The Big Art Calendar <contact@thebigartcalendar.com>`.
+
+**Env vars** (Vercel production + preview; locally in `.env.local`): `RESEND_API_KEY` (added by the Resend integration), and optionally `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL`. Don't use `vercel env pull` to fetch them: it overwrites `.env.local` (AGENTS.md landmines). Copy the key by hand instead.
+
+The table was created by hand on 2026-11-29, not with `db:push` (which can overreach, see AGENTS.md landmines):
+
+```sql
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id serial PRIMARY KEY,
+  name text NOT NULL,
+  email text NOT NULL,
+  message text NOT NULL,
+  emailed_at timestamp with time zone,
+  created_at timestamp with time zone NOT NULL DEFAULT now()
+);
+```

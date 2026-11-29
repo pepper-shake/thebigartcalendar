@@ -129,3 +129,19 @@ textarea.input {
   font-size: 24px;
   line-height: 32px;
 }
+.send:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+/* Inline validation / send errors (not in Figma): small meta text under the
+   field, oxblood like the focus line. */
+.input[aria-invalid] {
+  border-bottom-color: var(--oxblood);
+}
+.error {
+  margin-top: 8px;
+  color: var(--oxblood);
+  font-family: var(--font-meta);
+  font-size: 15px;
+  line-height: 20px;
+}

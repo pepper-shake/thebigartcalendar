@@ -1,4 +1,4 @@
-import { pgTable, text, date, timestamp, doublePrecision, jsonb } from 'drizzle-orm/pg-core';
+import { pgTable, text, date, timestamp, doublePrecision, jsonb, serial } from 'drizzle-orm/pg-core';
 
 export const events = pgTable('events', {
   id: text('id').primaryKey(), // hash(sourceUrl + title + startDate)
@@ -97,5 +97,18 @@ export const newsletterSubscribers = pgTable('newsletter_subscribers', {
   source: text('source').notNull(),                         // where they signed up, e.g. 'home'
   consentText: text('consent_text').notNull(),              // the wording they agreed to
   status: text('status').notNull().default('subscribed'),   // 'subscribed' | 'unsubscribed'
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+// Messages from the /contact form. Each is stored first, then e-mailed to the
+// team via Resend (emailed_at stays null if the send failed, so nothing is
+// lost). Personal data — see docs/SECURITY.md. Added by hand
+// (CREATE TABLE IF NOT EXISTS), see docs/product/contact.md.
+export const contactMessages = pgTable('contact_messages', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull(),
+  message: text('message').notNull(),
+  emailedAt: timestamp('emailed_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });

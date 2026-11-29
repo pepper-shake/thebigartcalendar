@@ -57,3 +57,15 @@ Homepage newsletter sign-ups (personal data — see [SECURITY.md](../SECURITY.md
 | `consent_text` | text NOT NULL | the consent wording shown at sign-up |
 | `status` | text NOT NULL DEFAULT `'subscribed'` | `subscribed` \| `unsubscribed` |
 | `created_at` | timestamptz NOT NULL DEFAULT now() | |
+
+## `contact_messages`
+Messages from the `/contact` form (personal data, see [SECURITY.md](../SECURITY.md)). Created by hand with `CREATE TABLE IF NOT EXISTS`, not `db:push`. Flow: [product/contact.md](../product/contact.md).
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | serial PK | |
+| `name` | text NOT NULL | ≤200 chars |
+| `email` | text NOT NULL | as typed (trimmed) |
+| `message` | text NOT NULL | ≤5000 chars |
+| `emailed_at` | timestamptz | set once Resend accepted the e-mail; null = never e-mailed |
+| `created_at` | timestamptz NOT NULL DEFAULT now() | |
