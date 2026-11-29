@@ -156,17 +156,19 @@
   }
 }
 
+/* Editor's-choice card: Figma "Event card" 433:1702, variant "Small". */
 .item {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   scroll-snap-align: start;
 }
 
 .img {
+  position: relative;
   aspect-ratio: 310 / 240;
   overflow: hidden;
-  background-color: var(--page);
+  background-color: #cdc8b7;
 }
 .img img {
   display: block;
@@ -179,22 +181,63 @@
   transform: scale(1.015);
 }
 
-.meta {
+/* Month/day badge, 12px in from the image's top-left corner. */
+.dateBadge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 62px;
+  height: 62px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background-color: #f2efe4;
+  color: #5a1f2e;
   font-family: var(--font-meta);
-  font-weight: 400; /* Figma: Geist Regular (the page default is 300) */
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 18px;
+  text-align: center;
+}
+.dateBadge span:last-child {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.chip {
+  padding: 8px 12px;
+  background-color: #d3cfa0;
+  color: #514d1b;
+  font-family: var(--font-meta);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+/* Date · time and place: Geist Regular 16/18, oxblood at 50%. */
+.meta {
+  color: rgb(90 31 46 / 0.5);
+  font-family: var(--font-meta);
+  font-weight: 400; /* the page default is 300 */
   font-size: 16px;
   line-height: 18px;
 }
 
-/* Card title (Figma): Newsreader 400, 24/24, -0.48px, ink. */
+/* Card title (Figma): Newsreader Medium, 24/24, -0.48px, oxblood. */
 .title {
-  color: var(--ink);
+  color: #5a1f2e;
   font-family: var(--font-serif);
-  font-weight: 400;
+  font-weight: 500;
   font-size: 24px;
   line-height: 24px;
   letter-spacing: -0.48px;

@@ -45,9 +45,10 @@ const geistMono = Geist_Mono({
 // The one content face: a light, high-contrast serif (Style Reference 1 —
 // Newsreader stands in for the commercial Times Now). Geist is kept for small
 // meta lines and chips, as in the Figma cards. 400 is for the header panels'
-// card titles and links (Figma "Header" 415:2859).
+// card titles and links (Figma "Header" 415:2859); 500 for the calendar card
+// titles (Figma "Event card" 433:1702).
 const newsreader = Newsreader({
-  weight: ["300", "400", "600"],
+  weight: ["300", "400", "500", "600"],
   style: ["normal", "italic"],
   subsets: ["latin"],
   variable: "--font-serif",
