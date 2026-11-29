@@ -18,9 +18,19 @@
 
 **Reading messages:** check the inbox, or query `contact_messages` in Retool / `npm run db:studio`. Rows where `emailed_at IS NULL` were never e-mailed.
 
-**Sender:** `CONTACT_FROM_EMAIL` (default `The Big Art Calendar <onboarding@resend.dev>`). Resend's shared `onboarding@resend.dev` address only delivers to the e-mail of the Resend account itself. To send to any other inbox, verify the site's domain in Resend (DNS records) and set `CONTACT_FROM_EMAIL` to an address on it, e.g. `The Big Art Calendar <contact@thebigartcalendar.com>`.
+**Sender:** `contact@thebigartcalendar.com` (the domain comes from `RESEND_EMAIL_DOMAIN`; override the whole address with `CONTACT_FROM_EMAIL`). Resend refuses to send from a domain until it is verified. Until then every send fails with a 403 and messages are only stored.
 
-**Env vars** (Vercel production + preview; locally in `.env.local`): `RESEND_API_KEY` (added by the Resend integration), and optionally `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL`. Don't use `vercel env pull` to fetch them: it overwrites `.env.local` (AGENTS.md landmines). Copy the key by hand instead.
+**Resend setup** (2026-11-29): Vercel Marketplace integration "Resend email", Free plan, team `anushka-s-projects15`, connected to production, preview and development. Domain `thebigartcalendar.com`, region `eu-west-1`. The domain is verified by three DNS records at Imena.ua (the domain's DNS host, see [domain-setup.md](../references/domain-setup.md)). Copy the exact values from the Resend dashboard (Vercel → Integrations → Resend → open in Resend → Domains):
+
+| Type | Name | Value |
+|---|---|---|
+| TXT | `resend._domainkey` | the DKIM key `p=MIGf…` |
+| CNAME | `send` | `send.forge.rmta.net` |
+| CNAME | `rsend` | `rsend-euw1.forge.rmta.net` |
+
+These don't touch the existing MX (mail.imena.com.ua) or the Search Console TXT record. After adding them, press "Verify" in Resend.
+
+**Env vars** (set on Vercel by the integration): `RESEND_API_KEY`, `RESEND_EMAIL_DOMAIN`; optional `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL`. Locally, put `RESEND_API_KEY` in `.env.local`. Don't run `vercel env pull` straight into `.env.local`: it overwrites the file (AGENTS.md landmines). Pull to another file (`vercel env pull /tmp/x.env`) and copy the line.
 
 The table was created by hand on 2026-11-29, not with `db:push` (which can overreach, see AGENTS.md landmines):
 

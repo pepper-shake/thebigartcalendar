@@ -19,11 +19,13 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME = 200;
 const MAX_MESSAGE = 5000;
 
-// Where messages go. The sender must be on a domain verified in Resend;
-// until one is, Resend's shared onboarding address only delivers to the
-// Resend account's own e-mail. See docs/product/contact.md.
+// Where messages go. The sender must be on the domain verified in Resend
+// (RESEND_EMAIL_DOMAIN, set by the Vercel integration); Resend refuses
+// anything else. See docs/product/contact.md.
 const TO = process.env.CONTACT_TO_EMAIL || 'joyoflittlething@gmail.com';
-const FROM = process.env.CONTACT_FROM_EMAIL || 'The Big Art Calendar <onboarding@resend.dev>';
+const FROM =
+  process.env.CONTACT_FROM_EMAIL ||
+  `The Big Art Calendar <contact@${process.env.RESEND_EMAIL_DOMAIN || 'thebigartcalendar.com'}>`;
 
 /** Saves a /contact message, then e-mails it to the team. The row is the
  *  record: if the e-mail fails, the visitor still gets a thank-you and the
