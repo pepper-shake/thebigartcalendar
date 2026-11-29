@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import TypeLandingPage from '@/components/seo/TypeLandingPage';
 import { requireTypeBySlug } from '@/lib/eventTypes';
-import { absoluteUrl, REGION, SITE_NAME } from '@/lib/site';
+import { OG_BASE, absoluteUrl, REGION, SITE_NAME } from '@/lib/site';
 
 export const revalidate = 3600;
 
@@ -12,10 +12,10 @@ export const metadata: Metadata = {
   description: `${meta.blurb} Browse upcoming ${meta.plural.toLowerCase()} on ${SITE_NAME}.`,
   alternates: { canonical: absoluteUrl(`/${meta.slug}`) },
   openGraph: {
+    ...OG_BASE,
     title: `${meta.plural} in ${REGION}`,
     description: meta.blurb,
     url: absoluteUrl(`/${meta.slug}`),
-    siteName: SITE_NAME,
   },
 };
 

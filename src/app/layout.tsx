@@ -5,7 +5,7 @@ import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import Consent from "@/components/analytics/Consent";
 import JsonLd from "@/components/seo/JsonLd";
 import { websiteJsonLd, organizationJsonLd } from "@/lib/jsonld";
-import { SITE_NAME, SITE_DESCRIPTION, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { OG_BASE, SITE_NAME, SITE_DESCRIPTION, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { EVENT_TYPES } from "@/lib/eventTypes";
 import { listActiveTypes } from "@/lib/events";
 import { getHeaderMenu, EMPTY_MENU, type HeaderMenu } from "@/lib/headerMenu";
@@ -61,18 +61,12 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
-    description: SITE_DESCRIPTION,
-    url: SITE_URL,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
-    description: SITE_DESCRIPTION,
-  },
+  // No title/description/url here: pages that don't set `openGraph` inherit
+  // this, and Next fills og:title/description from the page's own metadata.
+  // Twitter likewise only sets the card; Next copies the page's og:title,
+  // description and image into the twitter: tags.
+  openGraph: OG_BASE,
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({

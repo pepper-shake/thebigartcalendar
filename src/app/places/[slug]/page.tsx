@@ -9,7 +9,7 @@ import InstagramPosts from '@/components/places/InstagramPosts';
 import { placeInstagramPosts } from '@/lib/place-instagram-posts';
 import { getPlaceBySlug, categoryLabel } from '@/lib/places';
 import { placeJsonLd } from '@/lib/jsonld';
-import { absoluteUrl, SITE_NAME } from '@/lib/site';
+import { OG_BASE, absoluteUrl, SITE_NAME } from '@/lib/site';
 import { todayISO } from '@/lib/events';
 import { type ArtEvent } from '@/types';
 
@@ -42,11 +42,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description,
     alternates: { canonical: url },
     openGraph: {
+      ...OG_BASE,
       title,
       description,
       url,
-      siteName: SITE_NAME,
-      images: place.imageUrl ? [{ url: place.imageUrl }] : undefined,
+      ...(place.imageUrl ? { images: [{ url: place.imageUrl }] } : {}),
     },
   };
 }

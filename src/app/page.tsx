@@ -10,7 +10,7 @@ import NextDays from '@/components/home/NextDays';
 import s from '@/components/home/Home.module.css';
 import JsonLd from '@/components/seo/JsonLd';
 import SiteFooter from '@/components/layout/SiteFooter';
-import { SITE_NAME, SITE_DESCRIPTION, SITE_TAGLINE, absoluteUrl } from '@/lib/site';
+import { OG_BASE, SITE_NAME, SITE_DESCRIPTION, SITE_TAGLINE, absoluteUrl } from '@/lib/site';
 
 // Regenerated at most every 10 minutes instead of on every visit: the homepage
 // gets the most traffic, and per-request DB reads are what eat Neon's compute
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title: { absolute: `${SITE_NAME} — ${SITE_TAGLINE}` },
   description: SITE_DESCRIPTION,
   alternates: { canonical: absoluteUrl('/') },
-  openGraph: { url: absoluteUrl('/') },
+  openGraph: { ...OG_BASE, url: absoluteUrl('/') },
 };
 
 export default async function HomePage() {

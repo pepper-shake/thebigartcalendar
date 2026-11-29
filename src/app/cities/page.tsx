@@ -3,6 +3,8 @@ import Link from 'next/link';
 import PageShell from '@/components/seo/PageShell';
 import PageHeading from '@/components/seo/PageHeading';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import JsonLd from '@/components/seo/JsonLd';
+import { linkListJsonLd } from '@/lib/jsonld';
 import { listCities } from '@/lib/events';
 import { absoluteUrl, REGION, REGION_ADJECTIVE, SITE_NAME } from '@/lib/site';
 
@@ -19,6 +21,9 @@ export default async function CitiesPage() {
 
   return (
     <PageShell wide>
+      {cities.length > 0 && (
+        <JsonLd data={linkListJsonLd(cities.map((c) => ({ name: c.name, path: `/cities/${c.slug}` })))} />
+      )}
       <Breadcrumbs
         items={[
           { name: 'Calendar', href: '/calendar' },

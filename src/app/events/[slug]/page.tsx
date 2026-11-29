@@ -8,7 +8,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import { getEventBySlug, getCurrentEvents } from '@/lib/events';
 import { eventJsonLd } from '@/lib/jsonld';
 import { typeMeta } from '@/lib/eventTypes';
-import { absoluteUrl, REGION, SITE_NAME } from '@/lib/site';
+import { OG_BASE, absoluteUrl, REGION } from '@/lib/site';
 import { formatDateRange } from '@/lib/format';
 
 export const revalidate = 3600;
@@ -29,13 +29,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: event.title,
     description,
     alternates: { canonical: url },
+    // og:type stays 'website': Open Graph has no "event" type (Facebook
+    // dropped it), and Google reads the event from the JSON-LD instead.
     openGraph: {
-      type: 'article',
+      ...OG_BASE,
       title: event.title,
       description,
       url,
-      siteName: SITE_NAME,
-      images: event.image ? [{ url: event.image }] : undefined,
+      ...(event.image ? { images: [{ url: event.image }] } : {}),
     },
   };
 }

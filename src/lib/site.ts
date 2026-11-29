@@ -24,3 +24,22 @@ export const SITE_DESCRIPTION = `Discover art events across ${REGION} — exhibi
 export function absoluteUrl(path = '/'): string {
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 }
+
+/** Social preview (og:image) for pages without their own picture: the homepage
+ *  hero cropped to 1200×630 with the wordmark (public/og-default.jpg). */
+export const DEFAULT_OG_IMAGE = {
+  url: '/og-default.jpg',
+  width: 1200,
+  height: 630,
+  alt: `${SITE_NAME} — ${SITE_TAGLINE}`,
+};
+
+/** Base for every page's `openGraph`. Next merges metadata shallowly, so a page
+ *  that sets `openGraph` drops the root layout's — spread this in to keep the
+ *  type, site name and default image. og:title/description fall back to the
+ *  page's own title/description when left out. */
+export const OG_BASE = {
+  type: 'website' as const,
+  siteName: SITE_NAME,
+  images: [DEFAULT_OG_IMAGE],
+};

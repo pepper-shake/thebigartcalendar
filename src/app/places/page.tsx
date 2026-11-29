@@ -3,6 +3,8 @@ import Link from 'next/link';
 import PageShell from '@/components/seo/PageShell';
 import PageHeading from '@/components/seo/PageHeading';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import JsonLd from '@/components/seo/JsonLd';
+import { linkListJsonLd } from '@/lib/jsonld';
 import PlaceCard from '@/components/places/PlaceCard';
 import { listPlaces, categoryLabel } from '@/lib/places';
 import { citySlug } from '@/lib/slug';
@@ -64,6 +66,9 @@ export default async function PlacesPage({ searchParams }: Props) {
 
   return (
     <PageShell wide>
+      {shown.length > 0 && (
+        <JsonLd data={linkListJsonLd(shown.map((s) => ({ name: s.place.name, path: `/places/${s.place.slug}` })))} />
+      )}
       <Breadcrumbs
         items={[
           { name: 'Calendar', href: '/calendar' },

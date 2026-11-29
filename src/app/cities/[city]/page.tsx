@@ -7,7 +7,7 @@ import EventList from '@/components/seo/EventList';
 import JsonLd from '@/components/seo/JsonLd';
 import { getEventsByCitySlug } from '@/lib/events';
 import { itemListJsonLd } from '@/lib/jsonld';
-import { absoluteUrl, SITE_NAME } from '@/lib/site';
+import { OG_BASE, absoluteUrl, SITE_NAME } from '@/lib/site';
 
 export const revalidate = 3600;
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, siteName: SITE_NAME },
+    openGraph: { ...OG_BASE, title, description, url },
   };
 }
 
