@@ -186,7 +186,8 @@ export default function SiteHeader({
         </div>
 
         {/* Panels stay in the HTML (hidden until opened), so their links are
-            crawlable from every page. */}
+            crawlable from every page. `data-nosnippet` keeps Google from using
+            their blurbs as the search snippet for whatever page they sit on. */}
         {(Object.keys(PANELS) as PanelKey[]).map((key) => {
           const p = PANELS[key];
           return (
@@ -196,6 +197,7 @@ export default function SiteHeader({
               aria-label={p.label}
               className="site-header-panel"
               hidden={active !== key}
+              data-nosnippet
             >
               <div className="site-header-panel-intro">
                 <p>{p.blurb}</p>
