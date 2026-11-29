@@ -1,12 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-
-const inputStyle = {
-  fontFamily: 'var(--font-serif)',
-  fontWeight: 300,
-  fontSize: 16,
-} as const;
+import s from './Contact.module.css';
 
 export default function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
@@ -18,88 +13,35 @@ export default function ContactForm() {
   };
 
   if (submitted) {
-    return (
-      <p
-        className="text-ink"
-        style={{ fontFamily: 'var(--font-serif)', fontWeight: 300, fontSize: 18, lineHeight: '28px' }}
-      >
-        Thank you — we&apos;ll be in touch soon.
-      </p>
-    );
+    return <p className={s.thanks}>Thank you — we&apos;ll be in touch soon.</p>;
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="name"
-          className="text-ink"
-          style={{ ...inputStyle, fontSize: 16, fontStyle: 'italic' }}
-        >
+    <form onSubmit={handleSubmit} className={s.form}>
+      <div className={s.field}>
+        <label htmlFor="name" className={s.label}>
           Name
         </label>
-        <input
-          id="name"
-          name="name"
-          type="text"
-          required
-          autoComplete="name"
-          className="w-full bg-transparent border-b border-ink/30 focus:border-ink outline-none py-2 text-ink transition-colors"
-          style={inputStyle}
-        />
+        <input id="name" name="name" type="text" required autoComplete="name" className={s.input} />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="email"
-          className="text-ink"
-          style={{ ...inputStyle, fontSize: 16, fontStyle: 'italic' }}
-        >
+      <div className={s.field}>
+        <label htmlFor="email" className={s.label}>
           Email
         </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          className="w-full bg-transparent border-b border-ink/30 focus:border-ink outline-none py-2 text-ink transition-colors"
-          style={inputStyle}
-        />
+        <input id="email" name="email" type="email" required autoComplete="email" className={s.input} />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="message"
-          className="text-ink"
-          style={{ ...inputStyle, fontSize: 16, fontStyle: 'italic' }}
-        >
+      <div className={s.field}>
+        <label htmlFor="message" className={s.label}>
           Message
         </label>
-        <textarea
-          id="message"
-          name="message"
-          required
-          rows={5}
-          className="w-full bg-transparent border-b border-ink/30 focus:border-ink outline-none py-2 text-ink resize-none transition-colors"
-          style={inputStyle}
-        />
+        <textarea id="message" name="message" required className={s.input} />
       </div>
 
-      <div>
-        <button
-          type="submit"
-          className="bg-ink text-page px-6 py-[18px] hover:bg-ink/10 hover:text-ink transition-colors duration-[250ms] ease-out"
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontWeight: 300,
-            fontSize: 32,
-            lineHeight: 1.1,
-          }}
-        >
-          Send
-        </button>
-      </div>
+      <button type="submit" className={s.send}>
+        Send
+      </button>
     </form>
   );
 }

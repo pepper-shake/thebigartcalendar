@@ -1,0 +1,131 @@
+/* Contact page (Figma "Contact" 448:3139 → 448:3256): an intro column on the
+   left (title, two lines of copy, the e-mail address) and the form on the
+   right (620px), side by side from 1024px, stacked below. Oxblood on cream. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding: 32px 24px 64px;
+  color: var(--oxblood);
+}
+@media (min-width: 768px) {
+  .section {
+    padding: 82px 42px 50px; /* 32px under the header, then Figma's 50px */
+  }
+}
+@media (min-width: 1024px) {
+  .section {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 42px;
+  }
+}
+
+/* Intro (448:3265): 24px apart. */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.title {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 42px;
+  line-height: 48px;
+  letter-spacing: -0.02em;
+}
+.lead {
+  max-width: 497px;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(20px, 1.7vw, 24px);
+  line-height: 1.3334; /* 32px at 24px */
+  letter-spacing: -0.01em;
+}
+.email {
+  align-self: flex-start;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 22px;
+  letter-spacing: 0.04em;
+}
+.email:hover {
+  opacity: 0.6;
+}
+
+/* Form (448:3272): fields 40px apart; each is an 18px label over a 50px
+   writing space closed by a #9F8080 hairline; the message field is 220px
+   tall overall. */
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 40px;
+  width: 100%;
+}
+@media (min-width: 1024px) {
+  .form {
+    flex: 0 1 620px;
+  }
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.label {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 18px;
+  line-height: 18px;
+  letter-spacing: -0.02em;
+}
+.input {
+  width: 100%;
+  height: 51px; /* 50px space + the 1px line */
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #9f8080;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  outline: none;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 18px;
+  transition: border-color 0.2s ease;
+}
+.input:focus {
+  border-bottom-color: var(--oxblood);
+}
+textarea.input {
+  height: 202px; /* 220px with the label */
+  padding-top: 16px;
+  resize: none;
+  line-height: 1.4;
+}
+/* "button s" (448:3276): the header's blush button — oxblood on blush,
+   colours swap on hover. */
+.send {
+  padding: 10px 14px;
+  background-color: #e4b6d1;
+  color: var(--oxblood);
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 18px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.send:hover,
+.send:focus-visible {
+  background-color: var(--oxblood);
+  color: #e4b6d1;
+}
+.thanks {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 24px;
+  line-height: 32px;
+}
