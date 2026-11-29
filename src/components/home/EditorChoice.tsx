@@ -24,7 +24,7 @@ function Item({ event, position }: { event: ArtEvent; position: number }) {
       <div className={s.img}>
         {event.image && (
           // eslint-disable-next-line @next/next/no-img-element -- scraped remote images, as in EventCard
-          <img src={event.image} alt={event.title} />
+          <img src={event.image} alt="" />
         )}
       </div>
       <div>

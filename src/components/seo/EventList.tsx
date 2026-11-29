@@ -3,12 +3,18 @@ import { ArtEvent } from '@/types';
 import { EventImage } from '@/components/events/EventImage';
 import { eventSlug } from '@/lib/slug';
 import { formatDateRange } from '@/lib/format';
+import { MONTH_NAMES } from '@/lib/calendarUtils';
+import { todayISO } from '@/lib/events';
 import { typeMeta } from '@/lib/eventTypes';
 import { getCardScheme } from '@/lib/eventColor';
 
 
 // Server-rendered grid of real <a> links to event pages — the crawlable path
-// from city/type hubs to individual events.
+// from city/type hubs to individual events. Grouped under an <h2> per month
+// ("December 2026"), each card title an <h3>, so the page has an outline
+// instead of one flat run of headings. Events already running (started in an
+// earlier month) sit under the current month. Card images have empty alt: the
+// title is right next to them inside the same link.
 export default function EventList({ events }: { events: ArtEvent[] }) {
   if (events.length === 0) {
     return (
@@ -21,6 +27,34 @@ export default function EventList({ events }: { events: ArtEvent[] }) {
     );
   }
 
+  const thisMonth = todayISO().slice(0, 7);
+  const months = new Map<string, ArtEvent[]>();
+  for (const e of events) {
+    const key = e.date.slice(0, 7) < thisMonth ? thisMonth : e.date.slice(0, 7);
+    months.set(key, [...(months.get(key) ?? []), e]);
+  }
+
+  return (
+    <div className="flex flex-col gap-10">
+      {[...months.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, list]) => (
+          <section key={key} aria-labelledby={`month-${key}`}>
+            <h2
+              id={`month-${key}`}
+              className="mb-4"
+              style={{ fontFamily: 'var(--font-serif)', fontWeight: 300, fontSize: 32, lineHeight: '40px' }}
+            >
+              {MONTH_NAMES[Number(key.slice(5, 7)) - 1]} {key.slice(0, 4)}
+            </h2>
+            <EventGrid events={list} />
+          </section>
+        ))}
+    </div>
+  );
+}
+
+function EventGrid({ events }: { events: ArtEvent[] }) {
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {events.map((e) => {
@@ -41,7 +75,7 @@ export default function EventList({ events }: { events: ArtEvent[] }) {
                   <time dateTime={e.date}>{formatDateRange(e)}</time>
                 </div>
 
-                <h2
+                <h3
                   className="line-clamp-2"
                   style={{
                     fontFamily: 'var(--font-serif)',
@@ -52,12 +86,12 @@ export default function EventList({ events }: { events: ArtEvent[] }) {
                   }}
                 >
                   {e.title}
-                </h2>
+                </h3>
 
                 <div className="overflow-hidden" style={{ aspectRatio: '4 / 3' }}>
                   <EventImage
                     candidates={e.imageCandidates ?? []}
-                    alt={e.title}
+                    alt=""
                     loading="lazy"
                     className="w-full h-full object-cover"
                   />

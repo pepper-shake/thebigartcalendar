@@ -1,6 +1,7 @@
 import { makeId, upsertEvents } from '../lib/upsert';
 import { listing, type Listing } from '../lib/stale';
 import type { NewEvent } from '../../src/db/schema';
+import { topicTags } from '../lib/tags';
 
 const LINKTREE = 'https://linktr.ee/fablelisbon';
 
@@ -38,7 +39,10 @@ interface JsonLdEvent {
 function eventbriteLinks(html: string): string[] {
   const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
   if (!m) throw new Error('Linktree __NEXT_DATA__ not found');
-  const links: LinktreeLink[] = JSON.parse(m[1])?.props?.pageProps?.account?.links ?? [];
+  const pageProps = JSON.parse(m[1])?.props?.pageProps;
+  // Linktree moved the links from pageProps.account.links to pageProps.links
+  // (seen 2026-11); read both so a shape flip back doesn't silently zero us.
+  const links: LinktreeLink[] = pageProps?.links ?? pageProps?.account?.links ?? [];
   return links
     .filter((l) => !!l.url && /eventbrite\.[a-z.]+\/e\//i.test(l.url) && !SKIP.test(l.title ?? ''))
     .map((l) => l.url!.split('?')[0]); // drop the affiliate/tracking query
@@ -124,7 +128,8 @@ export async function run(): Promise<Listing> {
       imageUrl: image ?? null,
       ticketsUrl: sourceUrl,
       price: formatPrice(ev.offers),
-      tags: ['lisbon', 'books', ...(PERFORMANCE.test(title) ? ['open-mic'] : ['workshop'])],
+      // From the event itself: Fable is a bookshop, but its embroidery workshop isn't #books.
+      tags: topicTags(title, ev.description),
       sourceUrl,
       sourceName: 'Fable',
       externalId: sourceUrl.match(/(\d+)\/?$/)?.[1] ?? null,

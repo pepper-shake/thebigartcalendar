@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { makeId, upsertEvents } from '../lib/upsert';
 import type { NewEvent } from '../../src/db/schema';
+import { topicTags } from '../lib/tags';
 
 const SITE = 'https://peanut-blu.carrd.co';
 const INSTAGRAM = 'https://www.instagram.com/peanut.blu/';
@@ -107,7 +108,7 @@ export async function collect(): Promise<NewEvent[]> {
         imageUrl: imageFor(r.title, photos, schedule.url),
         ticketsUrl: INSTAGRAM,
         price: null,
-        tags: ['workshop', 'crafts', 'lisbon'],
+        tags: topicTags(r.title).length ? topicTags(r.title) : ['crafts'],
         sourceUrl: SITE,
         sourceName: 'Peanut Blu',
         externalId: null,

@@ -16,6 +16,13 @@ export function formatDateShort(dateStr: string): string {
   return `${MONTH_ABBR[m - 1]} ${d}, ${y}`;
 }
 
+/** "2026-12-01" → "1 Dec 2026". Falls back to the raw string if malformed. */
+export function formatDateCompact(dateStr: string): string {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!y || !m || !d) return dateStr;
+  return `${d} ${MONTH_ABBR[m - 1]} ${y}`;
+}
+
 /** Single date, or "start – end" for multi-day events. */
 export function formatDateRange(e: { date: string; endDate?: string }): string {
   if (e.endDate && e.endDate !== e.date) {
