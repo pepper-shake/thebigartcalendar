@@ -38,11 +38,12 @@ export default function RootHeader({ hiddenHrefs = [], menu }: { hiddenHrefs?: s
     );
   }
 
-  // Every other page: the site header (SiteHeader), over the hero photo on
-  // the homepage, a cream bar everywhere else.
+  // Every other page: the site header (SiteHeader), the cream bar — the
+  // homepage included since its hero moved onto the cream page (its
+  // `overHero` gradient variant is kept but unused).
   return (
     <>
-      <SiteHeader onOpenMenu={() => setIsMenuOpen(true)} overHero={pathname === '/'} pathname={pathname} menu={menu} />
+      <SiteHeader onOpenMenu={() => setIsMenuOpen(true)} pathname={pathname} menu={menu} />
       <MenuPanel isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} hiddenHrefs={hiddenHrefs} />
     </>
   );

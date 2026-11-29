@@ -29,55 +29,176 @@
   padding: 0 var(--site-gap);
 }
 
-/* Hero: full-bleed photo under a 40% oxblood wash, the two-line wordmark
-   (Newsreader 300, 82/76 at desktop) centred on it. 811px tall at 1440. The
-   fixed homepage header lies over its top. */
+/* Hero (Figma "Home page" 441:2979): on the cream page under the Default
+   header — a two-line headline (Newsreader 72/64, oxblood; line one 300, "when
+   you" 300, "make art" 500 italic), 42px down the "Start exploring →" button,
+   110px down three 370×484 cards, 26px apart. 110px under the header, 70px
+   above Editor's choice. */
 .hero {
-  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  height: clamp(440px, 85svh, 811px);
-  overflow: hidden;
-  background-color: #5a1f2e;
-}
-.hero img {
-  object-fit: cover;
-}
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-color: rgb(90 31 46 / 0.4);
-}
-.hero .wordmark {
-  position: relative;
-  z-index: 1;
-  color: var(--page);
-  font-family: var(--font-serif);
-  font-weight: 300;
-  font-size: clamp(52px, 5.7vw, 82px);
-  line-height: 0.927;
-  letter-spacing: -0.02em;
+  padding: clamp(48px, 7.6vw, 110px) var(--site-gap) clamp(40px, 4.9vw, 70px);
+  color: var(--oxblood);
   text-align: center;
 }
-/* Tagline in the hero's bottom-left corner (Figma 417:4423): Newsreader 300
-   italic 52/64, cream, 858px wide, in from the left and bottom by the page
-   gutter. */
-.heroTagline {
-  position: absolute;
-  z-index: 1;
-  left: var(--site-gap);
-  right: var(--site-gap);
-  bottom: var(--site-gap);
-  max-width: 858px;
-  color: var(--page);
+.heroTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 901px;
   font-family: var(--font-serif);
   font-weight: 300;
-  font-style: italic;
-  font-size: clamp(28px, 3.6vw, 52px);
-  line-height: 1.23;
+  font-size: clamp(42px, 5vw, 72px);
+  line-height: 0.889; /* 64px at 72px */
   letter-spacing: -0.02em;
+}
+.heroLine {
+  display: block;
+}
+.heroTitle em {
+  font-weight: 500;
+  font-style: italic;
+}
+/* "button m" (Figma 435:2702): oxblood, blush Geist 22/22, 28×18 padding,
+   10px to a 22px arrow. */
+.heroCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(28px, 2.9vw, 42px);
+  padding: 18px 28px;
+  background-color: var(--oxblood);
+  color: #e4b6d1;
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 22px;
+  transition: opacity 0.2s ease;
+}
+.heroCta:hover {
+  opacity: 0.85;
+}
+.heroCta img {
+  flex: none;
+}
+
+/* Cards (Figma "Event card" 438:2892): the image fills the card (its lower
+   part fades to cream in the artwork); title, lead and a white "button s"
+   sit at the foot, 16px in. Below 900px: a sideways row of cards (78vw,
+   370px at most); three across from 900px. */
+.heroCards {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78vw, 370px);
+  gap: 16px;
+  width: calc(100% + var(--site-gap) * 2);
+  margin-top: clamp(48px, 7.6vw, 110px);
+  padding: 0 var(--site-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--site-gap);
+  scrollbar-width: none;
+  text-align: left;
+}
+.heroCards::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 900px) {
+  .heroCards {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(3, minmax(0, 370px));
+    justify-content: center;
+    gap: 26px;
+    width: 100%;
+    padding: 0;
+    overflow: visible;
+  }
+}
+.heroCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 16px;
+  aspect-ratio: 370 / 484;
+  padding: 16px;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+.heroCardImg {
+  object-fit: cover;
+  transition: transform 250ms ease-out;
+}
+.heroCard:hover .heroCardImg {
+  transform: scale(1.015);
+}
+.heroCardText {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.heroCardTitle {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(28px, 2.6vw, 37px);
+  line-height: 0.973; /* 36px at 37px */
+  letter-spacing: -0.02em;
+  white-space: pre-line; /* "Learn\nby making" */
+}
+.heroCardLead {
+  color: rgb(90 31 46 / 0.5);
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 22px;
+}
+.heroCardCta {
+  position: relative;
+  padding: 10px 14px;
+  background-color: #fff;
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 18px;
+  text-align: center;
+}
+/* Date badge (Figma 438:2896): 62×70 cream, a 20px oxblood month strip, the
+   number (Geist 600 18) and day line (Geist 14, muted) below. */
+.heroBadge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 62px;
+  height: 70px;
+  background-color: var(--page);
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 16px;
+  text-align: center;
+}
+.heroBadgeMonth {
+  align-self: stretch;
+  height: 20px;
+  padding-top: 2px;
+  background-color: var(--oxblood);
+  color: var(--page);
+}
+.heroBadgeDay {
+  margin-top: 6px;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 18px;
+}
+.heroBadgeSub {
+  margin-top: 2px;
+  color: #9f8080;
 }
 
 /* Editor's choice (Figma 411:2294): a sand band with the label row inside —
