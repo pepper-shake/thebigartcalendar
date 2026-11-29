@@ -625,3 +625,82 @@
     display: none;
   }
 }
+
+/* Motion (inspired by danielamuntyan.com): on load the hero settles in, one
+   piece after another — each fades up a few px out of a soft blur on a long
+   ease-out — and the card artwork sharpens from a blur. Further down, the
+   editor's-choice row and the newsletter rise in as they scroll into view
+   (CSS scroll-driven animations; browsers without them just show the content).
+   Pure CSS, so the server-rendered content is all there for crawlers, and
+   nothing moves for people who ask for reduced motion. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+}
+@keyframes sharpen {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: blur(16px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heroLine,
+  .heroCta,
+  .heroCard {
+    animation: settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .heroLine:nth-child(3) {
+    animation-delay: 0.12s; /* the sr-only lead is child 1 */
+  }
+  .heroCta {
+    animation-delay: 0.3s;
+  }
+  .heroCard:nth-child(1) {
+    animation-delay: 0.45s;
+  }
+  .heroCard:nth-child(2) {
+    animation-delay: 0.55s;
+  }
+  .heroCard:nth-child(3) {
+    animation-delay: 0.65s;
+  }
+  .heroCardImg {
+    animation: sharpen 1.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: inherit;
+  }
+  .heroCardText,
+  .heroCardCta,
+  .heroBadge {
+    animation: settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .heroCard:nth-child(1) :is(.heroCardText, .heroCardCta, .heroBadge) {
+    animation-delay: 0.75s;
+  }
+  .heroCard:nth-child(2) :is(.heroCardText, .heroCardCta, .heroBadge) {
+    animation-delay: 0.85s;
+  }
+  .heroCard:nth-child(3) :is(.heroCardText, .heroCardCta, .heroBadge) {
+    animation-delay: 0.95s;
+  }
+
+  @supports (animation-timeline: view()) {
+    .label,
+    .item,
+    .newsletterText,
+    .newsletterForm {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
