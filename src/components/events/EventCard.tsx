@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArtEvent } from '@/types';
 import { eventTypeColors } from '@/components/calendar/EventTypeBadge';
 import { getCardScheme } from '@/lib/eventColor';
-import { formatDateShort } from '@/lib/format';
+import { formatDateShort, MONTH_ABBR } from '@/lib/format';
 import { eventSlug } from '@/lib/slug';
 
 function placeLabel(event: ArtEvent): string {
@@ -24,13 +24,20 @@ interface Props {
   event: ArtEvent;
   /** Text-only card: no image, height fits the text (stretches to its row). */
   hideImage?: boolean;
-  /** Calendar card (Figma "Calendar" 387:2619): sand with oxblood text, date
-   *  line first, a fixed 350px image. Otherwise the event's duotone scheme. */
+  /** Calendar card (Figma "Event card" 433:1702): sand, chip / date / title /
+   *  place, a fixed 350px image with a date badge. Otherwise the event's
+   *  duotone scheme. */
   variant?: 'scheme' | 'calendar';
 }
 
-// Calendar card colours (Figma 387:2649).
-const CALENDAR_SCHEME = { bg: '#E5E1D3', fg: '#5A1F2E', chip: '#F2F0E9' };
+// Calendar card colours (Figma "Event card" 433:1702: "Big" 433:1981 and
+// "Past event" 433:2573). Meta lines are the foreground at 50%.
+const CALENDAR_SCHEME = {
+  bg: '#E5E1D3', fg: '#5A1F2E', meta: 'rgb(90 31 46 / 0.5)', chip: '#D3CFA0', chipFg: '#514D1B',
+};
+const CALENDAR_PAST_SCHEME = {
+  bg: '#E5E1D3', fg: '#72696C', meta: 'rgb(114 105 108 / 0.5)', chip: '#FBFAF6', chipFg: '#72696C',
+};
 
 /** Today as YYYY-MM-DD, for lexicographic comparison against event dates. */
 function todayISO(): string {
@@ -38,9 +45,103 @@ function todayISO(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** Calendar card (Figma "Event card" 433:1702): sand block with chip, date
+ *  line, title, place, then a 350px image with a month/day badge on it. */
+function CalendarCardBody({ event, hideImage, isPast, typeLabel }: {
+  event: ArtEvent; hideImage: boolean; isPast: boolean; typeLabel: string;
+}) {
+  const scheme = isPast ? CALENDAR_PAST_SCHEME : CALENDAR_SCHEME;
+  const [, m, d] = event.date.split('-').map(Number);
+  return (
+    <div
+      // Hover zoom as on the scheme card below.
+      className="h-full w-full flex flex-col items-start transition-transform duration-[250ms] ease-out group-hover:scale-[1.015]"
+      style={{ backgroundColor: scheme.bg, color: scheme.fg, padding: 24, gap: 16 }}
+    >
+      <span
+        className="flex-none inline-block"
+        style={{
+          backgroundColor: scheme.chip,
+          color: scheme.chipFg,
+          fontFamily: 'var(--font-meta)',
+          fontWeight: 500,
+          fontSize: 12,
+          lineHeight: '12px',
+          padding: '8px 12px',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {typeLabel}
+      </span>
+
+      <p className="flex-none w-full" style={{ ...metaStyle, color: scheme.meta }}>
+        {formatDateShort(event.date)}
+        {event.startTime && ` · ${event.startTime}`}
+      </p>
+
+      {/* Title — Newsreader Medium, max 2 lines, ellipsis beyond */}
+      <h3
+        className="line-clamp-2 flex-none w-full"
+        style={{
+          fontFamily: 'var(--font-serif)',
+          fontWeight: 500,
+          fontSize: 32,
+          lineHeight: '36px',
+          letterSpacing: '-0.64px',
+        }}
+      >
+        {event.title}
+      </h3>
+
+      <p className="flex-none w-full" style={{ ...metaStyle, color: scheme.meta }}>
+        {placeLabel(event)}
+      </p>
+
+      {/* Image pinned to the card's foot, so chips and images line up across a
+          row even when one title runs to a single line. */}
+      {!hideImage && (
+        <div className="relative flex-none mt-auto w-full overflow-hidden" style={{ height: 350 }}>
+          {event.image ? (
+            <img
+              src={event.image}
+              // Decorative: the title is right above, inside the same link.
+              alt=""
+              className="w-full h-full object-cover"
+              style={isPast ? { filter: 'grayscale(1)' } : undefined}
+            />
+          ) : (
+            <div className="w-full h-full" style={{ backgroundColor: '#FBFAF6' }} />
+          )}
+          {/* Month/day badge, 12px in from the image's top-left corner */}
+          {m && d ? (
+            <div
+              aria-hidden
+              className="absolute flex flex-col items-center justify-center text-center"
+              style={{
+                left: 12,
+                top: 12,
+                width: 62,
+                height: 62,
+                gap: 2,
+                backgroundColor: '#F2EFE4',
+                color: scheme.fg,
+                fontFamily: 'var(--font-meta)',
+                lineHeight: '18px',
+              }}
+            >
+              <span style={{ fontWeight: 400, fontSize: 16 }}>{MONTH_ABBR[m - 1]}</span>
+              <span style={{ fontWeight: 600, fontSize: 18 }}>{d}</span>
+            </div>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function EventCard({ event, hideImage = false, variant = 'scheme' }: Props) {
   const calendar = variant === 'calendar';
-  const scheme = calendar ? CALENDAR_SCHEME : getCardScheme(event);
+  const scheme = getCardScheme(event);
   const typeLabel = eventTypeColors[event.type]?.label ?? event.type;
 
   // Past events stay visible (e.g. on earlier calendar months) but are shown
@@ -49,18 +150,20 @@ export default function EventCard({ event, hideImage = false, variant = 'scheme'
 
   // Figma card (285:4018): a flat, square duotone block — one background, one
   // foreground for everything inside it. 552px tall; the image takes the rest.
-  const card = (
+  const card = calendar ? (
+    <CalendarCardBody event={event} hideImage={hideImage} isPast={isPast} typeLabel={typeLabel} />
+  ) : (
       <div
         // Hover: the whole card zooms 1.5% (Style Reference "subtle zoom"). A
         // transform, so the grid never reflows — it grows ~3px per side into
         // the 16px gap. Past cards aren't links, so they have no group hover.
-        className={`${hideImage || calendar ? 'h-full ' : ''}w-full flex flex-col items-start transition-transform duration-[250ms] ease-out group-hover:scale-[1.015]`}
+        className={`${hideImage ? 'h-full ' : ''}w-full flex flex-col items-start transition-transform duration-[250ms] ease-out group-hover:scale-[1.015]`}
         style={{
           backgroundColor: scheme.bg,
           color: scheme.fg,
           padding: 24,
           gap: 16,
-          height: hideImage || calendar ? undefined : 552,
+          height: hideImage ? undefined : 552,
         }}
       >
         {/* Event type chip */}
@@ -95,9 +198,8 @@ export default function EventCard({ event, hideImage = false, variant = 'scheme'
           {event.title}
         </h3>
 
-        {/* Place and date · time (the venue's local time). The calendar card
-            puts the date first: "Aug 8, 2026 · 16:30", then "Lisbon, Portugal". */}
-        <div className={`flex-none flex w-full ${calendar ? 'flex-col-reverse' : 'flex-col'}`} style={{ gap: 8 }}>
+        {/* Place and date · time (the venue's local time) */}
+        <div className="flex-none flex flex-col w-full" style={{ gap: 8 }}>
           <p className="w-full" style={metaStyle}>
             {placeLabel(event)}
           </p>
@@ -109,12 +211,7 @@ export default function EventCard({ event, hideImage = false, variant = 'scheme'
 
         {/* Image — square-cornered, grows to fill remaining space */}
         {!hideImage && (
-          <div
-            // Calendar: pinned to the card's foot, so chips and images line up
-            // across a row even when one title runs to a single line.
-            className={`${calendar ? 'flex-none mt-auto' : 'flex-1 min-h-0'} w-full overflow-hidden`}
-            style={calendar ? { height: 350 } : undefined}
-          >
+          <div className="flex-1 min-h-0 w-full overflow-hidden">
             {event.image ? (
               <img
                 src={event.image}
@@ -124,7 +221,7 @@ export default function EventCard({ event, hideImage = false, variant = 'scheme'
                 style={isPast ? { filter: 'grayscale(1)' } : undefined}
               />
             ) : (
-              <div className="w-full h-full" style={{ backgroundColor: calendar ? '#FBFAF6' : 'var(--page)' }} />
+              <div className="w-full h-full" style={{ backgroundColor: 'var(--page)' }} />
             )}
           </div>
         )}

@@ -1,6 +1,6 @@
 import { MONTH_NAMES } from '@/lib/calendarUtils';
 
-const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "2026-06-14" → "14 June 2026". Falls back to the raw string if malformed. */
 export function formatDate(dateStr: string): string {

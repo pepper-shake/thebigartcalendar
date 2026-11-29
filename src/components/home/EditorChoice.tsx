@@ -2,7 +2,8 @@ import Link from 'next/link';
 import TrackedLink from '@/components/analytics/TrackedLink';
 import type { ArtEvent } from '@/types';
 import { MONTH_NAMES } from '@/lib/calendarUtils';
-import { formatDateShort } from '@/lib/format';
+import { formatDateShort, MONTH_ABBR } from '@/lib/format';
+import { eventTypeColors } from '@/components/calendar/EventTypeBadge';
 import { eventSlug } from '@/lib/slug';
 import { EVENT_TYPES } from '@/lib/eventTypes';
 import s from './Home.module.css';
@@ -12,8 +13,11 @@ function placeLabel(e: ArtEvent): string {
   return parts.length ? parts.join(', ') : 'Virtual';
 }
 
+// Figma "Event card" 433:1702, variant "Small" (433:1701): image with a
+// month/day badge, then chip, date · time, title and place.
 function Item({ event, position }: { event: ArtEvent; position: number }) {
   const slug = eventSlug(event);
+  const [, m, d] = event.date.split('-').map(Number);
   return (
     <TrackedLink
       href={`/events/${slug}`}
@@ -26,16 +30,21 @@ function Item({ event, position }: { event: ArtEvent; position: number }) {
           // eslint-disable-next-line @next/next/no-img-element -- scraped remote images, as in EventCard
           <img src={event.image} alt="" />
         )}
+        {m && d ? (
+          <div className={s.dateBadge} aria-hidden>
+            <span>{MONTH_ABBR[m - 1]}</span>
+            <span>{d}</span>
+          </div>
+        ) : null}
       </div>
-      <div>
-        <div className={s.meta}>
-          <p>{placeLabel(event)}</p>
-          <p>
-            {formatDateShort(event.date)}
-            {event.startTime && ` · ${event.startTime}`}
-          </p>
-        </div>
+      <div className={s.body}>
+        <span className={s.chip}>{eventTypeColors[event.type]?.label ?? event.type}</span>
+        <p className={s.meta}>
+          {formatDateShort(event.date)}
+          {event.startTime && ` · ${event.startTime}`}
+        </p>
         <h3 className={s.title}>{event.title}</h3>
+        <p className={s.meta}>{placeLabel(event)}</p>
       </div>
     </TrackedLink>
   );
