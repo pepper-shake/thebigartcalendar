@@ -1,6 +1,7 @@
 import { makeId, upsertEvents } from '../lib/upsert';
 import { MANUAL_EVENTS } from '../manual/events';
 import type { LinktreeLink } from '../lib/google-form';
+import { listing, type Listing } from '../lib/stale';
 import type { NewEvent } from '../../src/db/schema';
 
 const LINKTREE = 'https://linktr.ee/amz.amazonas';
@@ -142,8 +143,8 @@ async function isSoldOut(url: string): Promise<boolean> {
   }
 }
 
-/** Fetch + parse without writing (also used for dry runs). */
-export async function collect(): Promise<NewEvent[]> {
+/** Fetch + parse without writing (also used for dry runs); `skipped` collects undated links. */
+export async function collect(skipped: string[] = []): Promise<NewEvent[]> {
   // Plain fetch: Linktree answers HTTP 406 to a bare 'Mozilla/5.0' UA.
   const res = await fetch(LINKTREE);
   if (!res.ok) throw new Error(`Linktree HTTP ${res.status}`);
@@ -163,6 +164,7 @@ export async function collect(): Promise<NewEvent[]> {
     const parsed = parseTitle(title, today);
     if (!parsed) {
       console.warn(`[${ORGANISER}] No date in "${title.trim()}", skipping`);
+      skipped.push(`"${title.trim()}"`);
       continue;
     }
     if (parsed.startDate < today || isHandEntered(link, parsed)) continue; // no extract.ts guard here
@@ -206,6 +208,9 @@ export async function collect(): Promise<NewEvent[]> {
   return events;
 }
 
-export async function run(): Promise<void> {
-  await upsertEvents(await collect());
+export async function run(): Promise<Listing> {
+  const skipped: string[] = [];
+  const events = await collect(skipped);
+  await upsertEvents(events);
+  return listing(ORGANISER, events, skipped);
 }

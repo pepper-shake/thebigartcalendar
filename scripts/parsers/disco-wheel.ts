@@ -1,4 +1,5 @@
 import { makeId, upsertEvents } from '../lib/upsert';
+import { listing, type Listing } from '../lib/stale';
 import type { NewEvent } from '../../src/db/schema';
 
 const BASE = 'https://discowheel.com';
@@ -26,7 +27,7 @@ interface ShopifyProduct {
 // W260812-19 / WP260724-16C → [ , YY, MM, DD, HH ]
 const SKU_RE = /^W[A-Z]?(\d{2})(\d{2})(\d{2})-(\d{2})/;
 
-export async function run(): Promise<void> {
+export async function run(): Promise<Listing> {
   const res = await fetch(`${BASE}/products.json?limit=250`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const { products } = (await res.json()) as { products: ShopifyProduct[] };
@@ -103,4 +104,6 @@ export async function run(): Promise<void> {
 
   console.log(`[Disco Wheel] ${events.length} evening session(s) found (one per day)`);
   await upsertEvents(events);
+  // A full page may mean more products than one request returns.
+  return listing('Disco Wheel', events, products.length >= 250 ? ['products.json page full (250)'] : []);
 }

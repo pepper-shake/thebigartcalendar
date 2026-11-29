@@ -1,4 +1,5 @@
 import { makeId, upsertEvents } from '../lib/upsert';
+import { listing, type Listing } from '../lib/stale';
 import type { NewEvent } from '../../src/db/schema';
 
 const BASE = 'https://galeria1758.pt';
@@ -75,7 +76,7 @@ const DESCRIPTIONS: [RegExp, string, string[]][] = [
   ],
 ];
 
-export async function run(): Promise<void> {
+export async function run(): Promise<Listing> {
   // The Store API's `category` filter takes numeric ids only; fetch all
   // products (~40) and filter on the stable category slug instead.
   const res = await fetch(`${BASE}/wp-json/wc/store/v1/products?per_page=100`);
@@ -84,6 +85,7 @@ export async function run(): Promise<void> {
 
   const today = new Date().toISOString().split('T')[0];
   const events: NewEvent[] = [];
+  const skipped: string[] = [];
 
   for (const p of products) {
     if (!p.is_in_stock || !p.categories.some((c) => c.slug === 'workshop')) continue;
@@ -93,6 +95,8 @@ export async function run(): Promise<void> {
 
     const pageRes = await fetch(p.permalink);
     const text = pageRes.ok ? pageText(await pageRes.text()) : '';
+    // Without the page the title falls back to a default (a different id).
+    if (!pageRes.ok) skipped.push(p.permalink);
     await new Promise((r) => setTimeout(r, 300));
 
     const title = parseActivity(text) ?? 'Pintura em Azulejo';
@@ -131,4 +135,6 @@ export async function run(): Promise<void> {
 
   console.log(`[Galeria 1758] ${events.length} upcoming workshop session(s) found`);
   await upsertEvents(events);
+  if (products.length >= 100) skipped.push('Store API page full (100)');
+  return listing('Galeria 1758', events, skipped);
 }

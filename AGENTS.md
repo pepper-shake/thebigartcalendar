@@ -28,7 +28,7 @@ See [README.md](README.md) for the product intro and [docs/README.md](docs/READM
 - **Next.js 16 ≠ the Next.js you know.** Read the relevant guide in `node_modules/next/dist/docs/` before writing Next code. Notes: [docs/references/next-16.md](docs/references/next-16.md).
 - **Schema changes use `db:push`, not generate/migrate** — there are no migration files. ([decision #0005](docs/design/decisions.md))
 - **`vercel env pull` / `vercel blob create-store` overwrite `.env.local`** and drop `DATABASE_URL`/`ANTHROPIC_API_KEY` (only in Vercel prod/preview). [docs/references/vercel-blob.md](docs/references/vercel-blob.md)
-- **The scraper upsert must never overwrite curation columns** (`status`, `*_override`, `curated_at`). [docs/product/event-curation.md](docs/product/event-curation.md) + guard in [scripts/lib/upsert.ts](scripts/lib/upsert.ts).
+- **The scraper upsert must never overwrite curation columns** (`status`, `*_override`, `curated_at`). [docs/product/event-curation.md](docs/product/event-curation.md) + guard in [scripts/lib/upsert.ts](scripts/lib/upsert.ts). Hiding removed events is a separate opt-in sweep for structured parsers only ([scripts/lib/stale.ts](scripts/lib/stale.ts)) — never opt in an LLM parser.
 
 ## Where things live
 | Topic | Doc |

@@ -1,4 +1,5 @@
 import { makeId, upsertEvents } from '../lib/upsert';
+import { listing, type Listing as SourceListing } from '../lib/stale';
 import type { NewEvent } from '../../src/db/schema';
 import { jsonLdEvent } from './fable-lisbon';
 
@@ -55,7 +56,8 @@ function formatPrice(t: Listing['ticket_availability']): string | null {
   return `€${Number.isInteger(n) ? n : n.toFixed(2)}`;
 }
 
-export async function collect(): Promise<NewEvent[]> {
+/** `skipped` collects the event pages that couldn't be read. */
+export async function collect(skipped: string[] = []): Promise<NewEvent[]> {
   const res = await fetch(ORGANISER);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const m = (await res.text()).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
@@ -73,6 +75,7 @@ export async function collect(): Promise<NewEvent[]> {
     const page = await fetch(sourceUrl, { headers: { 'User-Agent': 'Mozilla/5.0' } });
     if (!page.ok) {
       console.warn(`[Collage Working Club] ${sourceUrl}: HTTP ${page.status}, skipping`);
+      skipped.push(sourceUrl);
       continue;
     }
     const html = await page.text();
@@ -81,6 +84,7 @@ export async function collect(): Promise<NewEvent[]> {
     const ev = jsonLdEvent(html);
     if (!start) {
       console.warn(`[Collage Working Club] ${sourceUrl}: no start date, skipping`);
+      skipped.push(sourceUrl);
       continue;
     }
     if (start.date < today) continue; // upcoming only (no extract.ts guard here)
@@ -122,6 +126,9 @@ export async function collect(): Promise<NewEvent[]> {
   return events;
 }
 
-export async function run(): Promise<void> {
-  await upsertEvents(await collect());
+export async function run(): Promise<SourceListing> {
+  const skipped: string[] = [];
+  const events = await collect(skipped);
+  await upsertEvents(events);
+  return listing('Collage Working Club', events, skipped);
 }

@@ -1,4 +1,5 @@
 import { makeId, upsertEvents } from '../lib/upsert';
+import { listing, type Listing } from '../lib/stale';
 import type { NewEvent } from '../../src/db/schema';
 
 const LISTING = 'https://shesgotyou.com/events/';
@@ -102,8 +103,9 @@ export async function collect(): Promise<NewEvent[]> {
   return events;
 }
 
-export async function run(): Promise<void> {
+export async function run(): Promise<Listing> {
   const events = await collect();
   console.log(`[She’s Got You] ${events.length} upcoming event(s) found`);
   await upsertEvents(events);
+  return listing('She’s Got You', events);
 }

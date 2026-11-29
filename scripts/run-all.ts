@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import { neon } from '@neondatabase/serverless';
 import { submitToIndexNow } from './lib/indexnow';
+import { sweepStale, type Listing } from './lib/stale';
 import { eventSlug, citySlug } from '../src/lib/slug';
 import { typeMeta } from '../src/lib/eventTypes';
 import { PORTUGAL_ONLY_MODE, VISIBLE_COUNTRIES } from '../src/config/feature-flags';
@@ -50,7 +51,9 @@ try {
   // .env.local absent — running in CI with injected env vars
 }
 
-const parsers = [
+// Parsers that return a Listing (complete, structured sources) opt in to the
+// stale-row sweep below; the rest return nothing and are never swept.
+const parsers: { name: string; fn: () => Promise<Listing | void> }[] = [
   { name: 'Fable', fn: fableLisbon },
   { name: 'Monique Clara', fn: moniqueClara },
   { name: 'Oficina Mescla', fn: oficinaMescla },
@@ -103,10 +106,17 @@ async function main() {
   const before = new Set((await sql`select id from events`).map((r) => r.id as string));
 
   const failures: { name: string; message: string }[] = [];
+  let staleHidden = 0;
   for (const { name, fn } of parsers) {
     console.log(`\n--- ${name} ---`);
     try {
-      await fn();
+      const listed = await fn();
+      // Hide this source's upcoming rows it no longer lists (removed/retitled
+      // events). Only after the source succeeded; see lib/stale.ts for the brakes.
+      if (listed) {
+        const { hidden } = await sweepStale((text, params) => sql.query(text, params), listed);
+        staleHidden += hidden;
+      }
     } catch (err) {
       // Log and continue — one failed site should not block the others — but
       // remember it, so the run is marked failed at the end (see below).
@@ -120,7 +130,7 @@ async function main() {
     select id, title, city, country, type from events
     where status = 'published' and coalesce(end_date, start_date) >= current_date
   `).filter((r) => !before.has(r.id as string)) as NewRow[];
-  console.log(`\n${added.length} new upcoming event(s) this run`);
+  console.log(`\n${added.length} new upcoming event(s) this run; ${staleHidden} stale row(s) hidden`);
   await submitToIndexNow(pagesFor(added));
 
   console.log(`\nScrape finished at ${new Date().toISOString()}`);
