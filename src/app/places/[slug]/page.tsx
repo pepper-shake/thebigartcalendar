@@ -10,6 +10,8 @@ import { placeInstagramPosts } from '@/lib/place-instagram-posts';
 import { getPlaceBySlug, categoryLabel } from '@/lib/places';
 import { placeJsonLd } from '@/lib/jsonld';
 import { absoluteUrl, SITE_NAME } from '@/lib/site';
+import { todayISO } from '@/lib/events';
+import { type ArtEvent } from '@/types';
 
 export const revalidate = 3600;
 
@@ -22,12 +24,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { place, upcoming } = found;
 
   const where = [place.city, place.country].filter(Boolean).join(', ');
-  const title = where ? `${place.name}, ${place.city ?? place.country}` : place.name;
-  const description = place.description
-    ? place.description.replace(/\s+/g, ' ').trim().slice(0, 155)
-    : `${categoryLabel(place.category)}${where ? ` in ${where}` : ''}${
-        upcoming.length ? ` — ${upcoming.length} upcoming art event${upcoming.length === 1 ? '' : 's'}` : ''
-      } on ${SITE_NAME}.`;
+  const name = where ? `${place.name}, ${place.city ?? place.country}` : place.name;
+  // A search for a venue's name also shows the venue's own site, so lead with
+  // what only we have — what's on there and when — to make ours worth the click.
+  const count = upcoming.length ? upcomingCount(upcoming) : '';
+  const title = count ? `${name}: ${count}` : name;
+  const blurb = place.description?.replace(/\s+/g, ' ').trim() ?? '';
+  const description = clip(
+    count
+      ? `Next: ${nextDates(upcoming, 2).map(upcomingLabel).join('; ')}. ${blurb}`
+      : blurb || `${categoryLabel(place.category)}${where ? ` in ${where}` : ''} on ${SITE_NAME}.`,
+  );
   const url = absoluteUrl(`/places/${slug}`);
 
   return {
@@ -42,6 +49,41 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       images: place.imageUrl ? [{ url: place.imageUrl }] : undefined,
     },
   };
+}
+
+const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "2026-12-06" → "6 Dec" (upcoming, so the year is implied). */
+function dayMonth(dateStr: string): string {
+  const [, m, d] = dateStr.split('-').map(Number);
+  return m && d ? `${d} ${MONTH_ABBR[m - 1]}` : dateStr;
+}
+
+/** "3 upcoming workshops" when they're all workshops, else "3 upcoming events". */
+function upcomingCount(events: ArtEvent[]): string {
+  const noun = events.every((e) => e.type === 'workshop') ? 'workshop' : 'event';
+  return `${events.length} upcoming ${noun}${events.length === 1 ? '' : 's'}`;
+}
+
+/** The first event on each of the next `n` dates — repeat sessions and
+ *  same-day duplicates would otherwise fill the snippet with one event. */
+function nextDates(events: ArtEvent[], n: number): ArtEvent[] {
+  const seen = new Set<string>();
+  return events.filter((e) => !seen.has(e.date) && seen.add(e.date)).slice(0, n);
+}
+
+/** "Wax modelling (6 Dec)", or "… (until 12 Jan)" for one already running. */
+function upcomingLabel(e: ArtEvent): string {
+  const when = e.date < todayISO() && e.endDate ? `until ${dayMonth(e.endDate)}` : dayMonth(e.date);
+  return `${e.title} (${when})`;
+}
+
+/** Trim to Google's ~155-char snippet at a word boundary. */
+function clip(text: string, max = 155): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.—-]+$/, '')}…`;
 }
 
 // Figma "Place page" (416:3836): breadcrumb and the place panel on the page
