@@ -86,7 +86,8 @@ export function eventJsonLd(event: ArtEvent): Record<string, unknown> {
   const end = endDateTime(event);
   if (end) data.endDate = end;
   if (event.description) data.description = event.description;
-  if (event.image) data.image = [event.image];
+  // Some images are site-relative (/venues/…); JSON-LD needs absolute URLs.
+  if (event.image) data.image = [event.image.startsWith('/') ? absoluteUrl(event.image) : event.image];
 
   if (event.venue || event.city || event.address) {
     data.location = {
@@ -137,17 +138,22 @@ export function breadcrumbJsonLd(
   };
 }
 
-export function itemListJsonLd(events: ArtEvent[]): Record<string, unknown> {
+/** ItemList of links (summary-page pattern): cities, places, events. */
+export function linkListJsonLd(items: { name: string; path: string }[]): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    itemListElement: events.map((e, i) => ({
+    itemListElement: items.map((it, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      url: absoluteUrl(`/events/${eventSlug(e)}`),
-      name: e.title,
+      url: absoluteUrl(it.path),
+      name: it.name,
     })),
   };
+}
+
+export function itemListJsonLd(events: ArtEvent[]): Record<string, unknown> {
+  return linkListJsonLd(events.map((e) => ({ name: e.title, path: `/events/${eventSlug(e)}` })));
 }
 
 export function websiteJsonLd(): Record<string, unknown> {

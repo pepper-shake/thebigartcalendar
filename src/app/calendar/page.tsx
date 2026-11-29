@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getPublishedEvents } from '@/lib/events';
 import CalendarClient from '@/components/calendar/CalendarClient';
 import SiteFooter from '@/components/layout/SiteFooter';
-import { SITE_NAME, SITE_DESCRIPTION, absoluteUrl } from '@/lib/site';
+import { OG_BASE, REGION, SITE_NAME, absoluteUrl } from '@/lib/site';
 
 // Re-rendered at most hourly; the DB reads come from the shared data cache
 // (src/db/queries.ts), so the daily scrape and curation edits appear within the
@@ -11,9 +11,9 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: `Art events calendar — ${SITE_NAME}` },
-  description: SITE_DESCRIPTION,
+  description: `Every upcoming art event in ${REGION}, day by day: exhibitions, openings, workshops, art fairs, talks and performances. Pick a date and see what's on.`,
   alternates: { canonical: absoluteUrl('/calendar') },
-  openGraph: { url: absoluteUrl('/calendar') },
+  openGraph: { ...OG_BASE, url: absoluteUrl('/calendar') },
 };
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ date?: string | string[] }> }) {

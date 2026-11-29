@@ -6,7 +6,7 @@ import home from '@/components/home/Home.module.css';
 import s from '@/components/where-art-happens/WhereArtHappens.module.css';
 import JsonLd from '@/components/seo/JsonLd';
 import SiteFooter from '@/components/layout/SiteFooter';
-import { REGION, absoluteUrl } from '@/lib/site';
+import { OG_BASE, REGION, absoluteUrl } from '@/lib/site';
 
 const DESCRIPTION = `Where Art Happens is a growing library of real creative spaces from our community across ${REGION}. Share the place where you make art; one space a month is featured on our homepage.`;
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: 'Where art happens',
   description: DESCRIPTION,
   alternates: { canonical: absoluteUrl('/where-art-happens') },
-  openGraph: { url: absoluteUrl('/where-art-happens') },
+  openGraph: { ...OG_BASE, url: absoluteUrl('/where-art-happens') },
 };
 
 // Figma 411:2479: three photos in a row, the last running off the right edge.
