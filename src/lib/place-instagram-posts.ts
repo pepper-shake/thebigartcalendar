@@ -121,6 +121,12 @@ export const PLACE_INSTAGRAM_POSTS: Record<string, string[]> = {
     'https://www.instagram.com/p/DRVkbFGjcoA/',
     'https://www.instagram.com/p/De5DUtGmktx/',
   ],
+  'retrosaria-rosa-pomar': [
+    'https://www.instagram.com/p/DX9n6SOgoAu/',
+    'https://www.instagram.com/p/DXZeHpyAjVe/',
+    'https://www.instagram.com/p/DR4iwaugthS/',
+    'https://www.instagram.com/p/DgK-Z__Apx9/',
+  ],
   'plural-studio': [
     'https://www.instagram.com/p/DfcYtH_jZtb/',
     'https://www.instagram.com/p/DeJnuH6jWVr/',
