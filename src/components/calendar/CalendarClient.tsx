@@ -4,7 +4,7 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { ArtEvent, CalendarFilters } from '@/types';
 import { toDateString } from '@/lib/calendarUtils';
-import { computeFacets, monthForYear, monthKey, monthsInYear, resolveMonth } from '@/lib/calendarFacets';
+import { computeFacets, monthForYear, monthKey, monthRange, resolveMonth } from '@/lib/calendarFacets';
 import AppHeader from '@/components/layout/AppHeader';
 import MonthStrip from '@/components/calendar/MonthStrip';
 import DateStrip from '@/components/calendar/DateStrip';
@@ -29,6 +29,9 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
   const [requestedMonth, setMonth] = useState(initialDate ? Number(initialDate.slice(5, 7)) - 1 : today.getMonth());
   const [selectedDate, setSelectedDate] = useState<string | null>(initialDate ?? null);
   const [filters, setFiltersState] = useState<CalendarFilters>(DEFAULT_FILTERS);
+  // A year picked in the period select (Jan–Dec of that year in the month
+  // strip); null = "Upcoming", the rolling next 12 months.
+  const [pickedYear, setPickedYear] = useState<number | null>(null);
   // The month scrolls as one feed of days (DayFeed): `visibleDate` is the day
   // at the top of the pane, which the day strip follows; `jump` asks the feed
   // to scroll to a day picked in the strip. Both reset with the month/filters.
@@ -53,11 +56,34 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
     () => resolveMonth(facets.monthKeys, requestedYear, requestedMonth),
     [facets.monthKeys, requestedYear, requestedMonth],
   );
-  const months = useMemo(() => monthsInYear(facets.monthKeys, year), [facets.monthKeys, year]);
+  const viewedKey = monthKey(year, month);
 
-  const handleYearChange = (y: number) => {
-    setYear(y);
-    setMonth(monthForYear(facets.monthKeys, y, month));
+  // Month strip: by default the rolling next 12 months from this month
+  // (Dec 2026 … Nov 2027), so upcoming months are one tap away whatever their
+  // year. A year picked in the select — or a viewed month outside the rolling
+  // window (a past month, or one over a year ahead) — lists Jan–Dec of that
+  // year instead. Months without events are dimmed.
+  const rolling = useMemo(() => monthRange(today.getFullYear(), today.getMonth()), [today]);
+  const stripYear = pickedYear === year ? year : rolling.includes(viewedKey) ? null : year;
+  const stripMonths = useMemo(() => (stripYear === null ? rolling : monthRange(stripYear, 0)), [stripYear, rolling]);
+  const enabledMonths = useMemo(() => new Set(facets.monthKeys), [facets.monthKeys]);
+  const period = stripYear === null ? 'upcoming' : String(stripYear);
+  const periodOptions = [
+    { value: 'upcoming', label: 'Upcoming' },
+    ...[...new Set([...facets.years, year])].sort().map((y) => ({ value: String(y), label: String(y) })),
+  ];
+
+  const handlePeriodChange = (v: string) => {
+    if (v === 'upcoming') {
+      setPickedYear(null);
+      setYear(today.getFullYear());
+      setMonth(today.getMonth());
+    } else {
+      const y = Number(v);
+      setPickedYear(y);
+      setYear(y);
+      setMonth(monthForYear(facets.monthKeys, y, y === today.getFullYear() ? today.getMonth() : month));
+    }
     setSelectedDate(null);
     resetFeed();
   };
@@ -164,9 +190,9 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
     [monthEvents],
   );
 
-  const handleMonthChange = (m: number) => {
-    setYear(year);
-    setMonth(m);
+  const handleMonthChange = (key: string) => {
+    setYear(Number(key.slice(0, 4)));
+    setMonth(Number(key.slice(5)) - 1);
     setSelectedDate(null);
     resetFeed();
   };
@@ -214,7 +240,7 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
         {/* Pinned under the site header (Figma "Scrolling" 417:4139): the
             month and day strips stay on screen... */}
         <div className="flex-none">
-          <MonthStrip month={month} months={months} onChange={handleMonthChange} />
+          <MonthStrip months={stripMonths} enabled={enabledMonths} active={viewedKey} onChange={handleMonthChange} />
           <DateStrip eventDates={eventDates} selectedDate={activeDate} onChange={handleDateChange} />
         </div>
 
@@ -225,9 +251,9 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
           onScroll={handleScroll}
         >
           <AppHeader
-            year={year}
-            years={facets.years}
-            onYearChange={handleYearChange}
+            period={period}
+            periodOptions={periodOptions}
+            onPeriodChange={handlePeriodChange}
             filters={filters}
             onFiltersChange={setFilters}
             cities={facets.cities}
@@ -257,11 +283,12 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
       {/* ── Mobile ──────────────────────────────────────── */}
       <div className="flex md:hidden flex-col h-full overflow-hidden">
         <MobileAgenda
-          year={year}
-          years={facets.years}
-          onYearChange={handleYearChange}
-          month={month}
-          months={months}
+          period={period}
+          periodOptions={periodOptions}
+          onPeriodChange={handlePeriodChange}
+          month={viewedKey}
+          months={stripMonths}
+          enabledMonths={enabledMonths}
           onMonthChange={handleMonthChange}
           selectedDate={activeDate}
           onSelectedDateChange={handleDateChange}

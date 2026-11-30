@@ -58,6 +58,11 @@ export function computeFacets(events: ArtEvent[], filters: CalendarFilters): Cal
   };
 }
 
+/** `count` consecutive "YYYY-MM" keys starting at a 0-indexed month. */
+export function monthRange(year: number, month: number, count = 12): string[] {
+  return Array.from({ length: count }, (_, i) => monthKey(year + Math.floor((month + i) / 12), (month + i) % 12));
+}
+
 /** 0-indexed months of `year` that have events. */
 export function monthsInYear(monthKeys: string[], year: number): number[] {
   return monthKeys.filter((k) => k.startsWith(`${year}-`)).map((k) => Number(k.slice(5)) - 1);

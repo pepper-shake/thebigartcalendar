@@ -10,12 +10,13 @@ import { typeOptions } from '@/components/filters/FilterBar';
 import { REGION } from '@/lib/site';
 
 interface Props {
-  year: number;
-  years: number[]; // only years that have events
-  onYearChange: (y: number) => void;
-  month: number;
-  months: number[]; // only months (0-indexed) of `year` that have events
-  onMonthChange: (m: number) => void;
+  period: string; // "upcoming" or a year
+  periodOptions: { value: string; label: string }[];
+  onPeriodChange: (v: string) => void;
+  month: string; // the viewed month, "YYYY-MM"
+  months: string[]; // "YYYY-MM" keys the month strip lists
+  enabledMonths: Set<string>; // those with events
+  onMonthChange: (key: string) => void;
   selectedDate: string | null;
   onSelectedDateChange: (d: string) => void;
   eventDates: string[];
@@ -29,11 +30,12 @@ interface Props {
 }
 
 export default function MobileAgenda({
-  year,
-  years,
-  onYearChange,
+  period,
+  periodOptions,
+  onPeriodChange,
   month,
   months,
+  enabledMonths,
   onMonthChange,
   selectedDate,
   onSelectedDateChange,
@@ -62,7 +64,7 @@ export default function MobileAgenda({
       {/* ── Pinned under the fixed header, as on desktop (Figma "Scrolling"
           417:4139): the month and day strips stay on screen... ── */}
       <div className="flex-none">
-        <MonthStrip month={month} months={months} onChange={onMonthChange} scrollable />
+        <MonthStrip months={months} enabled={enabledMonths} active={month} onChange={onMonthChange} scrollable />
         <DateStrip
           eventDates={eventDates}
           selectedDate={selectedDate}
@@ -93,9 +95,9 @@ export default function MobileAgenda({
             />
             <FilterSelect
               size="sm"
-              value={String(year)}
-              onChange={(v) => onYearChange(Number(v ?? year))}
-              options={(years.length ? years : [year]).map((y) => ({ value: String(y), label: String(y) }))}
+              value={period}
+              onChange={(v) => onPeriodChange(v ?? period)}
+              options={periodOptions}
             />
           </div>
 

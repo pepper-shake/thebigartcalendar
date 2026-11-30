@@ -15,7 +15,8 @@ export function FilterSelect({
   size?: 'sm' | 'md';
 }) {
   const label = options.find((o) => o.value === value)?.label ?? value;
-  // Figma: Newsreader 300, 24/32, -0.48px, oxblood (desktop); phones keep 24/24.
+  // Figma: Newsreader 300, 24/32, -0.48px, oxblood (desktop); phones keep 24/24
+  // with tighter padding, so place / type / "Upcoming" fit a 375px row.
   const textStyle =
     size === 'sm'
       ? { fontSize: 24, lineHeight: '24px', letterSpacing: '-0.48px' }
@@ -23,7 +24,7 @@ export function FilterSelect({
 
   return (
     <SelectPrimitive.Root value={value} onValueChange={onChange}>
-      <SelectPrimitive.Trigger className="flex items-center gap-[5px] px-[8px] py-[6px] cursor-pointer outline-none select-none transition-colors hover:bg-ink/5 aria-expanded:bg-ink/5">
+      <SelectPrimitive.Trigger className={`flex items-center ${size === 'sm' ? 'gap-[3px] px-[4px]' : 'gap-[5px] px-[8px]'} py-[6px] cursor-pointer outline-none select-none transition-colors hover:bg-ink/5 aria-expanded:bg-ink/5`}>
         <span
           className="font-light text-oxblood whitespace-nowrap"
           style={{ fontFamily: 'var(--font-serif)', ...textStyle }}

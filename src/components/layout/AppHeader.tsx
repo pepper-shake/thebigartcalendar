@@ -5,16 +5,17 @@ import FilterBar from '@/components/filters/FilterBar';
 import { FilterSelect } from '@/components/ui/FilterSelect';
 
 interface Props {
-  year: number;
-  years: number[]; // only years that have events
-  onYearChange: (y: number) => void;
+  /** The period select: "upcoming" (rolling 12 months) or a year. */
+  period: string;
+  periodOptions: { value: string; label: string }[];
+  onPeriodChange: (v: string) => void;
   filters: CalendarFilters;
   onFiltersChange: (f: CalendarFilters) => void;
   cities: string[];
   types: EventType[];
 }
 
-export default function AppHeader({ year, years, onYearChange, filters, onFiltersChange, cities, types }: Props) {
+export default function AppHeader({ period, periodOptions, onPeriodChange, filters, onFiltersChange, cities, types }: Props) {
   return (
     // Figma "Calendar" 387:2619: under the day strip, place and type left, the
     // year right, in a 76px row (16px above and below the 44px controls).
@@ -22,9 +23,9 @@ export default function AppHeader({ year, years, onYearChange, filters, onFilter
       <FilterBar filters={filters} onChange={onFiltersChange} cities={cities} types={types} />
 
       <FilterSelect
-        value={String(year)}
-        onChange={(v) => onYearChange(Number(v ?? year))}
-        options={(years.length ? years : [year]).map((y) => ({ value: String(y), label: String(y) }))}
+        value={period}
+        onChange={(v) => onPeriodChange(v ?? period)}
+        options={periodOptions}
       />
     </div>
   );
