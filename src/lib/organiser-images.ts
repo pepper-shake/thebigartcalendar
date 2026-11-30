@@ -6,8 +6,11 @@ export const SITE_DEFAULT_IMAGE = '/default-event.svg';
 // Organisers with a rotating set of house images (in /public/organisers) instead
 // of a single `organiser_defaults` image. Each event gets one picked by its id,
 // so it always shows the same picture while neighbouring sessions vary.
+// Only a fallback: an event's own (non-screenshot) image always wins.
+const HOUSE_DRAWINGS = [1, 2, 3].map((i) => `/organisers/lisbon-drawing-club-${i}.webp`);
 const ORGANISER_DEFAULT_SETS: Record<string, string[]> = {
-  'Lisbon Drawing Club': [1, 2, 3].map((i) => `/organisers/lisbon-drawing-club-${i}.webp`),
+  'Lisbon Drawing Club': HOUSE_DRAWINGS,
+  MACS: HOUSE_DRAWINGS,
 };
 
 function pickDefault(row: Event, organiserDefaultImage: string | null): string | null {
