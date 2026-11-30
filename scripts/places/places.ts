@@ -722,4 +722,29 @@ export const PLACES: NewPlace[] = [
     websiteUrl: 'https://omomento.pt/',
     instagramUrl: 'https://www.instagram.com/omomento.pt/',
   },
+  // Hidden 2026-11-30 at the operator's request (added the same day).
+  // Operator, 2026-11-30 (workshop link sent in chat). eggs.pt is Mariana
+  // Gomes's handmade ceramics brand (Time Out Lisboa); the shop only says the
+  // studio is in Alvalade, so no street address or coords. Instagram handle
+  // not confirmed, so left null.
+  {
+    id: 'eggs',
+    slug: 'eggs',
+    name: 'eggs.pt',
+    aliases: ['eggs', 'Eggs Ceramics', 'Mariana Gomes'],
+    kind: 'both',
+    category: 'studio',
+    description:
+      'Handmade ceramics brand of Mariana Gomes, with a studio in Alvalade, Lisbon: fried-egg and fruit-shaped mugs, cups, boxes and charms. Runs small-group ceramics workshops and Christmas-ornament workshops, booked through the eggs.pt shop.',
+    imageUrl:
+      'https://assets.bigcartel.com/account_images/6670798/Captura+de+ecra%CC%83+2023-11-25_+a%CC%80s+15.00.36.png?auto=format&fit=max&h=1200&w=1200',
+    address: 'Alvalade, Lisboa',
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: null,
+    lng: null,
+    websiteUrl: 'https://www.eggs.pt/',
+    instagramUrl: null,
+    status: 'hidden',
+  },
 ];
