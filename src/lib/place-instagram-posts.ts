@@ -109,6 +109,12 @@ export const PLACE_INSTAGRAM_POSTS: Record<string, string[]> = {
     'https://www.instagram.com/p/DdLh7qklzv2/',
     'https://www.instagram.com/p/De4RaL4DIqS/',
   ],
+  artlier: [
+    'https://www.instagram.com/p/Df7sBYtjEiY/',
+    'https://www.instagram.com/p/DgDGonojDDp/',
+    'https://www.instagram.com/p/Df2hnHujEcU/',
+    'https://www.instagram.com/p/DfpwK4OslBq/',
+  ],
   'galeria-1758': [
     'https://www.instagram.com/p/DZE6V80jZrT/',
     'https://www.instagram.com/p/DZAX426tF_H/',

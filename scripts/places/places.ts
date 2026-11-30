@@ -31,6 +31,31 @@ export const PLACES: NewPlace[] = [
     websiteUrl: 'https://ajudalab.pt/',
     instagramUrl: 'https://www.instagram.com/ajudalab',
   },
+  // Operator, 2026-11-30. Workshops scraped by scripts/parsers/artlier.ts.
+  {
+    id: 'artlier',
+    slug: 'artlier',
+    name: 'Artlier',
+    aliases: ['artlier.pt', 'Artlier - Cursos Artes'],
+    kind: 'both',
+    category: 'workshop-space',
+    description:
+      'School of arts and crafts in Campo de Ourique, Lisbon: one-off workshops, multi-week courses and clubs in ceramics and the pottery wheel, painting, drawing, knitting, crochet, embroidery, furniture restoration, papermaking and more.',
+    imageUrl:
+      'https://images.squarespace-cdn.com/content/v1/649b082373f2bc1f7b951044/179fa707-ded9-46be-9169-2afa5cf88634/_Z7A0562.jpeg?format=1500w',
+    address: 'Rua Gervásio Lobato 47B, 1350-151 Lisboa',
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: 38.7161275, // Nominatim: the street (no house number in OSM)
+    lng: -9.1702068,
+    websiteUrl: 'https://artlier.pt/calendario',
+    instagramUrl: 'https://www.instagram.com/artlier/',
+    openingHours: {
+      mon: '09:30-17:00', tue: '09:30-17:00', wed: '09:30-17:00',
+      thu: '09:30-17:00', fri: '09:30-17:00',
+      note: 'Office hours; workshops also run evenings and weekends.',
+    },
+  },
   {
     id: 'amazonas',
     slug: 'amazonas',
