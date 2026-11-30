@@ -9,6 +9,7 @@ One row in the `places` table ([schema](../../src/db/schema.ts), [snapshot](../g
 - **Curated, never scraped.** The scraper does not create places. It only *links* to places that already exist.
 - **Source of truth for adds/edits: [scripts/places/places.ts](../../scripts/places/places.ts)** — reviewable data in git. `npm run places:sync` upserts every entry (keyed on `id`). Workflow: the operator sends a name/link in chat → research the place (own website first; coords via OpenStreetMap Nominatim; leave unknown fields null rather than guess) → append an entry → sync.
 - **Removing:** set `status: 'hidden'` and sync. The sync never deletes rows.
+- **Deleting for good** (operator's explicit request only): delete the `places` row and its events in Neon by exact id, then remove the entry from `places.ts`, or the next sync recreates it. Done for eggs.pt on 2026-11-30.
 - **Initial backfill (2026-09-27):** every venue/organiser on existing events, plus scraped sources with no current events (Bryon Studios, MACBA).
 
 ## How events link to places
