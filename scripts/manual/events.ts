@@ -97,16 +97,6 @@ export const MANUAL_VENUES = {
       'https://static1.squarespace.com/static/6911ec7e3c112b48a5f14311/t/6a66bde92863cf53bc49ae02/1785118185426/Copy+of+ABSENT-110.jpg?format=1500w',
     bookingNote: 'Book on Absent\'s Luma calendar (luma.com/absent).',
   },
-  eggs: {
-    venue: 'eggs.pt',
-    city: 'Lisbon',
-    country: 'Portugal',
-    address: 'Alvalade, Lisboa',
-    url: 'https://www.eggs.pt/',
-    imageUrl:
-      'https://assets.bigcartel.com/product_images/413234292/Captura+de+ecra%CC%83+2025-11-03_+a%CC%80s+20.01.41.png?auto=format&fit=max&w=1200',
-    bookingNote: 'Book on eggs.pt.',
-  },
 } as const;
 
 export const MANUAL_EVENTS: ManualEvent[] = [
@@ -562,25 +552,6 @@ export const MANUAL_EVENTS: ManualEvent[] = [
       ticketsUrl: 'https://luma.com/fj8cp4ri',
       tags: ['letterpress', 'typewriters', 'watercolor', 'christmas'],
       source: 'https://luma.com/fj8cp4ri',
-    }),
-  ),
-  // --- eggs.pt ceramics workshop, shop page (2026-11-30). The page gives no
-  // year; the 2026 calendar fits (three Saturdays + a Sunday) and seats are
-  // still on sale.
-  ...['2026-12-05', '2026-12-12', '2026-12-19', '2026-12-20'].map(
-    (startDate): ManualEvent => ({
-      venue: 'eggs',
-      title: 'Ceramics Workshop',
-      type: 'workshop',
-      startDate,
-      startTime: '15:00',
-      endTime: '18:00',
-      price: '€55',
-      description:
-        'Small-group, three-hour ceramics workshop with personalised attention: make a piece of your choice (a mug, bowl or decorative piece) and explore different techniques. No ceramics experience needed; paint, glaze and firing included. In Alvalade, Lisbon. Free rescheduling or refund up to 7 days before.',
-      ticketsUrl: 'https://www.eggs.pt/product/ceramics-workshop',
-      tags: ['ceramics'],
-      source: 'https://www.eggs.pt/product/ceramics-workshop',
     }),
   ),
 ];

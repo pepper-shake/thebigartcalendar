@@ -671,6 +671,7 @@ export const PLACES: NewPlace[] = [
     websiteUrl: 'https://www.absent.tech/',
     instagramUrl: 'https://www.instagram.com/absent_lisbon/',
   },
+  // Hidden 2026-11-30 at the operator's request (added the same day).
   // Operator, 2026-11-30 (workshop link sent in chat). eggs.pt is Mariana
   // Gomes's handmade ceramics brand (Time Out Lisboa); the shop only says the
   // studio is in Alvalade, so no street address or coords. Instagram handle
@@ -693,5 +694,6 @@ export const PLACES: NewPlace[] = [
     lng: null,
     websiteUrl: 'https://www.eggs.pt/',
     instagramUrl: null,
+    status: 'hidden',
   },
 ];
