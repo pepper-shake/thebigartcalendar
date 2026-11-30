@@ -22,6 +22,7 @@ import { run as collageClub } from './parsers/collage-club';
 import { run as shesGotYou } from './parsers/shes-got-you';
 import { run as collageWorkingClub } from './parsers/collage-working-club';
 import { run as discoWheel } from './parsers/disco-wheel';
+import { run as atelierCitrina } from './parsers/atelier-citrina';
 import { run as ajudaLab } from './parsers/ajuda-lab';
 import { run as galeria1758 } from './parsers/galeria-1758';
 import { run as pluralStudio } from './parsers/plural-studio';
@@ -74,6 +75,7 @@ const parsers: { name: string; fn: () => Promise<Listing | void> }[] = [
   { name: 'She’s Got You', fn: shesGotYou },
   { name: 'Collage Working Club', fn: collageWorkingClub },
   { name: 'Disco Wheel', fn: discoWheel },
+  { name: 'Atelier Citrina', fn: atelierCitrina },
   { name: 'Ajuda Lab', fn: ajudaLab },
   { name: 'Galeria 1758', fn: galeria1758 },
   { name: 'Plural Studio', fn: pluralStudio },

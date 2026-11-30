@@ -674,6 +674,31 @@ export const PLACES: NewPlace[] = [
     instagramUrl: 'https://www.instagram.com/evaleceramics/',
     openingHours: { note: 'Monday to Friday, by appointment.' },
   },
+  // Operator, 2026-11-30. Details from ateliercitrina.pt; it gives only the
+  // hamlet (Eugaria, Colares), which Nominatim can't place, so no coords.
+  {
+    id: 'atelier-citrina',
+    slug: 'atelier-citrina',
+    name: 'Atelier Citrina',
+    aliases: ['atelier_citrina', 'ateliercitrina'],
+    kind: 'both',
+    category: 'studio',
+    description:
+      'Artist-run printmaking studio in the Serra de Sintra, working with non-toxic, analogue methods: etching, photopolymer, lino-cut and botanical printmaking workshops, print clubs and summer schools for young people, plus artist residencies, membership and open-access studio days.',
+    imageUrl:
+      'https://static1.squarespace.com/static/6675703ae6ab383f8479d889/t/66a412368e27281a8187f5f5/1722028598152/Mirry+Studio_112.jpeg',
+    address: 'Serra de Sintra, Eugaria, 2705-200 Colares',
+    city: 'Sintra',
+    country: 'Portugal',
+    lat: null,
+    lng: null,
+    websiteUrl: 'https://ateliercitrina.pt/',
+    instagramUrl: 'https://www.instagram.com/atelier_citrina/',
+    openingHours: {
+      thu: '10:00-21:00', fri: '10:00-17:00',
+      note: 'Open-access studio hours; courses and workshops on their own dates.',
+    },
+  },
   {
     id: 'auake',
     slug: 'auake',
