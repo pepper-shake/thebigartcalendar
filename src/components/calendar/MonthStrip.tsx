@@ -7,16 +7,15 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 interface Props {
   month: number; // 0-indexed
-  months?: number[]; // 0-indexed months to show (those with events); default all 12
+  months?: number[]; // 0-indexed months that have events; the rest are shown dimmed. Default all 12
   onChange: (m: number) => void;
   scrollable?: boolean;
 }
 
 export default function MonthStrip({ month, months, onChange, scrollable = false }: Props) {
-  const visible = months ?? MONTHS.map((_, i) => i);
-  // With all 12 months the desktop strip spreads edge to edge; fewer months
-  // are centred instead of being pushed to the far edges.
-  const spread = visible.length === 12;
+  // All 12 months are always listed; months without events are dimmed and
+  // can't be picked (picking one would just open the next month with events).
+  const enabled = new Set(months ?? MONTHS.map((_, i) => i));
   const stripRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<(() => void) | null>(null);
@@ -46,21 +45,20 @@ export default function MonthStrip({ month, months, onChange, scrollable = false
       className={`flex-none flex items-center border-t border-b border-rule h-[84px] ${
         scrollable
           ? 'overflow-x-auto scrollbar-hide gap-[44px] px-6 md:px-[42px]'
-          : spread
-            ? 'justify-between px-[120px]'
-            : 'justify-center gap-[72px] px-[42px]'
+          : 'justify-between px-[42px] lg:px-[120px]'
       }`}
     >
-      {visible.map((i) => {
-        const name = MONTHS[i];
+      {MONTHS.map((name, i) => {
         const isActive = i === month;
+        const hasEvents = enabled.has(i);
         return (
           <button
             key={i}
             ref={isActive ? activeRef : null}
             onClick={() => onChange(i)}
+            disabled={!hasEvents}
             aria-current={isActive ? 'true' : undefined}
-            className="flex-none text-oxblood transition-opacity hover:opacity-60"
+            className="flex-none text-oxblood transition-opacity hover:opacity-60 disabled:opacity-30 disabled:cursor-default"
             // Figma (283:2067): Newsreader Light 24px; the active month is
             // marked by italic semibold instead of an underline.
             style={{

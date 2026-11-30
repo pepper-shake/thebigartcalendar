@@ -161,7 +161,7 @@ export default function DayFeed({ scrollRef, days, eventsOn, layout, jump, onVis
           </h2>
           <div className={layout === 'grid' ? 'event-grid' : 'flex flex-col gap-6'}>
             {eventsOn(day).map((event) => (
-              <EventCard key={event.id} event={event} variant="calendar" />
+              <EventCard key={event.id} event={event} variant="calendar" day={day} />
             ))}
           </div>
         </section>
