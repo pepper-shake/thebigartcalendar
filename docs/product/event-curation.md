@@ -31,6 +31,14 @@ Events publish immediately (`status` defaults to `published`). The operator uses
 
 Editing happens in Retool: [references/retool.md](../references/retool.md). Image uploads: [references/vercel-blob.md](../references/vercel-blob.md). Rationale: [decision #0002](../design/decisions.md).
 
+## Automatic hiding of duplicate (retitled) rows
+When an organiser renames an event, its page/form, date and time stay the same but the title changes, so the dedup id (`hash(sourceUrl + title + startDate)`) changes and the next scrape adds a second row (e.g. Lisbon Drawing Club's form went "#193 Fab Lab" → "#193 Drag at FAB LAB" → "#194 Drag at FAB LAB" = three rows for one session). [scripts/lib/dedupe.ts](../../scripts/lib/dedupe.ts) runs after **every** scrape, for **all sources**:
+- Published, not-yet-ended rows of one source with the same `source_url` + `start_date` + `start_time` + `venue` are one event. The newest scrape (the organiser's current title) stays; older copies get `status='hidden'`.
+- Skipped: rows with no `start_time` (an untimed row on a shared listing page could be a different event), hand-entered `manual:` rows. A curated row (`curated_at`/`*_override`) is never hidden and, if a group has one, it is the copy kept.
+- Brake: hides nothing (GitHub Actions warning) if it would hide more than 25 rows — usually a parser change, check by hand.
+- Logged as `[dupes] hiding …` with each id and the title kept. Undo: `status='published'` and set `curated_at` (Retool does) so it isn't hidden again.
+- **Preview:** `npx tsx scripts/dev/dupes-dry-run.ts` (only SELECTs; safe against prod).
+
 ## Automatic hiding of stale rows
 The scraper only inserts/updates, so an event the organiser removes or retitles (new title → new id → a second row) would otherwise stay published. [scripts/lib/stale.ts](../../scripts/lib/stale.ts) sweeps those after each run, for **opted-in structured sources only** (list in [ARCHITECTURE.md §Scrape](../ARCHITECTURE.md)): a parser opts in by returning `listing(sourceName, events, skipped)` from its `run()`.
 - **What it hides:** rows of that `source_name` with `status='published'`, `start_date` after today, not returned by this run. It sets `status='hidden'` only — a separate `UPDATE`, never part of the upsert's set block.

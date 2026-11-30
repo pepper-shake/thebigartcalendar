@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import { neon } from '@neondatabase/serverless';
 import { submitToIndexNow } from './lib/indexnow';
 import { sweepStale, type Listing } from './lib/stale';
+import { sweepDuplicates } from './lib/dedupe';
 import { eventSlug, citySlug } from '../src/lib/slug';
 import { typeMeta } from '../src/lib/eventTypes';
 import { PORTUGAL_ONLY_MODE, VISIBLE_COUNTRIES } from '../src/config/feature-flags';
@@ -126,11 +127,15 @@ async function main() {
     }
   }
 
+  // Hide older copies of events an organiser retitled (same page, date, time,
+  // venue → new id). Covers every source; see lib/dedupe.ts for the guards.
+  const { hidden: dupesHidden } = await sweepDuplicates((text, params) => sql.query(text, params));
+
   const added = (await sql`
     select id, title, city, country, type from events
     where status = 'published' and coalesce(end_date, start_date) >= current_date
   `).filter((r) => !before.has(r.id as string)) as NewRow[];
-  console.log(`\n${added.length} new upcoming event(s) this run; ${staleHidden} stale row(s) hidden`);
+  console.log(`\n${added.length} new upcoming event(s) this run; ${staleHidden} stale row(s) hidden; ${dupesHidden} duplicate(s) hidden`);
   await submitToIndexNow(pagesFor(added));
 
   console.log(`\nScrape finished at ${new Date().toISOString()}`);
