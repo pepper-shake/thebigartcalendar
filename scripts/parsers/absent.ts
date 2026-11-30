@@ -79,6 +79,13 @@ function docText(node: DocNode | undefined): string {
     .join('\n\n');
 }
 
+// Some free-to-register Luma events are paid at the door: Creative Connection's
+// ticket is free but its description says "Price: 10€ per person".
+function statedPrice(desc: string | null): string | null {
+  const m = desc?.match(/price:\s*(?:€\s*(\d+)|(\d+)\s*€)/i);
+  return m ? `€${m[1] ?? m[2]}` : null;
+}
+
 async function description(slug: string): Promise<string | null> {
   const res = await fetch(`https://luma.com/${slug}`);
   if (!res.ok) return null;
@@ -136,7 +143,7 @@ export async function collect(): Promise<NewEvent[]> {
       description: desc,
       imageUrl: ev.cover_url,
       ticketsUrl: sourceUrl,
-      price: ticket_info?.is_free ? 'Free' : cents ? `€${Math.round(cents / 100)}` : null,
+      price: cents ? `€${Math.round(cents / 100)}` : (statedPrice(desc) ?? (ticket_info?.is_free ? 'Free' : null)),
       // Title + opening only: the long descriptions mention side details
       // ("your inner child", flowers on the table) that would mis-tag.
       tags: topicTags(ev.name, desc?.slice(0, 250)),
