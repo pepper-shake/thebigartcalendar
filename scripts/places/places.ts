@@ -643,4 +643,55 @@ export const PLACES: NewPlace[] = [
     websiteUrl: 'https://omomento.pt/',
     instagramUrl: 'https://www.instagram.com/omomento.pt/',
   },
+  // Operator, 2026-11-30 (Luma event link + Instagram sent in chat). Details from
+  // absent.tech and its Luma calendar (luma.com/absent); coords from the Luma
+  // venue pin. Events are hand-entered in scripts/manual/events.ts.
+  {
+    id: 'absent',
+    slug: 'absent',
+    name: 'Absent',
+    aliases: [
+      'Absent Lisbon',
+      'Absent - Space for Time',
+      'Absent Space for Time',
+      'Absent Lisbon - Offline Café & Third Space',
+      'absent_lisbon',
+    ],
+    kind: 'both',
+    category: 'other',
+    description:
+      'Phone-free café and creative third space in Príncipe Real, Lisbon: phones go into pouches at the door, and the space has art supplies, craft materials, books and board games. Hosts art sessions, creative workshops, board-game nights and pub quizzes, published on its Luma calendar.',
+    imageUrl:
+      'https://static1.squarespace.com/static/6911ec7e3c112b48a5f14311/t/6a66bde92863cf53bc49ae02/1785118185426/Copy+of+ABSENT-110.jpg?format=1500w',
+    address: 'Rua da Glória 78, 1250-217 Lisboa',
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: 38.7173066,
+    lng: -9.1448244,
+    websiteUrl: 'https://www.absent.tech/',
+    instagramUrl: 'https://www.instagram.com/absent_lisbon/',
+  },
+  // Operator, 2026-11-30 (workshop link sent in chat). eggs.pt is Mariana
+  // Gomes's handmade ceramics brand (Time Out Lisboa); the shop only says the
+  // studio is in Alvalade, so no street address or coords. Instagram handle
+  // not confirmed, so left null.
+  {
+    id: 'eggs',
+    slug: 'eggs',
+    name: 'eggs.pt',
+    aliases: ['eggs', 'Eggs Ceramics', 'Mariana Gomes'],
+    kind: 'both',
+    category: 'studio',
+    description:
+      'Handmade ceramics brand of Mariana Gomes, with a studio in Alvalade, Lisbon: fried-egg and fruit-shaped mugs, cups, boxes and charms. Runs small-group ceramics workshops and Christmas-ornament workshops, booked through the eggs.pt shop.',
+    imageUrl:
+      'https://assets.bigcartel.com/account_images/6670798/Captura+de+ecra%CC%83+2023-11-25_+a%CC%80s+15.00.36.png?auto=format&fit=max&h=1200&w=1200',
+    address: 'Alvalade, Lisboa',
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: null,
+    lng: null,
+    websiteUrl: 'https://www.eggs.pt/',
+    instagramUrl: null,
+  },
 ];

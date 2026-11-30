@@ -87,6 +87,26 @@ export const MANUAL_VENUES = {
       'https://kryeawwitakaqldwxzpn.supabase.co/storage/v1/object/public/media/event/5ebd75ae-63d4-4f74-8a4d-d0ef90e5f373.webp',
     bookingNote: 'Book on prismalx.com.',
   },
+  absent: {
+    venue: 'Absent',
+    city: 'Lisbon',
+    country: 'Portugal',
+    address: 'Rua da Glória 78, 1250-217 Lisboa',
+    url: 'https://luma.com/absent',
+    imageUrl:
+      'https://static1.squarespace.com/static/6911ec7e3c112b48a5f14311/t/6a66bde92863cf53bc49ae02/1785118185426/Copy+of+ABSENT-110.jpg?format=1500w',
+    bookingNote: 'Book on Absent\'s Luma calendar (luma.com/absent).',
+  },
+  eggs: {
+    venue: 'eggs.pt',
+    city: 'Lisbon',
+    country: 'Portugal',
+    address: 'Alvalade, Lisboa',
+    url: 'https://www.eggs.pt/',
+    imageUrl:
+      'https://assets.bigcartel.com/product_images/413234292/Captura+de+ecra%CC%83+2025-11-03_+a%CC%80s+20.01.41.png?auto=format&fit=max&w=1200',
+    bookingNote: 'Book on eggs.pt.',
+  },
 } as const;
 
 export const MANUAL_EVENTS: ManualEvent[] = [
@@ -482,4 +502,85 @@ export const MANUAL_EVENTS: ManualEvent[] = [
     tags: ['watercolor', 'painting', 'christmas'],
     source: 'poster (operator, 2026-11-16)',
   },
+  // --- Absent, its Luma calendar (luma.com/absent, 2026-11-30). Art sessions
+  // only; board-game nights, pub quizzes and the kids' letter-to-Santa morning skipped.
+  ...[
+    ['2026-12-02', 'https://luma.com/f8pom0l7', '6u/ef61a973-a80d-418f-a3da-32ee03b1cd6a.png'],
+    ['2026-12-16', 'https://luma.com/o721hvkr', '5h/bd408c54-9815-4862-9680-4c97e766dc9d.png'],
+  ].map(
+    ([startDate, ticketsUrl, image]): ManualEvent => ({
+      venue: 'absent',
+      title: 'Introspective Art',
+      type: 'workshop',
+      startDate,
+      startTime: '18:00',
+      endTime: '20:00',
+      price: '€25',
+      description:
+        'A quiet evening art session with wellness and art facilitator Yasmine: a guided meditation and sound bath, a reflective theme, then about two hours to paint, draw or make collage, closing with sharing what everyone made. No art experience needed; materials and a coffee or tea included. Phone-free.',
+      imageUrl: 'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=1200,height=1200/uploads/' + image,
+      ticketsUrl,
+      tags: ['painting', 'drawing', 'collage', 'mindfulness'],
+      source: ticketsUrl,
+    }),
+  ),
+  ...[
+    ['2026-12-02', 'https://luma.com/s4d57w89'],
+    ['2026-12-09', 'https://luma.com/y2pzzz05'],
+  ].map(
+    ([startDate, ticketsUrl]): ManualEvent => ({
+      venue: 'absent',
+      title: 'Creative Connection',
+      type: 'workshop',
+      startDate,
+      startTime: '19:00',
+      endTime: '20:30',
+      price: '€10',
+      description:
+        'A playful, reflective, screen-free creative workshop hosted by artist Wiem: connection exercises, a moment of reflection, an intuitive art-making session and a closing exchange. About 1.5 hours; no art experience needed, all materials provided.',
+      imageUrl: 'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=1200,height=1200/uploads/76/75cb80b1-67c0-453b-bf22-bdd09412573d.png',
+      ticketsUrl,
+      tags: ['painting', 'drawing', 'mindfulness'],
+      source: ticketsUrl,
+    }),
+  ),
+  ...[
+    ['2026-12-13', '16:00', '18:00'],
+    ['2026-12-17', '19:00'], // end time not given for this date
+  ].map(
+    ([startDate, startTime, endTime]): ManualEvent => ({
+      venue: 'absent',
+      title: 'Typewriters and Letterpress: A Holiday Letter-Writing Workshop',
+      type: 'workshop',
+      startDate,
+      startTime,
+      endTime,
+      price: '€20',
+      description:
+        'Hands-on holiday letter-writing workshop with two Lisbon analog makers, Jessie of CasaTempo (restored vintage typewriters) and Charles of Lasting Impression (letterpress). Move between stations at your own pace: typewriters, a letterpress corner with a 100+ year old press, watercolour postcards, envelope decorating and wax seals.',
+      imageUrl: 'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=1200,height=1200/uploads/xb/db553625-cf7f-434d-92d8-555fbca229b4.jpg',
+      ticketsUrl: 'https://luma.com/fj8cp4ri',
+      tags: ['letterpress', 'typewriters', 'watercolor', 'christmas'],
+      source: 'https://luma.com/fj8cp4ri',
+    }),
+  ),
+  // --- eggs.pt ceramics workshop, shop page (2026-11-30). The page gives no
+  // year; the 2026 calendar fits (three Saturdays + a Sunday) and seats are
+  // still on sale.
+  ...['2026-12-05', '2026-12-12', '2026-12-19', '2026-12-20'].map(
+    (startDate): ManualEvent => ({
+      venue: 'eggs',
+      title: 'Ceramics Workshop',
+      type: 'workshop',
+      startDate,
+      startTime: '15:00',
+      endTime: '18:00',
+      price: '€55',
+      description:
+        'Small-group, three-hour ceramics workshop with personalised attention: make a piece of your choice (a mug, bowl or decorative piece) and explore different techniques. No ceramics experience needed; paint, glaze and firing included. In Alvalade, Lisbon. Free rescheduling or refund up to 7 days before.',
+      ticketsUrl: 'https://www.eggs.pt/product/ceramics-workshop',
+      tags: ['ceramics'],
+      source: 'https://www.eggs.pt/product/ceramics-workshop',
+    }),
+  ),
 ];
