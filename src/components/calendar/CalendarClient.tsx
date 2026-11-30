@@ -4,7 +4,7 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { ArtEvent, CalendarFilters } from '@/types';
 import { toDateString } from '@/lib/calendarUtils';
-import { calendarEnd, computeFacets, monthForYear, monthKey, monthsInYear, resolveMonth } from '@/lib/calendarFacets';
+import { computeFacets, monthForYear, monthKey, monthsInYear, resolveMonth } from '@/lib/calendarFacets';
 import AppHeader from '@/components/layout/AppHeader';
 import MonthStrip from '@/components/calendar/MonthStrip';
 import DateStrip from '@/components/calendar/DateStrip';
@@ -108,7 +108,7 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
   // including multi-day exhibitions that began before or run past it.
   const monthEvents = useMemo(() => {
     return events.filter((e) => {
-      const end = calendarEnd(e);
+      const end = e.endDate ?? e.date;
       if (e.date > lastOfMonth || end < firstOfMonth) return false;
       if (filters.type !== 'all' && e.type !== filters.type) return false;
       if (filters.city !== 'all' && e.city !== filters.city) return false;
@@ -122,7 +122,7 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
   const eventDates = useMemo(() => {
     const days = new Set<string>();
     for (const e of monthEvents) {
-      const rawEnd = calendarEnd(e);
+      const rawEnd = e.endDate ?? e.date;
       const start = e.date < firstOfMonth ? firstOfMonth : e.date;
       const end = rawEnd > lastOfMonth ? lastOfMonth : rawEnd;
       const [y, m, d] = start.split('-').map(Number);
@@ -160,7 +160,7 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
 
   // Events that cover a date (start ≤ date ≤ end).
   const eventsOn = useCallback(
-    (day: string) => monthEvents.filter((e) => e.date <= day && calendarEnd(e) >= day),
+    (day: string) => monthEvents.filter((e) => e.date <= day && (e.endDate ?? e.date) >= day),
     [monthEvents],
   );
 

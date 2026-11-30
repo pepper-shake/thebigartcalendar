@@ -28,6 +28,10 @@ interface Props {
    *  place, a fixed 350px image with a date badge. Otherwise the event's
    *  duotone scheme. */
   variant?: 'scheme' | 'calendar';
+  /** Calendar only: the day (YYYY-MM-DD) the card is listed under. A
+   *  multi-day event repeats under each day it's on, and its date line and
+   *  badge show that day instead of the start date. */
+  day?: string;
 }
 
 // Calendar card colours (Figma "Event card" 433:1702: "Big" 433:1981 and
@@ -47,11 +51,12 @@ function todayISO(): string {
 
 /** Calendar card (Figma "Event card" 433:1702): sand block with chip, date
  *  line, title, place, then a 350px image with a month/day badge on it. */
-function CalendarCardBody({ event, hideImage, isPast, typeLabel }: {
-  event: ArtEvent; hideImage: boolean; isPast: boolean; typeLabel: string;
+function CalendarCardBody({ event, hideImage, isPast, typeLabel, day }: {
+  event: ArtEvent; hideImage: boolean; isPast: boolean; typeLabel: string; day?: string;
 }) {
   const scheme = isPast ? CALENDAR_PAST_SCHEME : CALENDAR_SCHEME;
-  const [, m, d] = event.date.split('-').map(Number);
+  const date = day ?? event.date;
+  const [, m, d] = date.split('-').map(Number);
   return (
     <div
       // Hover zoom as on the scheme card below.
@@ -75,7 +80,7 @@ function CalendarCardBody({ event, hideImage, isPast, typeLabel }: {
       </span>
 
       <p className="flex-none w-full" style={{ ...metaStyle, color: scheme.meta }}>
-        {formatDateShort(event.date)}
+        {formatDateShort(date)}
         {event.startTime && ` · ${event.startTime}`}
       </p>
 
@@ -139,7 +144,7 @@ function CalendarCardBody({ event, hideImage, isPast, typeLabel }: {
   );
 }
 
-export default function EventCard({ event, hideImage = false, variant = 'scheme' }: Props) {
+export default function EventCard({ event, hideImage = false, variant = 'scheme', day }: Props) {
   const calendar = variant === 'calendar';
   const scheme = getCardScheme(event);
   const typeLabel = eventTypeColors[event.type]?.label ?? event.type;
@@ -151,7 +156,7 @@ export default function EventCard({ event, hideImage = false, variant = 'scheme'
   // Figma card (285:4018): a flat, square duotone block — one background, one
   // foreground for everything inside it. 552px tall; the image takes the rest.
   const card = calendar ? (
-    <CalendarCardBody event={event} hideImage={hideImage} isPast={isPast} typeLabel={typeLabel} />
+    <CalendarCardBody event={event} hideImage={hideImage} isPast={isPast} typeLabel={typeLabel} day={day} />
   ) : (
       <div
         // Hover: the whole card zooms 1.5% (Style Reference "subtle zoom"). A
