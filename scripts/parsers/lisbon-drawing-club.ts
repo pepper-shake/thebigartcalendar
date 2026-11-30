@@ -2,6 +2,7 @@ import { extractEventsFromHtml } from '../lib/extract';
 import { makeId, upsertEvents } from '../lib/upsert';
 import { fetchForm, formText, linktreeFormLinks } from '../lib/google-form';
 import type { NewEvent } from '../../src/db/schema';
+import { isFormScreenshot } from '../../src/lib/organiser-images';
 
 const LINKTREE = 'https://linktr.ee/lisbondrawingclub';
 const ORGANISER = 'Lisbon Drawing Club';
@@ -37,7 +38,10 @@ export async function collect(): Promise<NewEvent[]> {
   const events: NewEvent[] = [];
   for (const link of links) {
     const url = link.url!.split('?')[0];
-    const imageUrl = link.modifiers?.thumbnailUrl ?? null;
+    // Session thumbnails are screenshots of the form; drop them so the event
+    // falls back to our house images (see ORGANISER_DEFAULT_SETS).
+    const thumb = link.modifiers?.thumbnailUrl ?? null;
+    const imageUrl = isFormScreenshot(thumb) ? null : thumb;
     const form = await fetchForm(link.url!);
     if (!form) {
       console.warn(`[${ORGANISER}] No form data in "${link.title}" — skipped`);
