@@ -22,6 +22,7 @@ const TOPICS: [string, RegExp][] = [
   ['calligraphy', /\b(calligraph|caligrafia|lettering)/],
   ['tiles', /\b(tile|azulejo)/],
   ['candles', /\bcandle|\bvela/],
+  ['perfume', /\b(perfume|fragrance|perfumaria)/],
   ['floristry', /\b(wreath|flower|floral|ikebana|guirlanda|coroa de natal)/],
   ['woodwork', /\b(woodwork|wood carving|carpintaria|spoon carving)/],
   ['mosaic', /\bmosai/],
