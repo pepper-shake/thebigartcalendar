@@ -28,6 +28,7 @@ import { run as galeria1758 } from './parsers/galeria-1758';
 import { run as pluralStudio } from './parsers/plural-studio';
 import { run as mistoLab } from './parsers/misto-lab';
 import { run as absent } from './parsers/absent';
+import { run as oparPerfumes } from './parsers/opar-perfumes';
 import { run as saltedBooks } from './parsers/salted-books';
 import { run as amazonas } from './parsers/amazonas';
 
@@ -80,6 +81,7 @@ const parsers: { name: string; fn: () => Promise<Listing | void> }[] = [
   { name: 'Plural Studio', fn: pluralStudio },
   { name: 'Misto Lab', fn: mistoLab },
   { name: 'Absent', fn: absent },
+  { name: 'OPAR Perfumes', fn: oparPerfumes },
   { name: 'Salted Books', fn: saltedBooks },
   { name: 'Amazonas', fn: amazonas },
 ];

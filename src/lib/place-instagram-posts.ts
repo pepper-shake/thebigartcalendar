@@ -133,6 +133,12 @@ export const PLACE_INSTAGRAM_POSTS: Record<string, string[]> = {
     'https://www.instagram.com/reel/DgK9isTo8HT/',
     'https://www.instagram.com/p/Df6vdCdCJpq/',
   ],
+  'opar-perfumes': [
+    'https://www.instagram.com/p/DAYFJPNsyi-/',
+    'https://www.instagram.com/p/CvPyVtIx65S/',
+    'https://www.instagram.com/reel/DgP2nB_RErO/',
+    'https://www.instagram.com/reel/DgIH1EBR6zc/',
+  ],
   'chaos-collective': [
     'https://www.instagram.com/p/DgLWHvro2Q8/',
     'https://www.instagram.com/p/DZxLV17INX6/',

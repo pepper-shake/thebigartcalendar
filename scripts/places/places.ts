@@ -508,6 +508,28 @@ export const PLACES: NewPlace[] = [
     websiteUrl: 'https://paa.ge/chaosthecollective/en',
     instagramUrl: 'https://www.instagram.com/chaosthecollective/',
   },
+  // Operator, 2026-11-30. Custom-perfume sessions are booked one-to-one on
+  // Calendly (169 EUR per fragrance), so there are no dated events to scrape.
+  // Address = the studio where sessions happen; the lab (HQ, group workshops)
+  // is at Rua Dom João V 16C.
+  {
+    id: 'opar-perfumes',
+    slug: 'opar-perfumes',
+    name: 'OPAR Perfumes',
+    aliases: ['OPAR', 'oparperfumes', 'OPAR Studio', 'OPAR Lab'],
+    kind: 'both',
+    category: 'studio',
+    description:
+      'Artisanal perfume lab in Lisbon: book a session to blend your own fragrance from 350+ raw materials with a perfumer, or a group workshop at the lab. Also makes small-batch scents and candles.',
+    imageUrl: 'https://oparperfumes.com/cdn/shop/files/store-2_1200x.jpg',
+    address: 'Rua da Alegria 41D, 1250-182 Lisboa',
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: 38.7176165, // Nominatim: the street segment at 1250-182 (41E is next door)
+    lng: -9.1471789,
+    websiteUrl: 'https://oparperfumes.com/pages/book-perfume-session',
+    instagramUrl: 'https://www.instagram.com/oparperfumes/',
+  },
   {
     id: 'kitulu',
     slug: 'kitulu',
