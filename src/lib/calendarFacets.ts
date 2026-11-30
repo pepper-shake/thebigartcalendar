@@ -11,9 +11,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** "YYYY-MM" for a 0-indexed month. */
 export const monthKey = (year: number, month: number) => `${year}-${pad(month + 1)}`;
 
-/** Every "YYYY-MM" an event covers, start to end inclusive (multi-day exhibitions). */
+/** The last day an event is listed on in the calendar. Exhibitions, fairs and
+ *  performances run every day of their range; a workshop's range is a course
+ *  of weekly sessions (e.g. 11 Jan – 22 Feb), so it is listed on its start day
+ *  only — otherwise it shows under days it doesn't meet. */
+export const calendarEnd = (e: ArtEvent) => (e.type === 'workshop' ? e.date : (e.endDate ?? e.date));
+
+/** Every "YYYY-MM" an event is listed in, start to calendar end inclusive. */
 function monthKeysOf(e: ArtEvent): string[] {
-  const end = (e.endDate ?? e.date).slice(0, 7);
+  const end = calendarEnd(e).slice(0, 7);
   const keys: string[] = [];
   let [y, m] = e.date.slice(0, 7).split('-').map(Number);
   for (let k = e.date.slice(0, 7); k <= end; ) {
