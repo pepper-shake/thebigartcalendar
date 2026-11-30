@@ -18,7 +18,7 @@ type Tile = {
 
 /** Homepage hero (Figma "Home page" 450:3312, phones 462:4457): "Art events
  *  across <REGION>", the headline as the page's h1 with a plaster bust between
- *  "make" and "art.", an intro paragraph, then three tiles — workshops,
+ *  "creative" and "discovery", an intro paragraph, then three tiles — workshops,
  *  drawing, fairs & shops — each with a live count and a call to action. */
 export default function HomeHero({ counts }: { counts: HomeTileCounts }) {
   const tiles: Tile[] = [
@@ -59,16 +59,17 @@ export default function HomeHero({ counts }: { counts: HomeTileCounts }) {
       <p className={s.heroEyebrow}>Art events across {REGION}</p>
       <h1 className={s.heroTitle}>
         <span className="sr-only">Art events, workshops and exhibitions across {REGION}: </span>
-        <span className={s.heroLine}>Good things happen</span>{' '}
+        <span className={s.heroLine}>Bringing people together</span>{' '}
         <span className={s.heroLine}>
-          when you{' '}
-          <em className={s.heroMakeArt}>
-            make
+          through{' '}
+          <em className={s.heroAccent}>
+            creative
+            <wbr />
             <span className={s.heroBust} aria-hidden>
               <Image src="/home/hero-bust.png" alt="" width={162} height={115} preload sizes="162px" />
               <Image src="/home/hero-bust-vignette.svg" alt="" width={188} height={188} preload className={s.heroBustVignette} />
             </span>
-            art.
+            discovery
           </em>
         </span>
       </h1>

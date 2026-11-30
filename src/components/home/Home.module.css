@@ -40,9 +40,9 @@
 
 /* Hero (Figma "Home page" 450:3312, phones 462:4457): 142px under the header
    "Art events across <REGION>" (Geist 18/32, #9F8080), then 24px apart the
-   two-line headline (Newsreader 400 72/64, −2%, oxblood; "make art." 500
-   italic olive with a plaster bust between the words) and the intro (Geist
-   300 18/32, 692px wide). 110px down three tiles, 62px above Editor's choice. */
+   two-line headline (Newsreader 400 72/64, −2%, oxblood; "creative discovery"
+   400 italic olive with a plaster bust between the words) and the intro
+   (Geist 300 18/32, 800px wide; Figma 450:3330). 110px down three tiles, 62px above Editor's choice. */
 .hero {
   display: flex;
   flex-direction: column;
@@ -54,7 +54,7 @@
 }
 .heroEyebrow,
 .heroIntro {
-  max-width: 692px;
+  max-width: 800px;
   color: #9f8080;
   font-family: var(--font-meta);
   font-size: 18px;
@@ -97,19 +97,26 @@
 .heroLine {
   display: block;
 }
-.heroMakeArt {
+.heroAccent {
   color: #999355;
-  font-weight: 500;
+  font-weight: 400;
   font-style: italic;
-  white-space: nowrap;
 }
-/* The bust (Figma 462:4149): 162×115 between "make" and "art.", its edges
+/* One line from tablet up; on phones "creative discovery" is too wide, so it
+   may break before the bust (the <wbr>). Figma's phone frame (462:4457)
+   still shows the old "make art." headline. */
+@media (min-width: 768px) {
+  .heroAccent {
+    white-space: nowrap;
+  }
+}
+/* The bust (Figma 462:4149): 162×115 between "creative" and "discovery", its edges
    melted into the page by a blurred cream frame with an oval hole. Sized in
    em so it scales with the headline. */
 .heroBust {
   position: relative;
   display: inline-block;
-  width: 2em;
+  width: 1.625em; /* Figma's six-space gap between the words */
   height: 0; /* takes no line height, so line two stays 64px like line one */
   vertical-align: 0.33em; /* centre of the lowercase letters */
 }
