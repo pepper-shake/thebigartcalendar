@@ -429,6 +429,85 @@ export const PLACES: NewPlace[] = [
     websiteUrl: 'https://galeria1758.pt/',
     instagramUrl: 'https://www.instagram.com/galeria_1758/',
   },
+  // Operator, 2026-11-30 (links sent in chat). Each has a parser in
+  // scripts/parsers/. Coords: Plural Studio from its Wix event location; Misto Lab
+  // and Absent from Nominatim (the building at that number).
+  {
+    id: 'plural-studio',
+    slug: 'plural-studio',
+    name: 'Plural Studio',
+    aliases: ['PLURAL STUDIO', 'pluralstudio', 'pluralstudio_'],
+    kind: 'both',
+    category: 'workshop-space',
+    description:
+      'Leather-craft workshop studio in Lisbon: two-to-three-hour sessions making your own A5 leather journal or bag charms, keychains and leather holders. No experience needed; materials, wine and tea included. Some sessions run at partner venues.',
+    imageUrl: 'https://static.wixstatic.com/media/96bca0_e02c7be74f854d7e8d55a2bbab3ffc73~mv2.jpg',
+    address: 'Rua Sampaio Bruno 61C, 1350-105 Lisboa',
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: 38.7194029,
+    lng: -9.1697541,
+    websiteUrl: 'https://www.pluralstudio.co/',
+    instagramUrl: 'https://www.instagram.com/pluralstudio_/',
+  },
+  {
+    id: 'misto-lab',
+    slug: 'misto-lab',
+    name: 'Misto Lab',
+    aliases: ['misto lab', 'mistolab', 'mistolab_'],
+    kind: 'both',
+    category: 'studio',
+    description:
+      'Lisbon design brand that makes bags and objects from discarded materials, and runs craft workshops on reusing them — paper pulp modelling, printmaking on milk cartons and more.',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0763/2017/8525/files/workshopANAsite.png',
+    address: 'Rua da Lapa 38, Lisboa',
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: 38.7107067,
+    lng: -9.1594823,
+    websiteUrl: 'https://mistolab.com/',
+    instagramUrl: 'https://www.instagram.com/mistolab_/',
+  },
+  {
+    id: 'absent',
+    slug: 'absent',
+    name: 'Absent',
+    aliases: ['Absent Lisbon', 'Absent - Space for Time', 'Absent Space for Time', 'absent_lisbon'],
+    kind: 'both',
+    category: 'other',
+    description:
+      'Phone-free café and creative third space in Príncipe Real, Lisbon: walk in for coffee, board games and art & craft, or join its events — introspective art evenings, creative workshops, letter-writing and more. Memberships from €15/month.',
+    imageUrl:
+      'https://static1.squarespace.com/static/6911ec7e3c112b48a5f14311/t/6a66bde92863cf53bc49ae02/1785118185426/Copy+of+ABSENT-110.jpg',
+    address: 'Rua da Glória 78, 1250-217 Lisboa',
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: 38.7172726,
+    lng: -9.1447215,
+    websiteUrl: 'https://www.absent.tech/',
+    instagramUrl: 'https://www.instagram.com/absent_lisbon/',
+  },
+  // Operator, 2026-11-30. Organiser only: runs markets and workshops around
+  // Lisbon (Hot Cold Club, COMOBÅ…), announced on Instagram — events are hand-
+  // entered in scripts/manual/events.ts. Logo from its paa.ge page, padded to 4:3.
+  {
+    id: 'chaos-collective',
+    slug: 'chaos-collective',
+    name: 'Chaos Collective',
+    aliases: ['chaos collective', 'chaosthecollective', 'CHAOS COLLECTIVE'],
+    kind: 'organiser',
+    category: 'collective',
+    description:
+      'Lisbon collective that organises events for creatives: vintage and independent-brand markets with DJs, craft workshops (crochet, ring charms, matcha) and socials, at partner venues around the city.',
+    imageUrl: '/venues/chaos-collective.jpg',
+    address: null,
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: null,
+    lng: null,
+    websiteUrl: 'https://paa.ge/chaosthecollective/en',
+    instagramUrl: 'https://www.instagram.com/chaosthecollective/',
+  },
   {
     id: 'kitulu',
     slug: 'kitulu',
@@ -642,34 +721,6 @@ export const PLACES: NewPlace[] = [
     lng: -9.1386216,
     websiteUrl: 'https://omomento.pt/',
     instagramUrl: 'https://www.instagram.com/omomento.pt/',
-  },
-  // Operator, 2026-11-30 (Luma event link + Instagram sent in chat). Details from
-  // absent.tech and its Luma calendar (luma.com/absent); coords from the Luma
-  // venue pin. Events are hand-entered in scripts/manual/events.ts.
-  {
-    id: 'absent',
-    slug: 'absent',
-    name: 'Absent',
-    aliases: [
-      'Absent Lisbon',
-      'Absent - Space for Time',
-      'Absent Space for Time',
-      'Absent Lisbon - Offline Café & Third Space',
-      'absent_lisbon',
-    ],
-    kind: 'both',
-    category: 'other',
-    description:
-      'Phone-free café and creative third space in Príncipe Real, Lisbon: phones go into pouches at the door, and the space has art supplies, craft materials, books and board games. Hosts art sessions, creative workshops, board-game nights and pub quizzes, published on its Luma calendar.',
-    imageUrl:
-      'https://static1.squarespace.com/static/6911ec7e3c112b48a5f14311/t/6a66bde92863cf53bc49ae02/1785118185426/Copy+of+ABSENT-110.jpg?format=1500w',
-    address: 'Rua da Glória 78, 1250-217 Lisboa',
-    city: 'Lisbon',
-    country: 'Portugal',
-    lat: 38.7173066,
-    lng: -9.1448244,
-    websiteUrl: 'https://www.absent.tech/',
-    instagramUrl: 'https://www.instagram.com/absent_lisbon/',
   },
   // Hidden 2026-11-30 at the operator's request (added the same day).
   // Operator, 2026-11-30 (workshop link sent in chat). eggs.pt is Mariana

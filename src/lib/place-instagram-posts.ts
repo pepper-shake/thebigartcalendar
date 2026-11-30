@@ -121,6 +121,30 @@ export const PLACE_INSTAGRAM_POSTS: Record<string, string[]> = {
     'https://www.instagram.com/p/DRVkbFGjcoA/',
     'https://www.instagram.com/p/De5DUtGmktx/',
   ],
+  'plural-studio': [
+    'https://www.instagram.com/p/DfcYtH_jZtb/',
+    'https://www.instagram.com/p/DeJnuH6jWVr/',
+    'https://www.instagram.com/p/DgXcwc3jTg_/',
+    'https://www.instagram.com/p/DgN7zrgtKr9/',
+  ],
+  'chaos-collective': [
+    'https://www.instagram.com/p/DgLWHvro2Q8/',
+    'https://www.instagram.com/p/DZxLV17INX6/',
+    'https://www.instagram.com/reel/DZAIeGPIjiQ/',
+    'https://www.instagram.com/p/DYzqFnWIE9C/',
+  ],
+  'misto-lab': [
+    'https://www.instagram.com/p/Df2wl1QCJvO/',
+    'https://www.instagram.com/p/DeuUjF2DSKq/',
+    'https://www.instagram.com/reel/DgKPMkVIR-5/',
+    'https://www.instagram.com/p/Df-1Kg0CGML/',
+  ],
+  absent: [
+    'https://www.instagram.com/p/De9a4I6DomD/',
+    'https://www.instagram.com/p/DgVmLf8OPuR/',
+    'https://www.instagram.com/p/DgECiQQurlB/',
+    'https://www.instagram.com/p/Df-q7wFOlgi/',
+  ],
   'salted-books': [
     'https://www.instagram.com/p/Das73RkiHo9/',
     'https://www.instagram.com/p/DRvFIEbiIhx/',
