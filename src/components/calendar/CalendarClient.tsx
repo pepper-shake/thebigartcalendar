@@ -1,14 +1,14 @@
 'use client';
 
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { ArtEvent, CalendarFilters } from '@/types';
 import { toDateString } from '@/lib/calendarUtils';
-import { computeFacets, monthForYear, monthsInYear, resolveMonth } from '@/lib/calendarFacets';
+import { computeFacets, monthForYear, monthKey, monthsInYear, resolveMonth } from '@/lib/calendarFacets';
 import AppHeader from '@/components/layout/AppHeader';
 import MonthStrip from '@/components/calendar/MonthStrip';
 import DateStrip from '@/components/calendar/DateStrip';
-import EventCard from '@/components/events/EventCard';
+import DayFeed, { DayJump } from '@/components/calendar/DayFeed';
 import MobileAgenda from '@/components/mobile/MobileAgenda';
 
 interface Props {
@@ -28,7 +28,20 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
   const [requestedYear, setYear] = useState(initialDate ? Number(initialDate.slice(0, 4)) : today.getFullYear());
   const [requestedMonth, setMonth] = useState(initialDate ? Number(initialDate.slice(5, 7)) - 1 : today.getMonth());
   const [selectedDate, setSelectedDate] = useState<string | null>(initialDate ?? null);
-  const [filters, setFilters] = useState<CalendarFilters>(DEFAULT_FILTERS);
+  const [filters, setFiltersState] = useState<CalendarFilters>(DEFAULT_FILTERS);
+  // The month scrolls as one feed of days (DayFeed): `visibleDate` is the day
+  // at the top of the pane, which the day strip follows; `jump` asks the feed
+  // to scroll to a day picked in the strip. Both reset with the month/filters.
+  const [visibleDate, setVisibleDate] = useState<string | null>(null);
+  const [jump, setJump] = useState<DayJump | null>(null);
+  const resetFeed = () => {
+    setVisibleDate(null);
+    setJump(null);
+  };
+  const setFilters = (f: CalendarFilters) => {
+    setFiltersState(f);
+    resetFeed();
+  };
 
   // Only offer years, months, types and cities that lead to events, each
   // reacting to the other filters (see src/lib/calendarFacets.ts).
@@ -46,6 +59,7 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
     setYear(y);
     setMonth(monthForYear(facets.monthKeys, y, month));
     setSelectedDate(null);
+    resetFeed();
   };
   const [isScrolled, setIsScrolled] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -136,20 +150,61 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
     return eventDates[0];
   }, [eventDates, selectedDate, year, month, today]);
 
-  // Events that cover the selected date (start ≤ date ≤ end).
-  const selectedEvents = useMemo(() => {
-    if (!effectiveSelectedDate) return [];
-    return monthEvents.filter((e) => {
-      const end = e.endDate ?? e.date;
-      return e.date <= effectiveSelectedDate && end >= effectiveSelectedDate;
-    });
-  }, [monthEvents, effectiveSelectedDate]);
+  // The feed runs from the opening day to the end of the month.
+  const feedDays = useMemo(
+    () => (effectiveSelectedDate ? eventDates.filter((d) => d >= effectiveSelectedDate) : []),
+    [eventDates, effectiveSelectedDate],
+  );
+  // The strip highlights the day being read, falling back to the opening day.
+  const activeDate = visibleDate && feedDays.includes(visibleDate) ? visibleDate : effectiveSelectedDate;
+
+  // Events that cover a date (start ≤ date ≤ end).
+  const eventsOn = useCallback(
+    (day: string) => monthEvents.filter((e) => e.date <= day && (e.endDate ?? e.date) >= day),
+    [monthEvents],
+  );
 
   const handleMonthChange = (m: number) => {
     setYear(year);
     setMonth(m);
     setSelectedDate(null);
+    resetFeed();
   };
+
+  // A day picked in the strip: scroll down to it if it's in the feed,
+  // otherwise (an earlier day) restart the feed from it.
+  const handleDateChange = (d: string) => {
+    if (!effectiveSelectedDate || d < effectiveSelectedDate) setSelectedDate(d);
+    setVisibleDate(d);
+    setJump((j) => ({ date: d, seq: (j?.seq ?? 0) + 1 }));
+  };
+
+  // After the month's last day, offer the next month that has events.
+  const nextKey = facets.monthKeys.find((k) => k > monthKey(year, month));
+  const next = nextKey
+    ? {
+        label: new Date(Number(nextKey.slice(0, 4)), Number(nextKey.slice(5)) - 1, 1).toLocaleString('en-GB', { month: 'long' }),
+        onSelect: () => {
+          setYear(Number(nextKey.slice(0, 4)));
+          setMonth(Number(nextKey.slice(5)) - 1);
+          setSelectedDate(null);
+          resetFeed();
+        },
+      }
+    : undefined;
+  const feedKey = `${firstOfMonth}|${effectiveSelectedDate}|${filters.type}|${filters.city}`;
+  const renderFeed = (ref: React.RefObject<HTMLDivElement | null>, layout: 'grid' | 'column') => (
+    <DayFeed
+      key={feedKey}
+      scrollRef={ref}
+      days={feedDays}
+      eventsOn={eventsOn}
+      layout={layout}
+      jump={jump}
+      onVisibleDayChange={setVisibleDate}
+      next={next}
+    />
+  );
 
   return (
     <>
@@ -160,7 +215,7 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
             month and day strips stay on screen... */}
         <div className="flex-none">
           <MonthStrip month={month} months={months} onChange={handleMonthChange} />
-          <DateStrip eventDates={eventDates} selectedDate={effectiveSelectedDate} onChange={setSelectedDate} />
+          <DateStrip eventDates={eventDates} selectedDate={activeDate} onChange={handleDateChange} />
         </div>
 
         {/* ...while the filter row scrolls away with the cards. */}
@@ -179,17 +234,7 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
             types={facets.types}
           />
           <main className="px-[42px] py-4">
-            {selectedEvents.length === 0 ? (
-              <div className="flex items-center justify-center h-48 text-ink/60 italic text-lg">
-                {eventDates.length === 0 ? 'No events this month' : 'Select a date above'}
-              </div>
-            ) : (
-              <div className="event-grid">
-                {selectedEvents.map((event) => (
-                  <EventCard key={event.id} event={event} variant="calendar" />
-                ))}
-              </div>
-            )}
+            {renderFeed(scrollRef, 'grid')}
           </main>
           {footer}
         </div>
@@ -218,10 +263,10 @@ export default function CalendarClient({ events, footer, initialDate }: Props) {
           month={month}
           months={months}
           onMonthChange={handleMonthChange}
-          selectedDate={effectiveSelectedDate}
-          onSelectedDateChange={setSelectedDate}
+          selectedDate={activeDate}
+          onSelectedDateChange={handleDateChange}
           eventDates={eventDates}
-          selectedEvents={selectedEvents}
+          renderFeed={(ref) => renderFeed(ref, 'column')}
           filters={filters}
           onFiltersChange={setFilters}
           cities={facets.cities}

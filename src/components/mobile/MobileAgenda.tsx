@@ -2,11 +2,10 @@
 
 import { useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { ArtEvent, CalendarFilters, EventType } from '@/types';
+import { CalendarFilters, EventType } from '@/types';
 import { FilterSelect } from '@/components/ui/FilterSelect';
 import MonthStrip from '@/components/calendar/MonthStrip';
 import DateStrip from '@/components/calendar/DateStrip';
-import EventCard from '@/components/events/EventCard';
 import { typeOptions } from '@/components/filters/FilterBar';
 import { REGION } from '@/lib/site';
 
@@ -20,7 +19,8 @@ interface Props {
   selectedDate: string | null;
   onSelectedDateChange: (d: string) => void;
   eventDates: string[];
-  selectedEvents: ArtEvent[];
+  /** The month's day-by-day feed (DayFeed), given this pane's scroll container. */
+  renderFeed: (scrollRef: React.RefObject<HTMLDivElement | null>) => React.ReactNode;
   filters: CalendarFilters;
   onFiltersChange: (f: CalendarFilters) => void;
   cities: string[];
@@ -38,7 +38,7 @@ export default function MobileAgenda({
   selectedDate,
   onSelectedDateChange,
   eventDates,
-  selectedEvents,
+  renderFeed,
   filters,
   onFiltersChange,
   cities,
@@ -101,20 +101,7 @@ export default function MobileAgenda({
 
           {/* Event cards */}
           <div className="px-6 pb-6">
-            {selectedEvents.length === 0 ? (
-              <div
-                className="flex items-center justify-center h-48 text-ink/60 italic"
-                style={{ fontFamily: 'var(--font-serif)', fontWeight: 300, fontSize: 16 }}
-              >
-                {eventDates.length === 0 ? 'No events this month' : 'Select a date above'}
-              </div>
-            ) : (
-              <div className="flex flex-col gap-6">
-                {selectedEvents.map((event) => (
-                  <EventCard key={event.id} event={event} variant="calendar" />
-                ))}
-              </div>
-            )}
+            {renderFeed(scrollRef)}
           </div>
         </div>
         {footer}
