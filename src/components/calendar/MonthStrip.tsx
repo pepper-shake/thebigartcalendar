@@ -6,16 +6,16 @@ import { springScrollTo } from '@/lib/springScroll';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 interface Props {
-  month: number; // 0-indexed
-  months?: number[]; // 0-indexed months that have events; the rest are shown dimmed. Default all 12
-  onChange: (m: number) => void;
+  /** "YYYY-MM" keys to list, in order (the rolling next 12 months, or one calendar year). */
+  months: string[];
+  /** Keys that have events; the rest are shown dimmed and can't be picked. */
+  enabled: Set<string>;
+  active: string;
+  onChange: (key: string) => void;
   scrollable?: boolean;
 }
 
-export default function MonthStrip({ month, months, onChange, scrollable = false }: Props) {
-  // All 12 months are always listed; months without events are dimmed and
-  // can't be picked (picking one would just open the next month with events).
-  const enabled = new Set(months ?? MONTHS.map((_, i) => i));
+export default function MonthStrip({ months, enabled, active, onChange, scrollable = false }: Props) {
   const stripRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<(() => void) | null>(null);
@@ -37,7 +37,7 @@ export default function MonthStrip({ month, months, onChange, scrollable = false
     }
     cancelRef.current = springScrollTo(strip, target);
     return () => cancelRef.current?.();
-  }, [month, scrollable]);
+  }, [active, scrollable]);
 
   return (
     <div
@@ -48,14 +48,18 @@ export default function MonthStrip({ month, months, onChange, scrollable = false
           : 'justify-between px-[42px] lg:px-[120px]'
       }`}
     >
-      {MONTHS.map((name, i) => {
-        const isActive = i === month;
-        const hasEvents = enabled.has(i);
+      {months.map((key, i) => {
+        const [y, m] = key.split('-').map(Number);
+        const isActive = key === active;
+        const hasEvents = enabled.has(key);
+        // Where the list crosses into a new year (the rolling view's January),
+        // a small year tag marks it.
+        const yearTag = i > 0 && m === 1 ? y : null;
         return (
           <button
-            key={i}
+            key={key}
             ref={isActive ? activeRef : null}
-            onClick={() => onChange(i)}
+            onClick={() => onChange(key)}
             disabled={!hasEvents}
             aria-current={isActive ? 'true' : undefined}
             className="flex-none text-oxblood transition-opacity hover:opacity-60 disabled:opacity-30 disabled:cursor-default"
@@ -69,7 +73,15 @@ export default function MonthStrip({ month, months, onChange, scrollable = false
               lineHeight: '24px',
             }}
           >
-            {name}
+            {yearTag && (
+              <span
+                className="mr-1.5 align-super"
+                style={{ fontFamily: 'var(--font-meta)', fontWeight: 400, fontStyle: 'normal', fontSize: 12, lineHeight: '12px' }}
+              >
+                {yearTag}
+              </span>
+            )}
+            {MONTHS[m - 1]}
           </button>
         );
       })}
