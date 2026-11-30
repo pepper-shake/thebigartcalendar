@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getCurrentEvents, listActiveTypes, todayISO } from '@/lib/events';
 import { selectEditorChoice } from '@/lib/editorPicks';
-import { weekendBadge, nextWorkshopBadge } from '@/lib/heroBadges';
+import { homeTileCounts } from '@/lib/homeTiles';
+import { listPlaces } from '@/lib/places';
 import { itemListJsonLd } from '@/lib/jsonld';
 import EditorChoice from '@/components/home/EditorChoice';
 import NewsletterSignup from '@/components/home/NewsletterSignup';
@@ -25,13 +26,17 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const today = todayISO();
-  const [current, activeTypes] = await Promise.all([getCurrentEvents(), listActiveTypes()]);
+  const [current, activeTypes, shops] = await Promise.all([
+    getCurrentEvents(),
+    listActiveTypes(),
+    listPlaces({ category: 'shop' }),
+  ]);
   const { events, curated } = selectEditorChoice(current, today);
 
   return (
-    <div className={`${s.home} min-h-full flex flex-col`} style={{ backgroundColor: 'var(--page)' }}>
+    <div className={`${s.home} ${s.homePage} min-h-full flex flex-col`}>
       <main className="flex-1">
-        <HomeHero weekend={weekendBadge(today)} workshop={nextWorkshopBadge(current, today)} />
+        <HomeHero counts={homeTileCounts(current, shops.length, today)} />
 
         <EditorChoice events={events} curated={curated} month={Number(today.slice(5, 7))} activeTypes={activeTypes} />
 
