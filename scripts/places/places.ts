@@ -436,7 +436,7 @@ export const PLACES: NewPlace[] = [
     id: 'plural-studio',
     slug: 'plural-studio',
     name: 'Plural Studio',
-    aliases: ['PLURAL STUDIO', 'pluralstudio'],
+    aliases: ['PLURAL STUDIO', 'pluralstudio', 'pluralstudio_'],
     kind: 'both',
     category: 'workshop-space',
     description:
@@ -448,7 +448,7 @@ export const PLACES: NewPlace[] = [
     lat: 38.7194029,
     lng: -9.1697541,
     websiteUrl: 'https://www.pluralstudio.co/',
-    instagramUrl: null, // not linked from the site
+    instagramUrl: 'https://www.instagram.com/pluralstudio_/',
   },
   {
     id: 'misto-lab',
