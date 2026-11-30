@@ -87,6 +87,16 @@ export const MANUAL_VENUES = {
       'https://kryeawwitakaqldwxzpn.supabase.co/storage/v1/object/public/media/event/5ebd75ae-63d4-4f74-8a4d-d0ef90e5f373.webp',
     bookingNote: 'Book on prismalx.com.',
   },
+  'hot-cold-club': {
+    venue: 'Hot Cold Club',
+    city: 'Lisbon',
+    country: 'Portugal',
+    address: 'Rua da Palmeira 33A, 1200-311 Lisboa',
+    url: 'https://www.thehotcoldclub.com/',
+    imageUrl:
+      'https://static1.squarespace.com/static/65f9874ace655720e990abe8/t/662256232e0dbf1be5d49c90/1759847225535/Hot+Cold+Club_Logo-07menu.png',
+    bookingNote: 'Details on Instagram @chaosthecollective.',
+  },
 } as const;
 
 export const MANUAL_EVENTS: ManualEvent[] = [
@@ -481,5 +491,20 @@ export const MANUAL_EVENTS: ManualEvent[] = [
     organiser: { name: 'Soizic', url: 'https://www.bysoizic.com/fine-art-prints-tirages-d-art' },
     tags: ['watercolor', 'painting', 'christmas'],
     source: 'poster (operator, 2026-11-16)',
+  },
+  // --- Chaos Collective post (2026-11-25).
+  {
+    venue: 'hot-cold-club',
+    title: 'Chaos Market: Festive Edition',
+    type: 'fair',
+    startDate: '2026-12-13',
+    startTime: '13:00',
+    endTime: '18:00',
+    description:
+      'Festive edition of the Chaos Market at Hot Cold Club: vintage collectors and small independent brands selling fashion, jewellery, furniture and more, with drinks and a DJ. A place for Lisbon creatives to meet before the holidays; sauna and cold plunge bookable on site.',
+    imageUrl: '/venues/chaos-collective.jpg',
+    tags: ['market', 'christmas', 'jewellery'],
+    organiser: { name: 'Chaos Collective', url: 'https://www.instagram.com/chaosthecollective/' },
+    source: 'https://www.instagram.com/p/DgLWHvro2Q8/',
   },
 ];

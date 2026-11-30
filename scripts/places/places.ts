@@ -487,6 +487,27 @@ export const PLACES: NewPlace[] = [
     websiteUrl: 'https://www.absent.tech/',
     instagramUrl: 'https://www.instagram.com/absent_lisbon/',
   },
+  // Operator, 2026-11-30. Organiser only: runs markets and workshops around
+  // Lisbon (Hot Cold Club, COMOBÅ…), announced on Instagram — events are hand-
+  // entered in scripts/manual/events.ts. Logo from its paa.ge page, padded to 4:3.
+  {
+    id: 'chaos-collective',
+    slug: 'chaos-collective',
+    name: 'Chaos Collective',
+    aliases: ['chaos collective', 'chaosthecollective', 'CHAOS COLLECTIVE'],
+    kind: 'organiser',
+    category: 'collective',
+    description:
+      'Lisbon collective that organises events for creatives: vintage and independent-brand markets with DJs, craft workshops (crochet, ring charms, matcha) and socials, at partner venues around the city.',
+    imageUrl: '/venues/chaos-collective.jpg',
+    address: null,
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: null,
+    lng: null,
+    websiteUrl: 'https://paa.ge/chaosthecollective/en',
+    instagramUrl: 'https://www.instagram.com/chaosthecollective/',
+  },
   {
     id: 'kitulu',
     slug: 'kitulu',

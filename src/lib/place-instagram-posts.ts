@@ -127,6 +127,12 @@ export const PLACE_INSTAGRAM_POSTS: Record<string, string[]> = {
     'https://www.instagram.com/p/DgXcwc3jTg_/',
     'https://www.instagram.com/p/DgN7zrgtKr9/',
   ],
+  'chaos-collective': [
+    'https://www.instagram.com/p/DgLWHvro2Q8/',
+    'https://www.instagram.com/p/DZxLV17INX6/',
+    'https://www.instagram.com/reel/DZAIeGPIjiQ/',
+    'https://www.instagram.com/p/DYzqFnWIE9C/',
+  ],
   'misto-lab': [
     'https://www.instagram.com/p/Df2wl1QCJvO/',
     'https://www.instagram.com/p/DeuUjF2DSKq/',
