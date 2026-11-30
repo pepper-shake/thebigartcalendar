@@ -97,6 +97,16 @@ export const MANUAL_VENUES = {
       'https://static1.squarespace.com/static/65f9874ace655720e990abe8/t/662256232e0dbf1be5d49c90/1759847225535/Hot+Cold+Club_Logo-07menu.png',
     bookingNote: 'Details on Instagram @chaosthecollective.',
   },
+  // No place entry (operator, 2026-11-30): a one-off listing, not a venue we track.
+  'cam-gulbenkian': {
+    venue: 'Centro de Arte Moderna Gulbenkian',
+    city: 'Lisbon',
+    country: 'Portugal',
+    address: 'Rua Marquês de Fronteira 2, 1050-078 Lisboa',
+    url: 'https://gulbenkian.pt/cam/',
+    imageUrl: 'https://gulbenkian.pt/wp-content/uploads/2026/09/desenhando-lugares-12-x-9.jpg',
+    bookingNote: 'Book on gulbenkian.pt.',
+  },
 } as const;
 
 export const MANUAL_EVENTS: ManualEvent[] = [
@@ -506,5 +516,22 @@ export const MANUAL_EVENTS: ManualEvent[] = [
     tags: ['market', 'christmas', 'jewellery'],
     organiser: { name: 'Chaos Collective', url: 'https://www.instagram.com/chaosthecollective/' },
     source: 'https://www.instagram.com/p/DgLWHvro2Q8/',
+  },
+  // --- Gulbenkian agenda page (operator, 2026-11-30).
+  {
+    venue: 'cam-gulbenkian',
+    title: 'Drawing Places with the CAM Collection',
+    type: 'gallery',
+    startDate: '2026-11-09',
+    endDate: '2027-03-29',
+    startTime: '10:10',
+    endTime: '17:30',
+    price: '€3–€5',
+    description:
+      'Guided tour (90 min) of the exhibition On Drawing Places, which brings together more than fifty artists from the CAM Collection, 1950s to today, across painting, sculpture, installation, drawing, photography and video, all around the idea of place: delimiting, building, inhabiting and mapping. Mondays, Wednesdays, Thursdays and Fridays, 10:10–17:30, in the Nave and Mezzanine. Booked for groups of 10–25 (secondary schools, universities, senior academies); ages 15+. In Portuguese or English.',
+    ticketsUrl: 'https://gulbenkian.pt/en/agenda/drawing-places-with-the-cam-collection/',
+    organiser: { name: 'Calouste Gulbenkian Foundation', url: 'https://gulbenkian.pt/en/' },
+    tags: ['drawing', 'painting', 'photography'],
+    source: 'https://gulbenkian.pt/en/agenda/drawing-places-with-the-cam-collection/',
   },
 ];
