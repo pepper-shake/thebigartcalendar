@@ -14,7 +14,7 @@ const TOPICS: [string, RegExp][] = [
   ['collage', /\b(collage|vision board)/],
   ['printmaking', /\b(printmaking|linocut|linogravura|screen ?print|serigrafia|etching|gravura|risograph|monotype|lithograph)/],
   ['embroidery', /\b(embroider|bordado|punch[- ]needle|arraiolos|cross[- ]stitch)/],
-  ['textiles', /\b(textile|weaving|tecelagem|knit|crochet|macram[eé]|felting|sewing|costura|fabric|furoshiki|kinusaiga)/],
+  ['textiles', /\b(textile|weaving|tecelagem|knit|crochet|macram[eé]|felting|feltragem|sewing|costura|tape[cç]aria|tapestry|quilt|patchwork|spinning|fia[cç][aã]o|latch hook|tricot|camisola|basket|cestaria|fabric|furoshiki|kinusaiga)/],
   ['jewellery', /\b(jewel|joalharia|lost[- ]wax|ring making|earring)/],
   ['photography', /\b(photograph|fotografia|cyanotype|darkroom|film camera)/],
   ['writing', /\b(writing|escrita|writer|poetry|poem|poesia|fiction|journaling|typewriter)/],

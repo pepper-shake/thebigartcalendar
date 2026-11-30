@@ -49,6 +49,29 @@ export const PLACES: NewPlace[] = [
     websiteUrl: 'https://amazonas-events.com/',
     instagramUrl: 'https://www.instagram.com/amazonas.events/',
   },
+  // Operator, 2026-11-30. Workshops scraped by scripts/parsers/rosa-pomar.ts.
+  {
+    id: 'retrosaria-rosa-pomar',
+    slug: 'retrosaria-rosa-pomar',
+    name: 'Retrosaria Rosa Pomar',
+    aliases: ['Rosa Pomar', 'retrosariarosapomar'],
+    kind: 'both',
+    category: 'shop',
+    description:
+      'Lisbon yarn and haberdashery shop working with Portuguese wool since 2010. Runs hands-on textile workshops with guest teachers: knitting, crochet, embroidery (Arraiolos, Castelo Branco), weaving, tapestry, spinning, basketry and fabric printing.',
+    imageUrl: 'https://retrosaria.rosapomar.com/cdn/shop/files/loja_2_1200x.jpg',
+    address: 'Rua Maria Andrade 50A, 1170-217 Lisboa',
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: 38.7235789,
+    lng: -9.1339033,
+    websiteUrl: 'https://retrosaria.rosapomar.com/',
+    instagramUrl: 'https://www.instagram.com/retrosariarosapomar/',
+    openingHours: {
+      tue: '10:00-19:00', wed: '10:00-19:00', thu: '10:00-19:00',
+      fri: '10:00-19:00', sat: '10:00-19:00',
+    },
+  },
   {
     id: 'disco-wheel',
     slug: 'disco-wheel',

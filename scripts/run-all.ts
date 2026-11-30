@@ -25,6 +25,7 @@ import { run as discoWheel } from './parsers/disco-wheel';
 import { run as atelierCitrina } from './parsers/atelier-citrina';
 import { run as ajudaLab } from './parsers/ajuda-lab';
 import { run as galeria1758 } from './parsers/galeria-1758';
+import { run as rosaPomar } from './parsers/rosa-pomar';
 import { run as pluralStudio } from './parsers/plural-studio';
 import { run as mistoLab } from './parsers/misto-lab';
 import { run as absent } from './parsers/absent';
@@ -78,6 +79,7 @@ const parsers: { name: string; fn: () => Promise<Listing | void> }[] = [
   { name: 'Atelier Citrina', fn: atelierCitrina },
   { name: 'Ajuda Lab', fn: ajudaLab },
   { name: 'Galeria 1758', fn: galeria1758 },
+  { name: 'Retrosaria Rosa Pomar', fn: rosaPomar },
   { name: 'Plural Studio', fn: pluralStudio },
   { name: 'Misto Lab', fn: mistoLab },
   { name: 'Absent', fn: absent },
