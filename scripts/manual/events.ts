@@ -107,6 +107,18 @@ export const MANUAL_VENUES = {
     imageUrl: 'https://gulbenkian.pt/wp-content/uploads/2026/09/desenhando-lugares-12-x-9.jpg',
     bookingNote: 'Book on gulbenkian.pt.',
   },
+  // So Sisters' Studio's Disco Decor & Wine (poster, 2026-12-01): the address
+  // is reached through Wel Well Cafe.
+  'wel-well-cafe': {
+    venue: 'Wel Well Cafe',
+    city: 'Lisbon',
+    country: 'Portugal',
+    address: 'Rua Marcos Portugal 18A, Lisboa (enter through Wel Well Cafe)',
+    url: 'https://www.instagram.com/so.sisters.studio/',
+    imageUrl:
+      'https://pn4cabqkop1baqwd.public.blob.vercel-storage.com/events/so-sisters-disco-decor-wine-poster-ccvRNtGhEXvw12agNt7qXXZNKIivsP.jpg',
+    bookingNote: 'DM @so.sisters.studio on Instagram to book.',
+  },
 } as const;
 
 export const MANUAL_EVENTS: ManualEvent[] = [
@@ -533,5 +545,20 @@ export const MANUAL_EVENTS: ManualEvent[] = [
     organiser: { name: 'Calouste Gulbenkian Foundation', url: 'https://gulbenkian.pt/en/' },
     tags: ['drawing', 'painting', 'photography'],
     source: 'https://gulbenkian.pt/en/agenda/drawing-places-with-the-cam-collection/',
+  },
+  // --- So Sisters' Studio poster (operator, 2026-12-01).
+  {
+    venue: 'wel-well-cafe',
+    title: 'Disco Decor & Wine: Christmas Edition',
+    type: 'workshop',
+    startDate: '2026-12-12',
+    startTime: '11:00',
+    endTime: '13:30',
+    price: '€50',
+    description:
+      "Christmas edition of So Sisters' Studio's disco decor workshop: make your own mirror-mosaic Christmas piece (disco snowmen, trees, stars and bells) over a glass of wine. The price includes one piece of decor and a glass of wine. DM @so.sisters.studio on Instagram to secure your spot.",
+    tags: ['crafts', 'mosaic', 'christmas'],
+    organiser: { name: "So Sisters' Studio", url: 'https://www.instagram.com/so.sisters.studio/' },
+    source: 'poster (operator, 2026-12-01)',
   },
 ];

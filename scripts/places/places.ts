@@ -817,4 +817,25 @@ export const PLACES: NewPlace[] = [
     websiteUrl: 'https://omomento.pt/',
     instagramUrl: 'https://www.instagram.com/omomento.pt/',
   },
+  // Operator, 2026-12-01. Organiser only: makes disco-ball (mirror mosaic)
+  // decor and runs workshops at different spots; Instagram-only, so events are
+  // hand-entered in scripts/manual/events.ts. Profile tagline: "Custom disco
+  // sculptures". City from its first event (Lisbon).
+  {
+    id: 'so-sisters-studio',
+    slug: 'so-sisters-studio',
+    name: "So Sisters' Studio",
+    aliases: ['so sisters studio', 'so.sisters.studio', 'So Sisters Studio'],
+    kind: 'organiser',
+    category: 'studio',
+    description:
+      'Lisbon studio making custom disco sculptures — mirror-mosaic decor — and running hands-on workshops where you make your own piece.',
+    imageUrl: null,
+    address: null,
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: null,
+    lng: null,
+    instagramUrl: 'https://www.instagram.com/so.sisters.studio/',
+  },
 ];
