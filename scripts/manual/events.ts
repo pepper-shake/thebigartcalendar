@@ -324,13 +324,21 @@ export const MANUAL_EVENTS: ManualEvent[] = [
   // --- Kinusaiga workshop by @lncsfsc, Prisma × Amazonas, poster + post
   // (2026-11-20). Two sessions; same day Prisma opens its doors (short film
   // screening + pop-up exhibition of Prisma artists, no times given).
-  ...['11:30', '18:00'].map(
-    (startTime): ManualEvent => ({
+  // The Amazonas Linktree parser also lists both sessions (as "Christmas Tree
+  // Ornaments", generic text); those two rows are hidden so these win — the
+  // booking links and end times below come from them (2026-12-01).
+  ...[
+    ['11:30', '13:30', 'https://prismalx.com/en/programme/kinu-saiga-christmas-tree-ornament-workshop'],
+    ['18:00', '20:00', 'https://prismalx.com/en/programme/kinu-saiga-christmas-tree-ornament-workshop-u8gg'],
+  ].map(
+    ([startTime, endTime, ticketsUrl]): ManualEvent => ({
       venue: 'amazonas',
       title: 'Kinusaiga Workshop: Tree Ornaments',
       type: 'workshop',
       startDate: '2026-12-12',
       startTime,
+      endTime,
+      ticketsUrl,
       price: '€10',
       description:
         'Make your own tree ornaments using kinusaiga, a Japanese textile technique working with fabric and pressure, to create a unique handmade decoration piece and a special gift. A Prisma × Amazonas × @lncsfsc collaboration. The same day, Prisma opens its doors with a short film about the creative community behind the space and a pop-up exhibition of Prisma artists.',
