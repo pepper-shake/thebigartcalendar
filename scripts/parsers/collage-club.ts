@@ -17,6 +17,7 @@ export async function run(): Promise<void> {
     sourceName: 'Collage Club LDN',
     defaultCity: 'London',
     defaultCountry: 'United Kingdom',
+    listingUrl: URL,
   });
 
   console.log(`[Collage Club] ${events.length} upcoming event(s) found`);

@@ -8,6 +8,10 @@ export interface SiteContext {
   defaultCountry?: string;
   defaultVenue?: string;
   defaultAddress?: string;
+  /** The page being scraped. When the LLM returns a sourceUrl that appears
+   * nowhere in the input (an invented URL), it falls back to this, so the
+   * dedup id stays stable across runs instead of minting a new row daily. */
+  listingUrl?: string;
 }
 
 /** Normalise a scraped image URL: force https, drop query params (the base
@@ -85,6 +89,19 @@ function matchPage(llmUrl: string, pages: SourcePage[]): SourcePage | null {
     })
     .sort((a, b) => urlKey(b.url).length - urlKey(a.url).length);
   return partial[0] ?? null;
+}
+
+/** The LLM's sourceUrl if it was actually in the input; otherwise the listing
+ * URL (when known). Pages with no per-event links tempt the model into making
+ * up a URL — a different one every run (collageclub.london, .co.uk, …) — and
+ * since the id hashes the URL, each run inserted a fresh duplicate. */
+function groundedUrl(llmUrl: string, input: string, listingUrl?: string): string {
+  if (!listingUrl) return llmUrl;
+  // Scheme and www. are dropped too: the model flips between them run to run.
+  const bare = (u: string) => urlKey(u).replace(/^https?:\/\/(www\.)?/, '');
+  const key = bare(llmUrl);
+  if (!key || key === bare(listingUrl)) return listingUrl;
+  return urlKey(input).includes(key) ? llmUrl : listingUrl;
 }
 
 export async function extractEventsFromHtml(
@@ -168,7 +185,7 @@ Return ONLY valid JSON — a single array, no markdown, no explanation. Return [
       // the LLM's image guess. sourceUrl is finalised BEFORE makeId so the
       // dedup id is derived from the correct URL.
       const matched = pages ? matchPage(d.sourceUrl as string, pages) : null;
-      const sourceUrl = matched?.url ?? (d.sourceUrl as string);
+      const sourceUrl = matched?.url ?? groundedUrl(d.sourceUrl as string, html, context.listingUrl);
       const imageUrl = matched?.imageUrl ?? (d.imageUrl as string | null) ?? null;
       return {
         id: makeId(sourceUrl, d.title as string, d.startDate as string),
