@@ -817,4 +817,26 @@ export const PLACES: NewPlace[] = [
     websiteUrl: 'https://omomento.pt/',
     instagramUrl: 'https://www.instagram.com/omomento.pt/',
   },
+  // Operator, 2026-12-01. Organiser only: two sisters (Elena and Daria) making
+  // mirror-mosaic disco decor; open workshops run "sporadically in different
+  // spaces across Lisbon", announced on Instagram, so events are hand-entered
+  // in scripts/manual/events.ts. Details + photo from sosisters.studio.
+  {
+    id: 'so-sisters-studio',
+    slug: 'so-sisters-studio',
+    name: 'so.sisters.studio',
+    aliases: ["So Sisters' Studio", 'so sisters studio'],
+    kind: 'organiser',
+    category: 'studio',
+    description:
+      'Two sisters in Lisbon handmaking mirror-mosaic "disco" decor: ornaments, sculptures and wall art, custom commissions for bars, brands and events, and disco-ball mosaic workshops (open sessions, private classes and team building).',
+    imageUrl: 'https://sosisters.studio/cdn/shop/files/DSC_1035.jpg?v=1794150800&width=1600',
+    address: null,
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: null,
+    lng: null,
+    websiteUrl: 'https://sosisters.studio/',
+    instagramUrl: 'https://www.instagram.com/so.sisters.studio/',
+  },
 ];
