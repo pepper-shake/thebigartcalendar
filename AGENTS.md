@@ -43,6 +43,7 @@ See [README.md](README.md) for the product intro and [docs/README.md](docs/READM
 | Places directory (add/edit places) | [docs/product/places.md](docs/product/places.md) |
 | Homepage + monthly editor's choice | [docs/product/homepage.md](docs/product/homepage.md) |
 | Contact page + form delivery (table + Resend e-mail) | [docs/product/contact.md](docs/product/contact.md) |
+| Workshops page (month strip, newsletter band) | [docs/product/workshops.md](docs/product/workshops.md) |
 | Where art happens (share-your-space page) | [docs/product/where-art-happens.md](docs/product/where-art-happens.md) |
 | Blog posts (landing pages, scroll scenes) | [docs/product/blog.md](docs/product/blog.md) |
 | Integrations (Vercel Blob, Retool) | [docs/references/](docs/references/) |

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import TypeLandingPage from '@/components/seo/TypeLandingPage';
+import WorkshopsPage from '@/components/workshops/WorkshopsPage';
 import { requireTypeBySlug } from '@/lib/eventTypes';
 import { OG_BASE, absoluteUrl, REGION, SITE_NAME } from '@/lib/site';
 
@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   },
 };
 
+// Its own design (Figma "Workshops" 481:4662); the other type hubs share TypeLandingPage.
 export default function Page() {
-  return <TypeLandingPage meta={meta} />;
+  return <WorkshopsPage />;
 }
