@@ -14,7 +14,8 @@ const ADDRESS = 'Rua Maria Andrade 50A, 1170-217 Lisboa';
 // products are still only in Portuguese, so both formats are read:
 //   "Saturday 6 February 2027 (2.30pm - 6.30pm)", "9 January 2027 (10am - 2pm)",
 //   "Sábado, 9 de Janeiro de 2027 (10h - 14h)", "13 de Fevereiro de 2027 (10h - 13h30)",
-//   "Quartas-feiras 13 e 27 de Janeiro de 2027 (10h - 16h)" (one course, two days),
+//   "Quartas-feiras 13 e 27 de Janeiro de 2027 (10h - 16h)" (one course, two days:
+//   each day becomes its own event, so the calendar doesn't show it in between),
 //   "10 de Abril de 2027 / Tenho máquina de costura" (no time; a second variant
 //   on the same date differs only by whether you bring a sewing machine).
 // Deterministic, no LLM. Sold-out sessions are skipped ("sold out counts as gone").
@@ -36,8 +37,8 @@ const MONTHS: Record<string, number> = {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-// Day(s), optional "de", month, optional "de" + year.
-const DATE = /(\d{1,2})(?:\s+e\s+(\d{1,2}))?\s+(?:de\s+)?([a-zç]+)(?:\s+(?:de\s+)?(\d{4}))?/i;
+// Day(s) ("13", "13 e 27", "6, 13 e 20"), optional "de", month, optional "de" + year.
+const DATE = /(\d{1,2}(?:\s*(?:,|\be\b|&)\s*\d{1,2})*)\s+(?:de\s+)?([a-zç]+)(?:\s+(?:de\s+)?(\d{4}))?/i;
 // "10h - 13h30", "14h30-18h30", "10am - 1.30pm", "3pm - 6:30pm".
 const TIME_PART = String.raw`(\d{1,2})(?:[h.:](\d{2})|h)?\s*(am|pm)?`;
 const TIMES = new RegExp(String.raw`\(\s*${TIME_PART}\s*-\s*${TIME_PART}\s*\)`, 'i');
@@ -49,29 +50,35 @@ function clock(h: string, m: string | undefined, ampm: string | undefined): stri
 }
 
 interface Session {
+  /** First day; keys the event id (unchanged from when a course was one ranged event). */
   date: string;
-  endDate: string | null;
+  /** Every day the course meets (just `date` for a one-day workshop) — one event each. */
+  days: string[];
   start: string | null;
   end: string | null;
 }
 
 export function parseSession(label: string, today: string): Session | null {
   const d = label.match(DATE);
-  const month = d && MONTHS[d[3].toLowerCase()];
+  const month = d && MONTHS[d[2].toLowerCase()];
   if (!d || !month) return null;
+  const nums = d[1].match(/\d{1,2}/g)!.map(Number);
   // No year (older products): take the occurrence that isn't long past.
-  let year = d[4] ? Number(d[4]) : Number(today.slice(0, 4));
-  if (!d[4] && `${year}-${pad(month)}-${pad(Number(d[1]))}` < today) year += 1;
-  const date = `${year}-${pad(month)}-${pad(Number(d[1]))}`;
-  const endDate = d[2] ? `${year}-${pad(month)}-${pad(Number(d[2]))}` : null;
+  let year = d[3] ? Number(d[3]) : Number(today.slice(0, 4));
+  if (!d[3] && `${year}-${pad(month)}-${pad(nums[0])}` < today) year += 1;
+  const days = [...new Set(nums.map((n) => `${year}-${pad(month)}-${pad(n)}`))].sort();
   const t = label.match(TIMES);
   return {
-    date,
-    endDate,
+    date: days[0],
+    days,
     start: t ? clock(t[1], t[2], t[3]) : null,
     end: t ? clock(t[4], t[5], t[6]) : null,
   };
 }
+
+const MONTH_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "2027-01-13" → "13 Jan". */
+const dayMonth = (iso: string) => `${Number(iso.slice(8))} ${MONTH_EN[Number(iso.slice(5, 7)) - 1]}`;
 
 /** "Basketry: Palm weaving with Atelier Balancê - 9 JAN" → without the date suffix. */
 export function cleanTitle(title: string): string {
@@ -123,12 +130,14 @@ export async function collect(): Promise<NewEvent[]> {
       const low = Math.min(...prices);
       const high = Math.max(...prices);
       const fmt = (n: number) => `€${Number.isInteger(n) ? n : n.toFixed(2)}`;
-      events.push({
-        id: makeId(url, title, session.date),
+      const n = session.days.length;
+      const course = n > 1 ? `Course of ${n} sessions: ${session.days.map(dayMonth).join(', ')} (booked together).` : null;
+      session.days.forEach((day, i) => events.push({
+        id: makeId(url, title, day),
         title,
         type: 'workshop',
-        startDate: session.date,
-        endDate: session.endDate,
+        startDate: day,
+        endDate: null,
         startTime: session.start,
         endTime: session.end,
         venue: 'Retrosaria Rosa Pomar',
@@ -137,7 +146,7 @@ export async function collect(): Promise<NewEvent[]> {
         address: ADDRESS,
         organiserName: 'Retrosaria Rosa Pomar',
         organiserUrl: BASE,
-        description,
+        description: course ? `Session ${i + 1} of ${n}. ${course}${description ? `\n\n${description}` : ''}` : description,
         imageUrl: p.images[0]?.src ?? null,
         ticketsUrl: url,
         price: low === high ? fmt(low) : `From ${fmt(low)}`,
@@ -146,9 +155,9 @@ export async function collect(): Promise<NewEvent[]> {
         tags: topicTags(title).length ? topicTags(title) : topicTags(title, description.slice(0, 300)),
         sourceUrl: url,
         sourceName: 'Retrosaria Rosa Pomar',
-        externalId: `${p.handle}:${session.date}`,
+        externalId: `${p.handle}:${day}`,
         scrapedAt: new Date(),
-      });
+      }));
     }
   }
   return events;
