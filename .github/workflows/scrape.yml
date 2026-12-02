@@ -10,17 +10,34 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - run: npm ci
+
+      # Which sources failed last run: run-all.ts only turns the run red when a
+      # source fails twice in a row. Caches are immutable, so each run saves a
+      # new key and the next run restores the newest one by prefix.
+      - name: Restore last run's failures
+        uses: actions/cache/restore@v4
+        with:
+          path: .scrape-state
+          key: scrape-state-${{ github.run_id }}
+          restore-keys: scrape-state-
 
       - name: Run scrapers
         run: npx tsx scripts/run-all.ts
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: Save this run's failures
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .scrape-state
+          key: scrape-state-${{ github.run_id }}-${{ github.run_attempt }}

@@ -10,9 +10,9 @@ const AGENDA = `${BASE}/agenda`;
 // with days as day-of-month lists ("1, 12, 29" or "7, 14, 21 (Outubro), 4 (Novembro)")
 // and times like "11h–14h" / "18h30–20h30". The page also keeps older months'
 // tables further down with inconsistent labels, so only the FIRST block (the one
-// headed "<Month> Workshops") is parsed. Since Nov 2026 the price sits on the
-// English subtitle line ("freestyle ceramics 50€") instead of its own line.
-// Deterministic, no LLM.
+// headed "<Month> Workshops", or "Oficinas de <Mês>" since Dec 2026) is parsed.
+// Since Nov 2026 the price sits on the English subtitle line ("freestyle
+// ceramics 50€") instead of its own line. Deterministic, no LLM.
 
 const IMG = 'https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1200,fit=crop/YBgeXyjjz9H06Bbb';
 const IMAGES = {
@@ -110,10 +110,16 @@ export async function run(): Promise<void> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const tk = tokens(await res.text());
 
-  // First "<Month> Workshops" heading = the current month's table.
-  const head = tk.findIndex((t) => /^([A-Za-z]+) Workshops$/.test(t) && MONTHS[fold(t.split(' ')[0])]);
-  if (head < 0) throw new Error('No "<Month> Workshops" heading found');
-  const blockMonth = MONTHS[fold(tk[head].split(' ')[0])];
+  // First month heading = the current month's table: "December Workshops" or,
+  // since Dec 2026, "Oficinas de Dezembro". The month name is required, so the
+  // nav's "Oficinas de Cerâmica" doesn't match.
+  const headingMonth = (t: string) => {
+    const m = t.match(/^(\p{L}+) Workshops$/u) ?? t.match(/^Oficinas de (\p{L}+)$/iu);
+    return m ? MONTHS[fold(m[1])] : undefined;
+  };
+  const head = tk.findIndex((t) => headingMonth(t));
+  if (head < 0) throw new Error('No "<Month> Workshops" / "Oficinas de <Mês>" heading found');
+  const blockMonth = headingMonth(tk[head])!;
   // The table ends at the category links ("Cerâmica / Ceramics / …").
   const end = tk.findIndex((t, i) => i > head && t === 'Cerâmica' && tk[i + 1] === 'Ceramics');
   const block = tk.slice(head + 1, end > 0 ? end : undefined);
