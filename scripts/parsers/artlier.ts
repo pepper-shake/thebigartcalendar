@@ -20,7 +20,9 @@ const HEADERS = { 'user-agent': 'Mozilla/5.0' };
 //     "Terça-feira — 3, 10, 17 e 24 de Novembro, 18h - 20h30".
 // Each day a session actually meets becomes its own event (a weekly course is
 // several events), so the calendar never shows it on days it does not meet;
-// consecutive days ("19 - 20 Dez") stay one ranged event.
+// consecutive days ("19 - 20 Dez") stay one ranged event. A variant range that
+// is neither ("6 - 15 Jul", Tuesdays and Thursdays) takes its days from the
+// matching "Próximas edições" line ("… 6, 8, 13 e 15 de Julho") when there is one.
 // Sold-out sessions (stock 0) are skipped; vouchers, packs and "x por semana"
 // memberships have no date and fall out naturally.
 
@@ -135,6 +137,22 @@ export function editionLabels(text: string): string[] {
   return starts.map((s, i) => m[1].slice(s, starts[i + 1]));
 }
 
+const lastDay = (s: Session) => {
+  const m = s.meetings[s.meetings.length - 1];
+  return m.endDate ?? m.startDate;
+};
+
+/**
+ * A variant's span longer than a weekend that isn't weekly ("6 - 15 Jul") hides
+ * which days the course meets; use the description's edition with the same
+ * first and last day instead, keeping the variant's times.
+ */
+export function resolveDays(s: Session, editions: Session[]): Session {
+  if (!s.meetings.some((m) => m.endDate && daysBetween(m.startDate, m.endDate) > 2)) return s;
+  const match = editions.find((e) => e.meetings[0].startDate === s.meetings[0].startDate && lastDay(e) === lastDay(s));
+  return match ? { ...s, meetings: match.meetings } : s;
+}
+
 /** "Ws Cerâmica" → "Workshop de Cerâmica"; "Ws Especial - …" → "Workshop Especial - …". */
 export function cleanTitle(title: string): string {
   const t = title.replace(/\s+/g, ' ').trim();
@@ -192,11 +210,12 @@ export async function collect(): Promise<{ events: NewEvent[]; skipped: string[]
     }
     const body = plain(((await detail.json()) as { item: SqsProduct }).item.body ?? '');
 
+    const editions = editionLabels(body)
+      .map((label) => parseSession(label, today))
+      .filter((s): s is Session => s !== null);
     const sessions = undated
-      ? editionLabels(body)
-          .map((label) => ({ v: variants[0], s: parseSession(label, today) }))
-          .filter((x): x is { v: SqsVariant; s: Session } => x.s !== null)
-      : dated.filter(({ v }) => !soldOut(v));
+      ? editions.map((s) => ({ v: variants[0], s }))
+      : dated.filter(({ v }) => !soldOut(v)).map(({ v, s }) => ({ v, s: resolveDays(s, editions) }));
 
     const title = cleanTitle(p.title);
     const url = `${BASE}${p.fullUrl}`;
