@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { ArtEvent } from '@/types';
 import { eventTypeColors } from '@/components/calendar/EventTypeBadge';
 import { getCardScheme } from '@/lib/eventColor';
@@ -144,6 +144,20 @@ function CalendarCardBody({ event, hideImage, isPast, typeLabel, day }: {
   );
 }
 
+/** Fades the card as soon as it's clicked, while the event page loads, so a
+ *  slow navigation doesn't look like a missed click (and invite more clicks).
+ *  Always rendered, toggled by opacity, so nothing shifts. */
+function PendingVeil() {
+  const { pending } = useLinkStatus();
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-0 transition-opacity duration-150"
+      style={{ backgroundColor: 'var(--page)', opacity: pending ? 0.5 : 0 }}
+    />
+  );
+}
+
 export default function EventCard({ event, hideImage = false, variant = 'scheme', day }: Props) {
   const calendar = variant === 'calendar';
   const scheme = getCardScheme(event);
@@ -243,9 +257,10 @@ export default function EventCard({ event, hideImage = false, variant = 'scheme'
     <Link
       href={`/events/${eventSlug(event)}`}
       prefetch={false}
-      className={`${hideImage || calendar ? 'h-full ' : ''}group block w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink`}
+      className={`${hideImage || calendar ? 'h-full ' : ''}group relative block w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ink`}
     >
       {card}
+      <PendingVeil />
     </Link>
   );
 }

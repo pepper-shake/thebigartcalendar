@@ -13,6 +13,13 @@ import { formatDateRange } from '@/lib/format';
 
 export const revalidate = 3600;
 
+// Without generateStaticParams a dynamic segment renders on every request,
+// whatever `revalidate` says. An empty list builds no pages up front but lets
+// each event page be cached (ISR) on its first visit and served from cache after.
+export function generateStaticParams() {
+  return [];
+}
+
 type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
