@@ -177,7 +177,7 @@ export default function DayFeed({ scrollRef, days, eventsOn, jump, onVisibleDayC
           {/* Full-width list cards, 16px apart (Figma 512:7957). */}
           <div className="flex flex-col gap-4">
             {eventsOn(day).map((event) => (
-              <EventCard key={event.id} event={event} variant="list" day={day} />
+              <EventCard key={event.id} event={event} day={day} />
             ))}
           </div>
         </section>

@@ -11,26 +11,6 @@
   display: none;
 }
 
-/* Event-card grid: square duotone cards that fill the row — 1 per row on
-   mobile (the agenda list), 2 on tablet, 3 on web (Figma "Home page",
-   node 283:2065: 3 × 453px cards with a 16px gap inside 24px page gutters).
-   Plain CSS so the responsive columns can't be dropped by Tailwind's scanner. */
-.event-grid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (min-width: 768px) {
-  .event-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1024px) {
-  .event-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 /* Site header (SiteHeader; Figma "Header" component 415:2859). A fixed cream
    bar with oxblood text: one-line wordmark (Newsreader 300, 32/42), Geist 16
    links 24px apart, 80px after the wordmark, a blush "Where art happens"

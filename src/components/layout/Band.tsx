@@ -33,15 +33,15 @@ export function Band({
   );
 }
 
-/** Mobile: horizontal scroll strip (cards peek the next one). Desktop: 3-up grid of the calendar's sand cards. */
+/** The site's list cards, one per row, 16px apart (Figma 512:7957). */
 export function EventRow({ events, hideImages = false }: { events: ArtEvent[]; hideImages?: boolean }) {
   return (
-    <div className="-mx-6 flex gap-4 overflow-x-auto px-6 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0">
+    <ul className="flex flex-col gap-4">
       {events.map((e) => (
-        <div key={e.id} className="w-[300px] shrink-0 lg:w-auto">
-          <EventCard event={e} hideImage={hideImages} variant="calendar" />
-        </div>
+        <li key={e.id}>
+          <EventCard event={e} hideImage={hideImages} />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

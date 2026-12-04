@@ -64,8 +64,8 @@ export default async function WorkshopsPage() {
 
         <WorkshopsMonthNav months={months} enabled={enabled} />
 
-        {/* Cards, three to a row on desktop (Figma 481:4693). Each month
-            starts a new row, so the strip can follow the month in view; its
+        {/* List cards, one per row (Figma "Event card" 512:7958), grouped by
+            month so the strip can follow the month in view; each month's
             anchor is offset by the header + strip (64/102 + 84) and some air. */}
         <div className="px-6 md:px-[42px] pt-6 md:pt-[42px] pb-16 md:pb-[90px] flex flex-col gap-4">
           {[...byMonth].map(([key, list]) => (
@@ -73,10 +73,10 @@ export default async function WorkshopsPage() {
               <h2 id={`month-${key}-title`} className="sr-only">
                 {monthLabel(key)}
               </h2>
-              <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <ul className="flex flex-col gap-4">
                 {list.map((event) => (
                   <li key={event.id}>
-                    <EventCard event={event} variant="calendar" />
+                    <EventCard event={event} />
                   </li>
                 ))}
               </ul>
