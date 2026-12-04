@@ -40,6 +40,7 @@ export interface PlaceRef {
 }
 
 export interface CalendarFilters {
-  type: EventType | 'all';
+  /** A medium slug from src/lib/medium.ts. */
+  medium: string | 'all';
   city: string | 'all';
 }
