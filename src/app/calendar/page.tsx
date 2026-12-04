@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getPublishedEvents } from '@/lib/events';
 import CalendarClient from '@/components/calendar/CalendarClient';
 import SiteFooter from '@/components/layout/SiteFooter';
+import PageHeader from '@/components/layout/PageHeader';
 import { OG_BASE, REGION, SITE_NAME, absoluteUrl } from '@/lib/site';
 
 // Re-rendered at most hourly; the DB reads come from the shared data cache
@@ -23,9 +24,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const initialDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
   return (
     <>
-      {/* The calendar's design has no visible title; this gives the page its heading for search engines and screen readers. */}
-      <h1 className="sr-only">Art events calendar</h1>
-      <CalendarClient events={events} footer={<SiteFooter />} initialDate={initialDate} />
+      {/* Marks the page for the lighter --page colour (globals.css). */}
+      <span data-calendar-page hidden />
+      <CalendarClient
+        events={events}
+        header={<PageHeader title={`Art events across ${REGION}`} sub="Workshops, exhibitions and creative meetups, day by day" />}
+        footer={<SiteFooter />}
+        initialDate={initialDate}
+      />
     </>
   );
 }

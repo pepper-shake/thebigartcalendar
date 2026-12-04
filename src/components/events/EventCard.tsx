@@ -6,6 +6,7 @@ import { eventTypeColors } from '@/components/calendar/EventTypeBadge';
 import { getCardScheme } from '@/lib/eventColor';
 import { formatDateShort, MONTH_ABBR } from '@/lib/format';
 import { eventSlug } from '@/lib/slug';
+import { mediumLabel, mediumOf } from '@/lib/medium';
 
 function placeLabel(event: ArtEvent): string {
   const parts = [event.city, event.country].filter(Boolean);
@@ -26,9 +27,10 @@ interface Props {
   hideImage?: boolean;
   /** Calendar card (Figma "Event card" 433:1702): sand, chip / date / title /
    *  place, a fixed 350px image with a date badge. Otherwise the event's
-   *  duotone scheme. */
-  variant?: 'scheme' | 'calendar';
-  /** Calendar only: the day (YYYY-MM-DD) the card is listed under. A
+   *  duotone scheme. `list` is the calendar page's full-width row (Figma
+   *  512:7958). */
+  variant?: 'scheme' | 'calendar' | 'list';
+  /** Calendar and list only: the day (YYYY-MM-DD) the card is listed under. A
    *  multi-day event repeats under each day it's on, and its date line and
    *  badge show that day instead of the start date. */
   day?: string;
@@ -144,6 +146,95 @@ function CalendarCardBody({ event, hideImage, isPast, typeLabel, day }: {
   );
 }
 
+// List card (Figma "Event card" 512:7958, calendar page 512:7692).
+const LIST_SCHEME = { bg: '#E5E1D3', fg: '#5A1F2E', date: '#8F696D', kind: 'rgb(90 31 46 / 0.62)', venue: '#6B3743' };
+const LIST_PAST_SCHEME = { bg: '#E5E1D3', fg: '#72696C', date: 'rgb(114 105 108 / 0.7)', kind: 'rgb(114 105 108 / 0.7)', venue: '#72696C' };
+
+/** "Workshop · Ceramics · €35": type, medium, price. */
+function kindLine(event: ArtEvent, typeLabel: string): string {
+  return [typeLabel, mediumLabel(mediumOf(event)), event.price].filter(Boolean).join(' · ');
+}
+
+/** "Studio Barro, Lisbon", or "Lisbon, Portugal" when there's no venue. */
+function venueLine(event: ArtEvent): string {
+  if (!event.venue) return placeLabel(event);
+  return event.city && !event.venue.includes(event.city) ? `${event.venue}, ${event.city}` : event.venue;
+}
+
+/** Calendar list card (Figma "Event card" 512:7958): sand row, image on the
+ *  left with a month/day badge, text on the right. Phones stack the image on
+ *  top; the row layout starts at md. */
+function ListCardBody({ event, isPast, typeLabel, day }: {
+  event: ArtEvent; isPast: boolean; typeLabel: string; day?: string;
+}) {
+  const scheme = isPast ? LIST_PAST_SCHEME : LIST_SCHEME;
+  const date = day ?? event.date;
+  const [, m, d] = date.split('-').map(Number);
+  return (
+    <div
+      // A gentler zoom than the grid cards: this card spans the page.
+      className="w-full flex flex-col md:flex-row items-stretch gap-4 p-3 md:p-4 transition-transform duration-[250ms] ease-out group-hover:scale-[1.005]"
+      style={{ backgroundColor: scheme.bg, color: scheme.fg }}
+    >
+      <div className="relative flex-none w-full aspect-[4/3] md:aspect-auto md:w-[40%] md:h-[300px] lg:w-[482px] lg:h-[360px] overflow-hidden">
+        {event.image ? (
+          <img
+            src={event.image}
+            // Decorative: the title is right beside it, inside the same link.
+            alt=""
+            className="w-full h-full object-cover"
+            style={isPast ? { filter: 'grayscale(1)' } : undefined}
+          />
+        ) : (
+          <div className="w-full h-full" style={{ backgroundColor: '#FBFAF6' }} />
+        )}
+        {m && d ? (
+          <div
+            aria-hidden
+            className="absolute flex flex-col items-center justify-center text-center"
+            style={{
+              left: 16,
+              top: 16,
+              width: 62,
+              height: 62,
+              gap: 2,
+              backgroundColor: '#F2EFE4',
+              color: scheme.fg,
+              fontFamily: 'var(--font-meta)',
+              lineHeight: '18px',
+            }}
+          >
+            <span style={{ fontWeight: 400, fontSize: 16 }}>{MONTH_ABBR[m - 1]}</span>
+            <span style={{ fontWeight: 600, fontSize: 18 }}>{d}</span>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="flex-1 min-w-0 flex flex-col items-start gap-5 md:gap-6 px-1 pb-2 md:px-0 md:py-4">
+        <p style={{ ...metaStyle, color: scheme.date }}>
+          {formatDateShort(date)}
+          {event.startTime && ` · ${event.startTime}`}
+        </p>
+        <div className="w-full flex flex-col gap-2 md:gap-[14px]">
+          <p
+            className="text-[18px] md:text-[22px]"
+            style={{ fontFamily: 'var(--font-meta)', fontWeight: 400, lineHeight: 1.2, color: scheme.kind }}
+          >
+            {kindLine(event, typeLabel)}
+          </p>
+          <h3
+            className="line-clamp-3 text-[28px] leading-[32px] md:text-[34px] md:leading-[36px]"
+            style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, letterSpacing: '-0.02em' }}
+          >
+            {event.title}
+          </h3>
+        </div>
+        <p style={{ ...metaStyle, color: scheme.venue }}>{venueLine(event)}</p>
+      </div>
+    </div>
+  );
+}
+
 /** Fades the card as soon as it's clicked, while the event page loads, so a
  *  slow navigation doesn't look like a missed click (and invite more clicks).
  *  Always rendered, toggled by opacity, so nothing shifts. */
@@ -169,7 +260,9 @@ export default function EventCard({ event, hideImage = false, variant = 'scheme'
 
   // Figma card (285:4018): a flat, square duotone block — one background, one
   // foreground for everything inside it. 552px tall; the image takes the rest.
-  const card = calendar ? (
+  const card = variant === 'list' ? (
+    <ListCardBody event={event} isPast={isPast} typeLabel={typeLabel} day={day} />
+  ) : calendar ? (
     <CalendarCardBody event={event} hideImage={hideImage} isPast={isPast} typeLabel={typeLabel} day={day} />
   ) : (
       <div

@@ -41,6 +41,11 @@
    top to clear at the bottom) with cream text, until the page scrolls
    (data-scrolled) or a panel opens (data-open). Elsewhere a spacer holds
    its place in the flow. */
+/* The calendar page is set on a lighter cream (Figma 512:7692); the site
+   header, page shell and stuck strips all read --page, so they follow. */
+body:has([data-calendar-page]) {
+  --page: #FAF9F3;
+}
 .site-header {
   position: fixed;
   inset: 0 0 auto;
