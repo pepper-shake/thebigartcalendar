@@ -43,8 +43,8 @@ export default function WaitlistHero() {
             You’re on the list
           </h1>
           <p className={s.lead}>
-            Thank you for joining. We’ll e-mail you as soon as your spot is ready — until then, the calendar is open to
-            everyone.
+            Thank you for joining! We’re starting small in Lisbon, and you’ll be the first to hear when your spot is
+            ready — and when the first sketch walk is on.
           </p>
         </div>
         <div className={s.collage} aria-hidden>

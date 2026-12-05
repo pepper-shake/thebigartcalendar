@@ -22,7 +22,7 @@ A plain `<form>` posting to the server action [`joinWaitlist`](../../src/app/act
 
 ## Success view
 Figma **"Waiting list — Success"** (`523:9680`). [`WaitlistHero.tsx`](../../src/app/waiting-list/WaitlistHero.tsx) owns the form state. After a successful sign-up it replaces the hero with:
-- "You're on the list" (same `<h1>` style) and a Geist 18/26 muted subline. Figma's subline is still the placeholder "text", so the copy is ours: "Thank you for joining. We'll e-mail you as soon as your spot is ready — until then, the calendar is open to everyone."
+- "You're on the list" (same `<h1>` style) and a Geist 18/26 muted subline. Figma's subline is the placeholder "text"; the copy (2026-12-05) is: "Thank you for joining! We're starting small in Lisbon, and you'll be the first to hear when your spot is ready — and when the first sketch walk is on."
 - A collage of five 120×140 photos in 4px white frames (Figma "Card" `484:5492`), overlapping and tilted (171.95° mirrored, 0°, 7.03°, −2.29°, 8.05°) in a 404×156 box. It is scaled to 80% under 480px. The files are [`public/waiting-list/photo-1…5.png`](../../public/waiting-list/), exported from Figma and served through `next/image`.
 - "Meanwhile, browse events", an oxblood button with a blush label linking to `/calendar`. On hover the colours swap.
 
