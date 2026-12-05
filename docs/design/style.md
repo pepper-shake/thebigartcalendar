@@ -88,5 +88,5 @@ Changing page wipes the new page up over the old one (0.5s, a soft-edged mask; i
 - **Newsreader 400 in the header panels.** Figma's header (`415:2859`, card `415:3105`) sets the preview-card titles and "See all" links in Newsreader Regular, so the font is loaded at 300, 400 and 600 and the panels follow Figma there; everywhere else content stays 300.
 
 ## Not yet restyled
-- The places directory cards (`/places`) keep the single `PLACE_COLOR` (`#EDEBE1`), which sits close to the new page background. The place page itself is restyled (see above).
+- The places directory (`/places`, Figma "Places" 526:10965) is on the calendar's lighter `#FAF9F3` page; its cards are the medium Card type's sand `#E5E1D3` block ([PlaceCard](../../src/components/places/PlaceCard.tsx)). The place page itself is restyled (see above).
 - Mobile has no Figma frame yet. It reuses the desktop tokens.

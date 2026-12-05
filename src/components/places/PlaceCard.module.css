@@ -1,0 +1,96 @@
+/* Place card (Figma "Places" 526:10965, card 526:11329): the medium Card
+   type's sand block (CardType.module.css) for a place — image on top with an
+   "N upcoming events" tag in its top-right corner, then 16px apart the
+   category, the name, the city and "View place". */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 16px;
+  height: 100%;
+  padding: 24px;
+  background-color: #e5e1d3;
+  color: #5a1f2e;
+}
+
+/* Image: cream #FBFAF6 while it loads or when there's none; 393:350. */
+.img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 393 / 350;
+  overflow: hidden;
+  background-color: #fbfaf6;
+}
+.img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 250ms ease-out;
+}
+.card:hover .img img {
+  transform: scale(1.015);
+}
+
+/* "N upcoming events" tag (526:11333): cream, Geist Medium 12/12. */
+.tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 8px 12px;
+  background-color: #fbfaf6;
+  color: #5a1f2e;
+  font-family: var(--font-meta);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+/* Category and city: Geist Regular 16/18, oxblood at 50%. */
+.meta {
+  color: rgb(90 31 46 / 0.5);
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 18px;
+}
+
+/* Name: Newsreader Medium 32/36, −0.64px. */
+.name {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 36px;
+  letter-spacing: -0.64px;
+}
+
+/* The name link covers the whole card. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.link:focus-visible {
+  outline: none;
+}
+.link:focus-visible::after {
+  outline: 2px solid #5a1f2e;
+  outline-offset: 2px;
+}
+
+/* "View place" (526:11320): a text button, Geist SemiBold 16/18, 16px tall
+   padding, no fill. */
+.view {
+  padding: 16px 0;
+  font-family: var(--font-meta);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 18px;
+  text-underline-offset: 3px;
+}
+.card:hover .view {
+  text-decoration: underline;
+}
