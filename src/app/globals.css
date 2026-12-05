@@ -79,8 +79,10 @@ body:has([data-calendar-page]) {
 }
 /* "Join" button (Figma "button s" 506:7623): blush with oxblood text, 18px
    side padding, 50px tall; on hover the two colours swap.
-   It opens the waiting list. */
-.site-header-cta {
+   It opens the waiting list. Shared as .cta-blush (the calendar header's
+   "Join as a founding member", Figma 503:6798). */
+.site-header-cta,
+.cta-blush {
   padding: 16px 18px;
   background-color: #e4b6d1;
   color: #5a1f2e;
@@ -92,7 +94,9 @@ body:has([data-calendar-page]) {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 .site-header-cta:hover,
-.site-header-cta:focus-visible {
+.site-header-cta:focus-visible,
+.cta-blush:hover,
+.cta-blush:focus-visible {
   background-color: #5a1f2e;
   color: #e4b6d1;
 }

@@ -3,6 +3,7 @@ import { getPublishedEvents } from '@/lib/events';
 import CalendarClient from '@/components/calendar/CalendarClient';
 import SiteFooter from '@/components/layout/SiteFooter';
 import PageHeader from '@/components/layout/PageHeader';
+import TrackedLink from '@/components/analytics/TrackedLink';
 import { OG_BASE, REGION, SITE_NAME, absoluteUrl } from '@/lib/site';
 
 // Re-rendered at most hourly; the DB reads come from the shared data cache
@@ -28,7 +29,24 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       <span data-calendar-page hidden />
       <CalendarClient
         events={events}
-        header={<PageHeader title={`Art events across ${REGION}`} sub="Workshops, exhibitions and creative meetups, day by day" />}
+        header={
+          <PageHeader title={`Art events across ${REGION}`} sub="Workshops, exhibitions and creative meetups, day by day">
+            {/* CTA row (Figma 503:6792): blush button → waiting list, 14px to a muted Geist 14 line. */}
+            <div className="flex flex-wrap items-center gap-x-[14px] gap-y-2">
+              <TrackedLink
+                href="/waiting-list"
+                event="calendar_founding_member_click"
+                params={{ from: 'calendar_header' }}
+                className="cta-blush"
+              >
+                Join as a founding member
+              </TrackedLink>
+              <p className="text-[14px]" style={{ fontFamily: 'var(--font-meta)', fontWeight: 400, color: 'rgb(90 31 46 / 0.62)' }}>
+                See who&apos;s going and find people to make art with.
+              </p>
+            </div>
+          </PageHeader>
+        }
         footer={<SiteFooter />}
         initialDate={initialDate}
       />
