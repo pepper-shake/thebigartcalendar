@@ -97,7 +97,7 @@ export default async function PlacesPage({ searchParams }: Props) {
               href="/waiting-list"
               event="home_founding_member_click"
               params={{ from: 'places_header' }}
-              className="px-[18px] py-4 bg-[#E4B6D1] text-oxblood text-[16px] leading-[18px] [font-family:var(--font-meta)] transition-colors hover:bg-oxblood hover:text-[#E4B6D1]"
+              className="px-[18px] py-4 bg-[#E4B6D1] text-oxblood text-[16px] leading-[18px] font-normal [font-family:var(--font-meta)] transition-colors hover:bg-oxblood hover:text-[#E4B6D1]"
             >
               Join as a founding member
             </TrackedLink>
