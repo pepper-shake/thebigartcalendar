@@ -33,12 +33,12 @@
   }
 }
 
-/* Hero + form (518:9329): centred column, 24px apart. */
+/* Hero + form (518:9329): centred column, 42px between intro and form. */
 .hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 42px;
 }
 .intro {
   display: flex;
@@ -58,7 +58,7 @@
 .lead {
   margin-top: 8px;
   color: var(--muted);
-  font-family: var(--font-serif);
+  font-family: var(--font-meta);
   font-weight: 400;
   font-size: 18px;
   line-height: 26px;

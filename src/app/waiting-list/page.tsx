@@ -51,7 +51,7 @@ export default function WaitingListPage() {
             </h1>
             <p className={s.lead}>
               We’re turning The Big Art Calendar into a place to find workshops and the people going to them. Join the
-              waiting list and be one of the first members in Portugal.
+              waiting list and be one of the first members in Portugal
             </p>
           </div>
           <WaitlistForm />

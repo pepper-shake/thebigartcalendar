@@ -16,4 +16,4 @@ export const WAITLIST_INTERESTS = [
 
 /** The checkbox label, stored with each sign-up as the consent record.
  *  Changing it only affects new sign-ups. */
-export const WAITLIST_CONSENT = 'Email me when it opens, and with occasional news about it. Unsubscribe anytime.';
+export const WAITLIST_CONSENT = 'Email me when it opens, and with occasional news about it';

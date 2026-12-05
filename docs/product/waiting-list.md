@@ -4,11 +4,11 @@
 
 ## Layout
 - Page background `#FAF9F3` (lighter than the site's `--page`), so the `#F2EFE4` fields, chips and cards stand out. Oxblood `#5A1F2E` text, muted `rgb(90 31 46 / .62)`, hairlines `rgb(90 31 46 / .18)`.
-- **Hero + form** (centred): "Make art with people, not alone" (`<h1>`, Newsreader 400 52/52, −2%; 36px on phones), a 680px subline (Newsreader 400 18/26, muted), then the 430px form, groups 24px apart:
+- **Hero + form** (centred): "Make art with people, not alone" (`<h1>`, Newsreader 400 52/52, −2%; 36px on phones), a 680px subline (Geist 400 18/26, muted), then, 42px below, the 430px form, groups 24px apart:
   - **Email address**: label (Geist 10/16) and input (Geist 14/24, `#977279` placeholder) in one `#F2EFE4` field, 12px padding; an oxblood outline on focus.
   - **Your city**: radio buttons styled as chips (Geist 14, 12/14px padding) — Lisbon (default), Porto, Somewhere else. Selected = oxblood with cream text.
   - **What do you love making? (optional)**: the same chips as checkboxes — Drawing, Painting, Ceramics, Printmaking, Just curious.
-  - **Consent checkbox** (Figma "Checkbox" `518:9141`): an 18px oxblood box with a cream tick ([`public/waiting-list/check.svg`](../../public/waiting-list/check.svg), from Figma) and the muted 14px label. **Required** and unchecked by default (GDPR: no pre-ticked consent).
+  - **Consent checkbox** (Figma "Checkbox" `518:9141`): an 18px oxblood box with a cream tick ([`public/waiting-list/check.svg`](../../public/waiting-list/check.svg), from Figma) and the muted 14px label ("Email me when it opens, and with occasional news about it"; Figma dropped "Unsubscribe anytime" on 2026-12-05, and the unsubscribe link goes in each e-mail instead). **Required** and unchecked by default (GDPR: no pre-ticked consent).
   - **Join the waiting list**: full-width oxblood button with cream text; on hover it turns blush with oxblood text.
 - **What's coming**: 44px heading, 28px gap, four `#F2EFE4` cards (4px radius, 24px padding; Newsreader 400 28/34 title, Geist 15/23 text), 16px apart — one column on phones, two from 640px, four from 1024px.
 - **Why join early**: hairlines above and below, 48px padding; heading in a 420px column beside three numbered perks (Newsreader 300 28 muted numbers, Geist 500 18 titles, Geist 400 16/24 muted text) from 1024px, stacked below.
