@@ -1,5 +1,5 @@
 /* Event panel — Figma "Event — Upcoming · logged out" 516:8586, panel
-   516:8725. White, 24px padded, details left (24/42px padded, 28px apart)
+   516:8725. Cream #F2EFE4, 24px padded, details left (24/42px padded, 28px apart)
    and a 568×630 image right, 32px apart; stacked (image first) below 1024px. */
 .panel {
   --ev-ink: #5a1f2e;
@@ -9,7 +9,7 @@
   flex-direction: column;
   gap: 24px;
   padding: 16px;
-  background-color: #fff;
+  background-color: #f2efe4;
   color: var(--ev-ink);
 }
 @media (min-width: 640px) {
