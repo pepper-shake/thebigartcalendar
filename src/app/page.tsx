@@ -5,8 +5,8 @@ import { homeTileCounts } from '@/lib/homeTiles';
 import { listPlaces } from '@/lib/places';
 import { itemListJsonLd } from '@/lib/jsonld';
 import EditorChoice from '@/components/home/EditorChoice';
-import NewsletterSignup from '@/components/home/NewsletterSignup';
 import HomeHero from '@/components/home/HomeHero';
+import HomeTiles from '@/components/home/HomeTiles';
 import s from '@/components/home/Home.module.css';
 import JsonLd from '@/components/seo/JsonLd';
 import SiteFooter from '@/components/layout/SiteFooter';
@@ -32,15 +32,16 @@ export default async function HomePage() {
     listPlaces({ category: 'shop' }),
   ]);
   const { events, curated } = selectEditorChoice(current, today);
+  const counts = homeTileCounts(current, shops.length, today);
 
   return (
     <div className={`${s.home} ${s.homePage} min-h-full flex flex-col`}>
       <main className="flex-1">
-        <HomeHero counts={homeTileCounts(current, shops.length, today)} />
+        <HomeHero workshops={counts.allWorkshops} />
 
         <EditorChoice events={events} curated={curated} month={Number(today.slice(5, 7))} activeTypes={activeTypes} />
 
-        <NewsletterSignup />
+        <HomeTiles counts={counts} />
       </main>
       <SiteFooter flush />
       {events.length > 0 && <JsonLd data={itemListJsonLd(events)} />}

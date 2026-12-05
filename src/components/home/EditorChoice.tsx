@@ -50,8 +50,8 @@ function Item({ event, position }: { event: ArtEvent; position: number }) {
   );
 }
 
-/** "Editor choice in November" (Figma "Home page" 411:2294): four equal event
- *  cards on a sand band, with links to the type hubs on the label row. */
+/** "Editor's choice in November" (Figma "Home page" 523:9895): four equal event
+ *  cards on a #F2EFE4 band, with links to the type hubs on the label row. */
 export default function EditorChoice({
   events,
   curated,
@@ -71,7 +71,7 @@ export default function EditorChoice({
     <section id="this-month" aria-labelledby="editor-choice" className={s.band}>
       <div className={`${s.wrap} ${s.label}`}>
         <h2 id="editor-choice">
-          {curated ? 'Editor choice' : 'Coming up'} in <Link href="/calendar">{MONTH_NAMES[month - 1]}</Link>
+          {curated ? 'Editor’s choice' : 'Coming up'} in <Link href="/calendar">{MONTH_NAMES[month - 1]}</Link>
         </h2>
         {hubs.length > 0 && (
           <nav aria-label="Event types" className={s.tags}>

@@ -16,14 +16,24 @@ export type HomeTileCounts = {
   /** First day a drawing session runs (an ongoing one counts as today). */
   nextDrawingDate: string | null;
   fairsAndShops: number;
+  /** Every upcoming event of type workshop, whatever its tile (the hero's
+   *  "850+ workshops in Portugal" line). */
+  allWorkshops: number;
 };
+
+/** "850+" style for the hero: exact under 20, else rounded down to the ten. */
+export function roundedCount(n: number): string {
+  return n < 20 ? String(n) : `${Math.floor(n / 10) * 10}+`;
+}
 
 export function homeTileCounts(events: ArtEvent[], shops: number, today: string): HomeTileCounts {
   let workshops = 0;
   let drawing = 0;
   let fairs = 0;
+  let allWorkshops = 0;
   let nextDrawingDate: string | null = null;
   for (const e of events) {
+    if (e.type === 'workshop') allWorkshops++;
     if (isDrawingEvent(e)) {
       drawing++;
       const day = e.date < today ? today : e.date;
@@ -34,5 +44,5 @@ export function homeTileCounts(events: ArtEvent[], shops: number, today: string)
       fairs++;
     }
   }
-  return { workshops, drawing, nextDrawingDate, fairsAndShops: fairs + shops };
+  return { workshops, drawing, nextDrawingDate, fairsAndShops: fairs + shops, allWorkshops };
 }
