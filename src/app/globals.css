@@ -17,8 +17,8 @@
    (163x56; 117x40 on phones) and a blush "Join" button on the right. 42px
    gutters (24px on phones), 16px above and below the wordmark: an 88px bar
    from 768px, 64px on phones. A spacer holds its place in the page flow. */
-/* The calendar page is set on a lighter cream (Figma 512:7692); the site
-   header, page shell and stuck strips all read --page, so they follow. */
+/* The calendar page is set on a lighter cream (Figma 512:7692); the
+   page shell and stuck strips read --page, so they follow. */
 body:has([data-calendar-page]) {
   --page: #FAF9F3;
 }
@@ -30,7 +30,7 @@ body:has([data-calendar-page]) {
   flex-direction: column;
   padding: 0 24px;
   color: #5a1f2e;
-  background-color: var(--page);
+  background-color: #faf9f3; /* Figma 506:7539: the lighter cream on every page */
   transition: box-shadow 0.3s ease;
 }
 .site-header-row {
