@@ -1,0 +1,141 @@
+'use client';
+
+import { useActionState, useEffect, useRef, useState, type RefObject } from 'react';
+import Link from 'next/link';
+import { Dialog } from '@base-ui/react/dialog';
+import { trackEvent } from '@/lib/analytics';
+import { joinWaitlist, type WaitlistState } from '@/app/actions/waitlist';
+import { WAITLIST_EVENT_CONSENT } from '@/lib/waitlist';
+import s from './ImGoingButton.module.css';
+
+interface Props {
+  /** Classes for the trigger, so it matches the event panel's buttons. */
+  className?: string;
+  /** Stored in `waitlist_signups.event_slugs`. */
+  eventSlug: string;
+  /** "Wheel-throwing for beginners · Sat 5 Dec", the pop-up's top line. */
+  label: string;
+  /** 'lisbon' | 'porto' | 'elsewhere', from the event's city. */
+  city: string;
+  /** The organiser's booking page, for "Just book on the organiser's site". */
+  bookingUrl?: string;
+}
+
+/** The event page's "I'm going" button. Going together is a coming community
+ *  feature, so it opens a pop-up (Figma "Waiting list — 'I'm going' pop-up"
+ *  529:12172) that signs you up to the waiting list for this event. Before
+ *  hydration / without JS it is a plain link to /waiting-list.
+ *  See docs/product/waiting-list.md. */
+export default function ImGoingButton({ className, eventSlug, label, city, bookingUrl }: Props) {
+  const [open, setOpen] = useState(false);
+  // Remounting the form on each open resets it after a previous sign-up.
+  const [round, setRound] = useState(0);
+  // Focus lands on the e-mail field rather than the ✕.
+  const emailRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Link
+        href="/waiting-list"
+        className={className}
+        onClick={(e) => {
+          e.preventDefault();
+          setRound((r) => r + 1);
+          setOpen(true);
+          trackEvent('im_going_open');
+        }}
+      >
+        I’m going
+      </Link>
+      <Dialog.Portal>
+        <Dialog.Backdrop className={s.backdrop} />
+        <Dialog.Popup className={s.modal} initialFocus={emailRef}>
+          <div className={s.top}>
+            <p className={s.context}>{label}</p>
+            <Dialog.Close className={s.close} aria-label="Close">
+              ✕
+            </Dialog.Close>
+          </div>
+          <PopupBody key={round} eventSlug={eventSlug} city={city} bookingUrl={bookingUrl} emailRef={emailRef} />
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+function PopupBody({
+  eventSlug,
+  city,
+  bookingUrl,
+  emailRef,
+}: Pick<Props, 'eventSlug' | 'city' | 'bookingUrl'> & { emailRef: RefObject<HTMLInputElement | null> }) {
+  const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlist, { status: 'idle' });
+  const done = state.status === 'ok';
+
+  useEffect(() => {
+    if (done) trackEvent('waitlist_signup', { from: 'event' });
+  }, [done]);
+
+  const bookLink = bookingUrl && (
+    <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className={s.secondary}>
+      Just book on the organiser’s site ↗
+    </a>
+  );
+
+  // Not in Figma: the pop-up's thank-you, in the same type as its heading.
+  if (done) {
+    return (
+      <>
+        <Dialog.Title className={s.title}>You’re on the list</Dialog.Title>
+        <Dialog.Description className={s.text}>
+          We’ll e-mail you when it opens and tell you who’s going to this workshop.
+        </Dialog.Description>
+        {bookLink}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Dialog.Title className={s.title}>Going with others is almost here</Dialog.Title>
+      <Dialog.Description className={s.text}>
+        Soon you’ll see who else is going and find people to go with. Join the waiting list and we’ll tell you who’s
+        going to this workshop.
+      </Dialog.Description>
+      <form action={action} className={s.form} key={JSON.stringify(state.values ?? null)}>
+        <label className={s.field}>
+          <span className={s.label}>Email</span>
+          <input
+            ref={emailRef}
+            name="email"
+            type="email"
+            required
+            maxLength={254}
+            autoComplete="email"
+            placeholder="you@example.com"
+            defaultValue={state.values?.email}
+            className={s.input}
+          />
+        </label>
+        <label className={s.consent}>
+          <input type="checkbox" name="consent" value="yes" required defaultChecked={!!state.values} />
+          <span className={s.box} aria-hidden />
+          <span>{WAITLIST_EVENT_CONSENT}</span>
+        </label>
+        <input type="hidden" name="event" value={eventSlug} />
+        <input type="hidden" name="city" value={city} />
+        {/* Honeypot: hidden from people and screen readers. */}
+        <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+        {state.message && (
+          <p className={s.error} role="alert">
+            {state.message}
+          </p>
+        )}
+        <button type="submit" className={s.submit} disabled={pending}>
+          {pending ? 'Joining…' : 'Join the waiting list'}
+        </button>
+      </form>
+      {bookLink}
+    </>
+  );
+}

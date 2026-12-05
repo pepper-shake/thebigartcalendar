@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { ArtEvent } from '@/types';
 import { EventImage } from '@/components/events/EventImage';
+import ImGoingButton from '@/components/events/ImGoingButton';
 import { MONTH_NAMES } from '@/lib/calendarUtils';
+import { eventSlug } from '@/lib/slug';
 import s from './EventDetail.module.css';
 
 // Server-rendered event panel (Figma "Event — Upcoming · logged out" 516:8586,
@@ -14,6 +16,14 @@ import s from './EventDetail.module.css';
 
 const TYPE_WORDS = ['workshop', 'workshops', 'exhibition', 'gallery', 'fair', 'performance', 'auction', 'event', 'art'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** Waiting-list city for the "I'm going" pop-up, from the event's city. */
+function waitlistCity(city?: string | null): string {
+  const c = (city ?? '').toLowerCase();
+  if (c === 'lisbon' || c === 'lisboa') return 'lisbon';
+  if (c === 'porto' || c === 'oporto') return 'porto';
+  return 'elsewhere';
+}
 
 /** "2026-12-05" → "Sat 5 December" (plus the year when it isn't this year). */
 function dayLabel(iso: string, thisYear: number): string {
@@ -130,10 +140,14 @@ export default function EventDetail({ event }: { event: ArtEvent }) {
                 </a>
               )}
               {/* Going together is a coming community feature, so the button
-                  opens the waiting list (like the header's Join). */}
-              <Link href="/waiting-list" className={s.secondary}>
-                I’m going
-              </Link>
+                  opens a waiting-list pop-up for this event. */}
+              <ImGoingButton
+                className={s.secondary}
+                eventSlug={eventSlug(event)}
+                label={`${event.title} · ${dayLabel(event.date, year).replace(/^(\w+ \d+ \w{3})\w*/, '$1')}`}
+                city={waitlistCity(event.city)}
+                bookingUrl={bookingUrl || undefined}
+              />
             </div>
             <p className={s.note}>
               {bookingUrl && 'Booking happens on the organiser’s site. '}“I’m going” asks you to join first

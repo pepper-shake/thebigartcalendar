@@ -53,7 +53,8 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 | `home_hero_card_click` | One of the three homepage tiles is clicked (below Editor's choice since 2026-12-05; the name is kept) | `card` = `workshops` / `drawing` / `shops`, `position` 1–3 (since 2026-11-30; before: `weekend` / `workshops` / `places`) |
 | `home_founding_member_click` | A "Join as a founding member" button (→ /waiting-list): the homepage hero, the /places page header or the /calendar page header | `from` = `home_hero` (since 2026-12-05), `places_header` or `calendar_header` |
 | `contact_submit` | The /contact form succeeds ([ContactForm](../../src/app/contact/ContactForm.tsx)) | none |
-| `waitlist_signup` | The /waiting-list form succeeds ([WaitlistForm](../../src/app/waiting-list/WaitlistForm.tsx)) | none |
+| `waitlist_signup` | The /waiting-list form succeeds ([WaitlistForm](../../src/app/waiting-list/WaitlistForm.tsx)), or the event page's "I'm going" pop-up ([ImGoingButton](../../src/components/events/ImGoingButton.tsx)) | `from` = `event` for the pop-up; none on /waiting-list |
+| `im_going_open` | The "I'm going" button on an event page opens the waiting-list pop-up | none |
 | `whats_new_click` | A card in What's new? is clicked | `kind` = `event` \| `post`, `item` = slug, `position` 1–6 |
 
 **`newsletter_signup` is a key event** (GA → Admin → Data display → Key events), so it shows as a conversion in Acquisition reports by source. GA lists a new event name only after it has been received once; mark it as key then, or create the key event by name in advance. To break clicks down by `item`/`position`, register them as event-scoped custom dimensions (Admin → Custom definitions); until then they're visible in Explore and DebugView only.
