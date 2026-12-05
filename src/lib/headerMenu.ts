@@ -1,20 +1,26 @@
 import type { ArtEvent } from '@/types';
 import { getCurrentEvents, todayISO } from '@/lib/events';
 import { listPlaces, categoryLabel } from '@/lib/places';
-import { EVENT_TYPES } from '@/lib/eventTypes';
+import { eventKindLine, eventVenueLine } from '@/lib/eventLabels';
 import { formatDateShort } from '@/lib/format';
 import { eventSlug } from '@/lib/slug';
 import { SITE_DEFAULT_IMAGE } from '@/lib/organiser-images';
 
-// Preview cards for the header's drop-down panels (Figma "Header" 415:2859):
+// Preview cards for the header's drop-down panels (Figma "Menu" 526:12063):
 // three per panel, built on the server in the root layout and passed to the
 // client header as plain data. See docs/design/style.md → Layout.
 
 export interface MenuCard {
+  /** Event cards (526:12019) and place cards (526:12064) differ in chip
+   *  colour, title size and line order. */
+  kind: 'event' | 'place';
   href: string;
   title: string;
-  /** Small chip above the title: event type or place category. */
+  /** Small chip at the top: "Workshop · Ceramics · €35" on events (olive
+   *  tag), the category on places (white tag). */
   chip?: string;
+  /** Grey line between the chip and the title: the event's date · time. */
+  above?: string;
   /** Right of the chip: "3 upcoming events" on space cards. */
   aside?: string;
   /** Spaces and shops: a photo under the title. */
@@ -44,13 +50,12 @@ function placeLine(city?: string | null, country?: string | null): string {
 
 function eventCard(e: ArtEvent): MenuCard {
   return {
+    kind: 'event',
     href: `/events/${eventSlug(e)}`,
     title: e.title,
-    chip: EVENT_TYPES.find((t) => t.type === e.type)?.label,
-    lines: [
-      placeLine(e.city, e.country) || 'Virtual',
-      `${formatDateShort(e.date)}${e.startTime ? ` · ${e.startTime}` : ''}`,
-    ],
+    chip: eventKindLine(e),
+    above: `${formatDateShort(e.date)}${e.startTime ? ` · ${e.startTime}` : ''}`,
+    lines: [eventVenueLine(e)],
   };
 }
 
@@ -90,7 +95,8 @@ export async function getHeaderMenu(): Promise<HeaderMenu> {
   return {
     calendar: upcoming.map(eventCard),
     places: [
-      ...spaces.map(({ place, upcomingCount }) => ({
+      ...spaces.map(({ place, upcomingCount }): MenuCard => ({
+        kind: 'place',
         href: `/places/${place.slug}`,
         title: place.name,
         chip: categoryLabel(place.category),
@@ -98,7 +104,8 @@ export async function getHeaderMenu(): Promise<HeaderMenu> {
         image: place.imageUrl ?? undefined,
         lines: [placeLine(place.city, place.country)].filter(Boolean),
       })),
-      ...shops.map(({ place }) => ({
+      ...shops.map(({ place }): MenuCard => ({
+        kind: 'place',
         href: `/places/${place.slug}`,
         title: place.name,
         chip: categoryLabel(place.category),

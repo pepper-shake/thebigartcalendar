@@ -43,13 +43,14 @@ const PANELS: Record<PanelKey, { label: string; blurb: string; more: string; mor
 
 function Card({ card }: { card: MenuCard }) {
   return (
-    <Link href={card.href} className="site-header-card">
+    <Link href={card.href} className="site-header-card" data-kind={card.kind}>
       {(card.chip || card.aside) && (
         <div className="site-header-card-type">
           {card.chip && <span className="site-header-card-chip">{card.chip}</span>}
           {card.aside && <span>{card.aside}</span>}
         </div>
       )}
+      {card.above && <p className="site-header-card-above">{card.above}</p>}
       <p className="site-header-card-title">{card.title}</p>
       {card.image && (
         <EventImage candidates={[card.image]} alt="" loading="lazy" className="site-header-card-img" />
