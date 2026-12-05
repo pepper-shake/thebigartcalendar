@@ -20,8 +20,9 @@ export type CardTypeVariant = 'small' | 'medium' | 'large';
  *    "N going" avatars, when a count is given) pinned to the bottom. Phones
  *    stack it like medium.
  *  The title link stretches over the whole card, so the card is one click
- *  target; the button sits above it. It links to `cta.href` (default: the
- *  event's tickets or source page). Pass `track` to send a GA event on click. */
+ *  target; the button sits above it. It opens the waiting list (going
+ *  together is a coming community feature), or `cta.href` when given.
+ *  Pass `track` to send a GA event on click. */
 export default function CardType({
   event,
   variant = 'small',
@@ -34,7 +35,7 @@ export default function CardType({
   variant?: CardTypeVariant;
   className?: string;
   track?: { event: string; params: Record<string, string | number> };
-  /** Medium/large button. Defaults to "I’m going" → tickets/source page. */
+  /** Medium/large button. Defaults to "I’m going" → /waiting-list. */
   cta?: { label?: string; href?: string };
   /** Large only: "N going" with three avatars. Hidden when absent or 0. */
   goingCount?: number;
@@ -89,16 +90,16 @@ export default function CardType({
     );
   }
 
-  const ctaHref = cta?.href ?? event.ticketsUrl ?? event.sourceUrl ?? href;
-  const external = /^https?:\/\//.test(ctaHref);
-  const button = (
-    <a
-      href={ctaHref}
-      className={s.button}
-      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-    >
-      {cta?.label ?? 'I’m going'}
+  const ctaHref = cta?.href ?? '/waiting-list';
+  const ctaLabel = cta?.label ?? 'I’m going';
+  const button = /^https?:\/\//.test(ctaHref) ? (
+    <a href={ctaHref} className={s.button} target="_blank" rel="noopener noreferrer">
+      {ctaLabel}
     </a>
+  ) : (
+    <Link href={ctaHref} prefetch={false} className={s.button}>
+      {ctaLabel}
+    </Link>
   );
 
   if (variant === 'medium') {
