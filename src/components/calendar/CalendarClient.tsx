@@ -3,7 +3,7 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { ArtEvent, CalendarFilters } from '@/types';
-import { mediumOf } from '@/lib/medium';
+import { matchesMediums } from '@/lib/medium';
 import { toDateString } from '@/lib/calendarUtils';
 import { computeFacets, monthKey, monthRange, resolveMonth } from '@/lib/calendarFacets';
 import MonthStrip from '@/components/calendar/MonthStrip';
@@ -21,11 +21,12 @@ interface Props {
   footer?: React.ReactNode;
   /** Open on this day (YYYY-MM-DD), from /calendar?date=… (homepage day links). */
   initialDate?: string;
+  /** Start with these medium chips on, from /calendar?medium=a,b (homepage tiles). */
+  initialMediums?: string[];
 }
 
-const DEFAULT_FILTERS: CalendarFilters = { medium: 'all', city: 'all' };
 
-export default function CalendarClient({ events, header, footer, initialDate }: Props) {
+export default function CalendarClient({ events, header, footer, initialDate, initialMediums = [] }: Props) {
   const today = useMemo(() => new Date(), []);
   // The year/month the user asked for; what's shown is resolved against the
   // months that actually have events (below).
@@ -42,7 +43,7 @@ export default function CalendarClient({ events, header, footer, initialDate }: 
     setJump(null);
   };
   // Medium chips + city select (FilterLine).
-  const [filters, setFiltersState] = useState<CalendarFilters>(DEFAULT_FILTERS);
+  const [filters, setFiltersState] = useState<CalendarFilters>({ mediums: initialMediums, city: 'all' });
   const setFilters = (f: CalendarFilters) => {
     setFiltersState(f);
     resetFeed();
@@ -118,7 +119,7 @@ export default function CalendarClient({ events, header, footer, initialDate }: 
     return events.filter((e) => {
       const end = e.endDate ?? e.date;
       if (e.date > lastOfMonth || end < firstOfMonth) return false;
-      if (filters.medium !== 'all' && mediumOf(e) !== filters.medium) return false;
+      if (!matchesMediums(e, filters.mediums)) return false;
       if (filters.city !== 'all' && e.city !== filters.city) return false;
       return true;
     });
@@ -200,7 +201,7 @@ export default function CalendarClient({ events, header, footer, initialDate }: 
         },
       }
     : undefined;
-  const feedKey = `${firstOfMonth}|${effectiveSelectedDate}|${filters.medium}|${filters.city}`;
+  const feedKey = `${firstOfMonth}|${effectiveSelectedDate}|${filters.mediums.join(',')}|${filters.city}`;
   const filterLine = <FilterLine filters={filters} onChange={setFilters} mediums={facets.mediums} cities={facets.cities} />;
   const renderFeed = (ref: React.RefObject<HTMLDivElement | null>) => (
     <DayFeed

@@ -2,11 +2,10 @@
 
 import Link, { useLinkStatus } from 'next/link';
 import { ArtEvent } from '@/types';
-import { eventTypeColors } from '@/components/calendar/EventTypeBadge';
 import { EventImage } from '@/components/events/EventImage';
 import { formatDateShort, MONTH_ABBR } from '@/lib/format';
 import { eventSlug } from '@/lib/slug';
-import { mediumLabel, mediumOf } from '@/lib/medium';
+import { eventKindLine, eventVenueLine } from '@/lib/eventLabels';
 
 // The site's one event card (Figma "Event card" 512:7958, calendar page
 // 512:7692): a full-width sand row, the image on the left with a month/day
@@ -41,23 +40,8 @@ function todayISO(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** "Workshop · Ceramics · €35": type, medium, price. */
-function kindLine(event: ArtEvent, typeLabel: string): string {
-  return [typeLabel, mediumLabel(mediumOf(event)), event.price].filter(Boolean).join(' · ');
-}
-
-/** "Studio Barro, Lisbon", or "Lisbon, Portugal" when there's no venue. */
-function venueLine(event: ArtEvent): string {
-  if (!event.venue) {
-    const parts = [event.city, event.country].filter(Boolean);
-    return parts.length ? parts.join(', ') : 'Virtual';
-  }
-  return event.city && !event.venue.includes(event.city) ? `${event.venue}, ${event.city}` : event.venue;
-}
-
 function CardBody({ event, hideImage, isPast, day }: { event: ArtEvent; hideImage: boolean; isPast: boolean; day?: string }) {
   const scheme = isPast ? PAST_SCHEME : SCHEME;
-  const typeLabel = eventTypeColors[event.type]?.label ?? event.type;
   const date = day ?? event.date;
   const [, m, d] = date.split('-').map(Number);
   // The fallback ladder heals dead image URLs; with none at all, a blank panel.
@@ -115,7 +99,7 @@ function CardBody({ event, hideImage, isPast, day }: { event: ArtEvent; hideImag
             className="text-[18px] md:text-[22px]"
             style={{ fontFamily: 'var(--font-meta)', fontWeight: 400, lineHeight: 1.2, color: scheme.kind }}
           >
-            {kindLine(event, typeLabel)}
+            {eventKindLine(event)}
           </p>
           <h3
             className="line-clamp-3 text-[28px] leading-[32px] md:text-[34px] md:leading-[36px]"
@@ -124,7 +108,7 @@ function CardBody({ event, hideImage, isPast, day }: { event: ArtEvent; hideImag
             {event.title}
           </h3>
         </div>
-        <p style={{ ...metaStyle, color: scheme.venue }}>{venueLine(event)}</p>
+        <p style={{ ...metaStyle, color: scheme.venue }}>{eventVenueLine(event)}</p>
       </div>
     </div>
   );

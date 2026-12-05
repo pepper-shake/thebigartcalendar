@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getPublishedEvents } from '@/lib/events';
+import { parseMediumParam } from '@/lib/medium';
 import CalendarClient from '@/components/calendar/CalendarClient';
 import SiteFooter from '@/components/layout/SiteFooter';
 import PageHeader from '@/components/layout/PageHeader';
@@ -18,9 +19,9 @@ export const metadata: Metadata = {
   openGraph: { ...OG_BASE, url: absoluteUrl('/calendar') },
 };
 
-export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ date?: string | string[] }> }) {
+export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ date?: string | string[]; medium?: string | string[] }> }) {
   // Place-linked (like the SEO routes) so cards can use a place's pinned colour.
-  const [events, { date }] = await Promise.all([getPublishedEvents(), searchParams]);
+  const [events, { date, medium }] = await Promise.all([getPublishedEvents(), searchParams]);
   // ?date=YYYY-MM-DD (homepage day links) opens on that day; anything else is ignored.
   const initialDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
   return (
@@ -35,7 +36,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             <div className="flex flex-wrap items-center gap-x-[14px] gap-y-2">
               <TrackedLink
                 href="/waiting-list"
-                event="calendar_founding_member_click"
+                event="home_founding_member_click"
                 params={{ from: 'calendar_header' }}
                 className="cta-blush"
               >
@@ -49,6 +50,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         }
         footer={<SiteFooter />}
         initialDate={initialDate}
+        // ?medium=ceramics,printmaking (homepage tiles) starts with those chips on.
+        initialMediums={parseMediumParam(medium)}
       />
     </>
   );

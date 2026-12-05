@@ -30,7 +30,7 @@ interface Props {
  *  select on the right, on a cream band under the day strip. The chips scroll
  *  sideways when they don't fit (phones). */
 export default function FilterLine({ filters, onChange, mediums, cities }: Props) {
-  const chips = [{ slug: 'all', label: 'All' }, ...MEDIUMS.filter((m) => mediums.includes(m.slug) || m.slug === filters.medium)];
+  const chips = [{ slug: 'all', label: 'All' }, ...MEDIUMS.filter((m) => mediums.includes(m.slug) || filters.mediums.includes(m.slug))];
   const cityOptions = [{ value: 'all', label: 'All' }, ...cities.map((c) => ({ value: c.city, label: cityLabel(c) }))];
   const current = cityOptions.find((o) => o.value === filters.city)?.label ?? filters.city;
 
@@ -38,13 +38,15 @@ export default function FilterLine({ filters, onChange, mediums, cities }: Props
     <div className="flex items-center gap-4 py-4 px-6 md:px-[42px]" style={{ backgroundColor: '#F2EFE4' }}>
       <div className="flex-1 min-w-0 flex items-center gap-[2px] overflow-x-auto scrollbar-hide" role="group" aria-label="Filter by medium">
         {chips.map((c) => {
-          const active = filters.medium === c.slug;
+          // Several chips can be on at once (from /calendar?medium=a,b); a click
+          // shows just that medium, "All" clears them.
+          const active = c.slug === 'all' ? filters.mediums.length === 0 : filters.mediums.includes(c.slug);
           return (
             <button
               key={c.slug}
               type="button"
               aria-pressed={active}
-              onClick={() => onChange({ ...filters, medium: c.slug })}
+              onClick={() => onChange({ ...filters, mediums: c.slug === 'all' ? [] : [c.slug] })}
               className={`flex-none whitespace-nowrap px-[14px] py-[12px] transition-colors ${active ? '' : 'hover:bg-[#E5E1D3]'}`}
               style={{ ...meta, backgroundColor: active ? '#5A1F2E' : '#F2EFE4', color: active ? '#F2EFE4' : '#5A1F2E' }}
             >

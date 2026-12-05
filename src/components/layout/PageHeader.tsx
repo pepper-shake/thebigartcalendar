@@ -1,7 +1,7 @@
-// Page title block (Figma "Page header" 512:7950 / 503:6789): a Newsreader
-// Regular H1 in oxblood with an italic subline under it, inside the page
-// gutters; optional `children` (e.g. the calendar's call-to-action row) sit
-// 24px below. Server component, so the heading is in the HTML for crawlers.
+// Page title block (Figma "Page header" 512:7950): a Newsreader Regular H1 in
+// oxblood with an italic subline under it, inside the page gutters. Server
+// component, so the heading is in the HTML for crawlers. `children` (e.g. the
+// Places / calendar CTA rows, Figma 526:10980 / 503:6792) sit 24px under the title block.
 export default function PageHeader({
   title,
   sub,

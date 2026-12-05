@@ -32,7 +32,7 @@ export default async function HomePage() {
     listPlaces({ category: 'shop' }),
   ]);
   const { events, curated } = selectEditorChoice(current, today);
-  const counts = homeTileCounts(current, shops.length, today);
+  const counts = homeTileCounts(current, shops.length);
 
   return (
     <div className={`${s.home} ${s.homePage} min-h-full flex flex-col`}>

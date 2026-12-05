@@ -1,22 +1,23 @@
 import type { ArtEvent } from '@/types';
+import { matchesMediums } from '@/lib/medium';
 
-/** Titles that mean a drop-in drawing session rather than a general workshop:
- *  life drawing, sketch clubs, urban sketching (English and Portuguese). */
-const DRAWING = /\b(drawing|sketch\w*|desenho|croquis|modelo vivo)\b/i;
+/** The calendar mediums behind the homepage's Workshops and Drawing tiles:
+ *  each tile links to /calendar?medium=… with these chips on, and its count is
+ *  the current events those chips show. */
+export const WORKSHOP_TILE_MEDIUMS = ['ceramics', 'printmaking', 'painting'] as const;
+export const DRAWING_TILE_MEDIUMS = ['drawing'] as const;
 
-export function isDrawingEvent(e: ArtEvent): boolean {
-  return e.type !== 'gallery' && DRAWING.test(e.title);
-}
+export const calendarMediumHref = (mediums: readonly string[]) => `/calendar?medium=${mediums.join(',')}`;
 
-/** Live numbers for the homepage's three tiles (Figma 450:3312). `events` are
- *  the current (not finished) events; `shops` the number of art shops. */
+/** Live numbers for the homepage's tiles and hero (Figma 483:5268). `events`
+ *  are the current (not finished) events; `shops` the number of art shops. */
 export type HomeTileCounts = {
+  /** Events in WORKSHOP_TILE_MEDIUMS. */
   workshops: number;
+  /** Events in DRAWING_TILE_MEDIUMS. */
   drawing: number;
-  /** First day a drawing session runs (an ongoing one counts as today). */
-  nextDrawingDate: string | null;
   fairsAndShops: number;
-  /** Every upcoming event of type workshop, whatever its tile (the hero's
+  /** Every upcoming event of type workshop, whatever its medium (the hero's
    *  "850+ workshops in Portugal" line). */
   allWorkshops: number;
 };
@@ -26,23 +27,16 @@ export function roundedCount(n: number): string {
   return n < 20 ? String(n) : `${Math.floor(n / 10) * 10}+`;
 }
 
-export function homeTileCounts(events: ArtEvent[], shops: number, today: string): HomeTileCounts {
+export function homeTileCounts(events: ArtEvent[], shops: number): HomeTileCounts {
   let workshops = 0;
   let drawing = 0;
   let fairs = 0;
   let allWorkshops = 0;
-  let nextDrawingDate: string | null = null;
   for (const e of events) {
     if (e.type === 'workshop') allWorkshops++;
-    if (isDrawingEvent(e)) {
-      drawing++;
-      const day = e.date < today ? today : e.date;
-      if (!nextDrawingDate || day < nextDrawingDate) nextDrawingDate = day;
-    } else if (e.type === 'workshop') {
-      workshops++;
-    } else if (e.type === 'fair' || e.type === 'auction') {
-      fairs++;
-    }
+    if (matchesMediums(e, WORKSHOP_TILE_MEDIUMS)) workshops++;
+    if (matchesMediums(e, DRAWING_TILE_MEDIUMS)) drawing++;
+    if (e.type === 'fair' || e.type === 'auction') fairs++;
   }
-  return { workshops, drawing, nextDrawingDate, fairsAndShops: fairs + shops, allWorkshops };
+  return { workshops, drawing, fairsAndShops: fairs + shops, allWorkshops };
 }

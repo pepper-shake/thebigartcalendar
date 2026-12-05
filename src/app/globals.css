@@ -17,9 +17,10 @@
    (163x56) and a blush "Join" button (50px tall) on the right. 42px gutters
    (24px on phones), 16px above and below the wordmark: an 88px bar at every
    width. A spacer holds its place in the page flow. */
-/* The calendar page is set on a lighter cream (Figma 512:7692); the
-   page shell and stuck strips read --page, so they follow. */
-body:has([data-calendar-page]) {
+/* The calendar and event pages are set on a lighter cream (Figma 512:7692,
+   516:8586); the page shell and stuck strips read --page, so they follow. */
+body:has([data-calendar-page]),
+body:has([data-light-page]) {
   --page: #FAF9F3;
 }
 .site-header {
