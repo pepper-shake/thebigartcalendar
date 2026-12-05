@@ -324,8 +324,8 @@
   }
 }
 
-/* Editor's-choice cards are the shared CardTypeSmall
-   (components/events/CardTypeSmall.module.css); here they only snap in the
+/* Editor's-choice cards are the shared CardType, variant small
+   (components/events/CardType.module.css); here they only snap in the
    phone scroller and rise in on scroll (Motion, below). */
 .item {
   scroll-snap-align: start;
