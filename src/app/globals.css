@@ -59,6 +59,17 @@ body:has([data-light-page]) {
   width: 163px;
   height: 56px;
 }
+/* Every home-link wordmark (header, footer, blog heroes): a hand cursor, and
+   no text-selection or image-drag on it, so it only ever reads as a link. */
+a[href="/"]:has(> img) {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+a[href="/"] > img {
+  cursor: pointer;
+  -webkit-user-drag: none;
+}
 .site-header-nav,
 .site-header-menu {
   font-family: var(--font-meta);
@@ -75,7 +86,11 @@ body:has([data-light-page]) {
   display: block;
   padding: 12px 0; /* a taller hover target, same look */
 }
-.site-header-nav li a[data-active] {
+/* Calendar/Places stay bold while their panel is open; every link (Blog and
+   About too, which have no panel) goes bold on hover and keyboard focus. */
+.site-header-nav li a[data-active],
+.site-header-nav li a:hover,
+.site-header-nav li a:focus-visible {
   font-weight: 600;
 }
 /* "Join" button (Figma "button s" 506:7623): blush with oxblood text, 18px
