@@ -18,7 +18,15 @@
 **Deviations from Figma:** the frame's own header (Log in / Join) and the olive "December challenge" strip are not built: the site keeps its existing global header (no public auth at launch), and the strip would be a site-wide element. The footer is the existing `SiteFooter`. Typos fixed: "Email adress", "Somewhere elese". The page is not linked from the header or footer yet; it is in the sitemap.
 
 ## Sign-ups
-A plain `<form>` posting to the server action [`joinWaitlist`](../../src/app/actions/waitlist.ts) (`useActionState`), so it works before hydration. It lower-cases the e-mail, validates the city and interests against [`src/lib/waitlist.ts`](../../src/lib/waitlist.ts), requires the consent box, treats a filled honeypot (`company`) as a silent success, and upserts into `waitlist_signups` (a repeat updates city, interests and `updated_at`; the answer is the same either way, so the form can't probe for addresses). On success "Thank you — you're on the list…" replaces the form and the GA event `waitlist_signup` is sent. Errors show above the button and keep what was typed. **Nothing is e-mailed yet**: when it opens, send from the table (same provider rules as the newsletter: unsubscribe link).
+A plain `<form>` posting to the server action [`joinWaitlist`](../../src/app/actions/waitlist.ts) (`useActionState`), so it works before hydration. It lower-cases the e-mail, validates the city and interests against [`src/lib/waitlist.ts`](../../src/lib/waitlist.ts), requires the consent box, treats a filled honeypot (`company`) as a silent success, and upserts into `waitlist_signups` (a repeat updates city, interests and `updated_at`; the answer is the same either way, so the form can't probe for addresses). On success the page switches to the **success view** (below) and the GA event `waitlist_signup` is sent. Errors show above the button and keep what was typed. **Nothing is e-mailed yet**: when it opens, send from the table (same provider rules as the newsletter: unsubscribe link).
+
+## Success view
+Figma **"Waiting list — Success"** (`523:9680`). [`WaitlistHero.tsx`](../../src/app/waiting-list/WaitlistHero.tsx) owns the form state. After a successful sign-up it replaces the hero with:
+- "You're on the list" (same `<h1>` style) and a Geist 18/26 muted subline. Figma's subline is still the placeholder "text", so the copy is ours: "Thank you for joining. We'll e-mail you as soon as your spot is ready — until then, the calendar is open to everyone."
+- A collage of five 120×140 photos in 4px white frames (Figma "Card" `484:5492`), overlapping and tilted (171.95° mirrored, 0°, 7.03°, −2.29°, 8.05°) in a 404×156 box. It is scaled to 80% under 480px. The files are [`public/waiting-list/photo-1…5.png`](../../public/waiting-list/), exported from Figma and served through `next/image`.
+- "Meanwhile, browse events", an oxblood button with a blush label linking to `/calendar`. On hover the colours swap.
+
+The three sections below are hidden (`.main:has(.success)`), so the footer follows, as in Figma. The page scrolls to the top and focus moves to the new heading. Without JS, the server action re-renders the page with the same view.
 
 To read the list, query the table in Retool or `npm run db:studio`.
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { absoluteUrl } from '@/lib/site';
 import SiteFooter from '@/components/layout/SiteFooter';
 import JsonLd from '@/components/seo/JsonLd';
-import WaitlistForm from './WaitlistForm';
+import WaitlistHero from './WaitlistHero';
 import s from './WaitingList.module.css';
 
 export const metadata: Metadata = {
@@ -44,18 +44,7 @@ export default function WaitingListPage() {
   return (
     <div className={s.page}>
       <main className={s.main}>
-        <section className={s.hero} aria-labelledby="waitlist-title">
-          <div className={s.intro}>
-            <h1 id="waitlist-title" className={s.title}>
-              Make art with people, not alone
-            </h1>
-            <p className={s.lead}>
-              We’re turning The Big Art Calendar into a place to find workshops and the people going to them. Join the
-              waiting list and be one of the first members in Portugal
-            </p>
-          </div>
-          <WaitlistForm />
-        </section>
+        <WaitlistHero />
 
         <section className={s.coming} aria-labelledby="coming-title">
           <h2 id="coming-title" className={s.h2}>

@@ -230,15 +230,62 @@
   font-size: 14px;
   line-height: 20px;
 }
-.thanks {
-  max-width: 430px;
-  padding: 24px;
-  background-color: var(--field);
-  text-align: center;
-  font-family: var(--font-serif);
+/* Success (523:9681): the hero swaps to "You're on the list", a photo
+   collage and a link to the calendar, 42px apart; the page's other
+   sections are hidden so the footer follows. */
+.main:has(.success) > section:not(.success) {
+  display: none;
+}
+.success {
+  padding-bottom: 84px;
+}
+.success .title:focus {
+  outline: none;
+}
+.collage {
+  position: relative;
+  flex: none;
+  width: 404px;
+  height: 156px;
+}
+@media (max-width: 479px) {
+  .collage {
+    zoom: 0.8; /* 323px wide: fits a 375px phone inside 24px gutters */
+  }
+}
+/* "Card" (484:5492): a 120×140 photo in a 4px white frame. */
+.photo {
+  position: absolute;
+  width: 120px;
+  height: 140px;
+  overflow: hidden;
+  border: 4px solid #fff;
+  background-color: #fff;
+}
+.photo img {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 120px;
+  height: 140px;
+  max-width: none;
+  object-fit: cover;
+}
+/* "button s" (523:9874): oxblood with a blush label; colours swap on hover. */
+.browse {
+  padding: 16px 18px;
+  background-color: var(--ink);
+  color: #e4b6d1;
+  font-family: var(--font-meta);
   font-weight: 400;
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 16px;
+  line-height: 18px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.browse:hover,
+.browse:focus-visible {
+  background-color: #e4b6d1;
+  color: var(--ink);
 }
 
 /* Section headings (44px Newsreader 400). */

@@ -1,29 +1,22 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
-import { trackEvent } from '@/lib/analytics';
-import { joinWaitlist, type WaitlistState } from '@/app/actions/waitlist';
+import type { WaitlistState } from '@/app/actions/waitlist';
 import { WAITLIST_CITIES, WAITLIST_CONSENT, WAITLIST_INTERESTS } from '@/lib/waitlist';
 import s from './WaitingList.module.css';
 
 /** The /waiting-list form (Figma 518:9422). A plain form posting to a server
  *  action, so it also works before hydration / without JS. City and
- *  interests are real radio buttons / checkboxes styled as chips. */
-export default function WaitlistForm() {
-  const [state, action, pending] = useActionState<WaitlistState, FormData>(joinWaitlist, { status: 'idle' });
-
-  useEffect(() => {
-    if (state.status === 'ok') trackEvent('waitlist_signup');
-  }, [state.status]);
-
-  if (state.status === 'ok') {
-    return (
-      <p className={s.thanks} role="status">
-        Thank you — you’re on the list. We’ll e-mail you as soon as your spot is ready.
-      </p>
-    );
-  }
-
+ *  interests are real radio buttons / checkboxes styled as chips. State
+ *  lives in WaitlistHero, which swaps in the success view. */
+export default function WaitlistForm({
+  state,
+  action,
+  pending,
+}: {
+  state: WaitlistState;
+  action: (form: FormData) => void;
+  pending: boolean;
+}) {
   const v = state.values;
   const city = v?.city ?? 'lisbon';
 
