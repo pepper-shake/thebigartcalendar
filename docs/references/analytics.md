@@ -51,6 +51,7 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 | `full_calendar_click` | Links to the full calendar | `from` = `home_hero` 2026-11-29 → 2026-11-30 only (the "Start exploring →" button, now removed), `home` before |
 | `home_hero_card_click` | One of the three homepage hero tiles is clicked | `card` = `workshops` / `drawing` / `shops`, `position` 1–3 (since 2026-11-30; before: `weekend` / `workshops` / `places`) |
 | `contact_submit` | The /contact form succeeds ([ContactForm](../../src/app/contact/ContactForm.tsx)) | none |
+| `waitlist_signup` | The /waiting-list form succeeds ([WaitlistForm](../../src/app/waiting-list/WaitlistForm.tsx)) | none |
 | `whats_new_click` | A card in What's new? is clicked | `kind` = `event` \| `post`, `item` = slug, `position` 1–6 |
 
 **`newsletter_signup` is a key event** (GA → Admin → Data display → Key events), so it shows as a conversion in Acquisition reports by source. GA lists a new event name only after it has been received once; mark it as key then, or create the key event by name in advance. To break clicks down by `item`/`position`, register them as event-scoped custom dimensions (Admin → Custom definitions); until then they're visible in Explore and DebugView only.
