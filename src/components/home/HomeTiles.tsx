@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import TrackedLink from '@/components/analytics/TrackedLink';
-import type { HomeTileCounts } from '@/lib/homeTiles';
+import { calendarMediumHref, DRAWING_TILE_MEDIUMS, WORKSHOP_TILE_MEDIUMS, type HomeTileCounts } from '@/lib/homeTiles';
 import s from './Home.module.css';
 
 type Tile = {
@@ -22,17 +22,17 @@ export default function HomeTiles({ counts }: { counts: HomeTileCounts }) {
   const tiles: Tile[] = [
     {
       id: 'workshops',
-      href: '/workshops',
+      href: calendarMediumHref(WORKSHOP_TILE_MEDIUMS),
       image: '/home/tile-workshops.png',
       title: 'Workshops',
       text: 'Ceramics, printmaking,\npainting and more',
       cta: 'Find a workshop',
       count: counts.workshops,
-      countLabel: ['upcoming workshop', 'upcoming workshops'],
+      countLabel: ['upcoming ceramics, printmaking or painting event', 'upcoming ceramics, printmaking and painting events'],
     },
     {
       id: 'drawing',
-      href: counts.nextDrawingDate ? `/calendar?date=${counts.nextDrawingDate}` : '/calendar',
+      href: calendarMediumHref(DRAWING_TILE_MEDIUMS),
       image: '/home/tile-drawing.png',
       title: 'Drawing',
       text: 'Life drawing, sketch\nclubs, urban sketching',
