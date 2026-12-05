@@ -21,7 +21,7 @@ export default function HomeHero({ workshops }: { workshops: number }) {
         Discover workshops in your city, meet creative people, and find someone to go with
       </p>
 
-      <PhotoCollage className={s.heroCollage} eager />
+      <PhotoCollage className={s.heroCollage} eager interactive />
 
       {workshops > 0 && (
         <p className={s.heroCount}>

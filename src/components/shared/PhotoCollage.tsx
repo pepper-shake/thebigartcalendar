@@ -1,32 +1,85 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import s from './PhotoCollage.module.css';
 
-// Figma "Card" 484:5492 ×5 (used on the homepage 486:5544 and the waiting
-// list's success view 523:9680): five white-framed photos, overlapping and
-// tilted. Positions are each card's top-left inside the 404×156 collage (from
-// Figma's rotated bounding boxes); later cards sit on top. Card 1 is mirrored
-// as in Figma (rotate 171.95° + flip on y).
-const PHOTOS = [
-  { src: '/waiting-list/photo-1.png', left: 9.21, top: 7.71, rotate: '171.95deg', flip: true },
-  { src: '/waiting-list/photo-2.png', left: 78, top: 7, rotate: '0deg' },
-  { src: '/waiting-list/photo-3.png', left: 275.12, top: 7.82, rotate: '7.03deg' },
-  { src: '/waiting-list/photo-4.png', left: 198, top: 6.92, rotate: '-2.29deg' },
-  { src: '/waiting-list/photo-5.png', left: 138.21, top: 7.71, rotate: '8.05deg' },
+type Photo = {
+  src: string;
+  /** Top-left inside the 404×156 collage (from Figma's rotated bounding boxes). */
+  left: number;
+  top: number;
+  rotate: string;
+  /** Mirrored as in Figma (flip on y). */
+  flip?: boolean;
+  /** Position in the straight row the photos line up into on hover (0–4). */
+  row: number;
+  /** The place the photo shows; its card links to /places/<slug>. */
+  place?: { name: string; slug: string };
+};
+
+// Figma "Card" 484:5492 ×5 (homepage 486:5544, waiting list's success view
+// 523:9680): five white-framed photos, overlapping and tilted; later cards
+// sit on top. Card 1 is mirrored (rotate 171.95° + flip on y).
+const PHOTOS: Photo[] = [
+  { src: '/waiting-list/photo-1.png', left: 9.21, top: 7.71, rotate: '171.95deg', flip: true, row: 0 },
+  { src: '/waiting-list/photo-2.png', left: 78, top: 7, rotate: '0deg', row: 1 },
+  {
+    src: '/waiting-list/photo-3.png',
+    left: 275.12,
+    top: 7.82,
+    rotate: '7.03deg',
+    row: 4,
+    place: { name: 'so.sisters.studio', slug: 'so-sisters-studio' },
+  },
+  { src: '/waiting-list/photo-4.png', left: 198, top: 6.92, rotate: '-2.29deg', row: 3 },
+  { src: '/waiting-list/photo-5.png', left: 138.21, top: 7.71, rotate: '8.05deg', row: 2 },
 ];
 
-/** Decorative photo collage of people making art (hidden from screen readers). */
-export default function PhotoCollage({ className, eager = false }: { className?: string; eager?: boolean }) {
+/** Photo collage of people making art. `interactive` (Figma "Hover"
+ *  523:10231): on hover or keyboard focus the photos straighten into a
+ *  centred row 8px apart; a photo of a known place then shows a blush veil,
+ *  an arrow and the place's name, and links to its page. */
+export default function PhotoCollage({
+  className,
+  eager = false,
+  interactive = false,
+}: {
+  className?: string;
+  eager?: boolean;
+  interactive?: boolean;
+}) {
+  const linked = interactive && PHOTOS.some((p) => p.place);
+  const classes = [s.collage, interactive && s.interactive, className].filter(Boolean).join(' ');
   return (
-    <div className={className ? `${s.collage} ${className}` : s.collage} aria-hidden>
-      {PHOTOS.map((p) => (
-        <div
-          key={p.src}
-          className={s.photo}
-          style={{ left: p.left, top: p.top, rotate: p.rotate, scale: p.flip ? '1 -1' : undefined }}
-        >
+    <div className={classes} aria-hidden={linked ? undefined : true}>
+      {PHOTOS.map((p) => {
+        const style = {
+          '--left': `${p.left}px`,
+          '--top': `${p.top}px`,
+          '--rotate': p.rotate,
+          scale: p.flip ? '1 -1' : undefined,
+          '--row-left': `${-114 + p.row * 128}px`,
+          '--row-rotate': p.flip ? '180deg' : '0deg',
+        } as React.CSSProperties;
+        const img = (
           <Image src={p.src} alt="" width={120} height={140} sizes="120px" loading={eager ? 'eager' : undefined} />
-        </div>
-      ))}
+        );
+        if (interactive && p.place) {
+          return (
+            <Link key={p.src} href={`/places/${p.place.slug}`} className={`${s.photo} ${s.placePhoto}`} style={style} aria-label={p.place.name}>
+              {img}
+              <span className={s.veil} aria-hidden>
+                <Image src="/home/arrow-oxblood-16.svg" alt="" width={16} height={16} className={s.arrow} />
+              </span>
+              <span className={s.placeName}>{p.place.name}</span>
+            </Link>
+          );
+        }
+        return (
+          <div key={p.src} className={s.photo} style={style} aria-hidden={linked ? true : undefined}>
+            {img}
+          </div>
+        );
+      })}
     </div>
   );
 }
