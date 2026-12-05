@@ -14,9 +14,9 @@
 /* Site header (SiteHeader; Figma "Site header" 506:7538, desktop 506:7539).
    A fixed cream bar with oxblood text in three columns: Geist 16 links 28px
    apart on the left ("Menu" below 1024px), the two-line wordmark SVG centred
-   (163x56; 117x40 on phones) and a blush "Join" button on the right. 42px
-   gutters (24px on phones), 16px above and below the wordmark: an 88px bar
-   from 768px, 64px on phones. A spacer holds its place in the page flow. */
+   (163x56) and a blush "Join" button (50px tall) on the right. 42px gutters
+   (24px on phones), 16px above and below the wordmark: an 88px bar at every
+   width. A spacer holds its place in the page flow. */
 /* The calendar page is set on a lighter cream (Figma 512:7692); the
    page shell and stuck strips read --page, so they follow. */
 body:has([data-calendar-page]) {
@@ -38,7 +38,7 @@ body:has([data-calendar-page]) {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  height: 64px;
+  height: 88px;
 }
 .site-header-left {
   display: flex;
@@ -55,8 +55,8 @@ body:has([data-calendar-page]) {
 }
 .site-header-logo img {
   display: block;
-  width: 117px;
-  height: 40px;
+  width: 163px;
+  height: 56px;
 }
 .site-header-nav,
 .site-header-menu {
@@ -78,10 +78,10 @@ body:has([data-calendar-page]) {
   font-weight: 600;
 }
 /* "Join" button (Figma "button s" 506:7623): blush with oxblood text, 18px
-   side padding, 50px tall (40px on phones); on hover the two colours swap.
+   side padding, 50px tall; on hover the two colours swap.
    It opens the waiting list. */
 .site-header-cta {
-  padding: 11px 14px;
+  padding: 16px 18px;
   background-color: #e4b6d1;
   color: #5a1f2e;
   font-family: var(--font-meta);
@@ -182,22 +182,11 @@ body:has([data-calendar-page]) {
 /* Holds the fixed header's place in the page flow. */
 .site-header-spacer {
   flex: none;
-  height: 64px;
+  height: 88px;
 }
 @media (min-width: 768px) {
   .site-header {
     padding: 0 42px; /* the page gutter */
-  }
-  .site-header-row,
-  .site-header-spacer {
-    height: 88px;
-  }
-  .site-header-logo img {
-    width: 163px;
-    height: 56px;
-  }
-  .site-header-cta {
-    padding: 16px 18px;
   }
 }
 /* Panels only from xl, so one opened on a wide window never lingers,
