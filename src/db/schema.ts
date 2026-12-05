@@ -123,6 +123,7 @@ export const waitlistSignups = pgTable('waitlist_signups', {
   city: text('city').notNull(),                             // 'lisbon' | 'porto' | 'elsewhere'
   interests: text('interests').array().notNull().default([]), // e.g. ['drawing', 'ceramics']
   consentText: text('consent_text').notNull(),              // the wording they agreed to
+  eventSlugs: text('event_slugs').array().notNull().default([]), // events they said "I'm going" to
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });

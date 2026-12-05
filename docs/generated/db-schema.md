@@ -79,6 +79,7 @@ Sign-ups from `/waiting-list` (personal data, see [SECURITY.md](../SECURITY.md))
 | `city` | text NOT NULL | `lisbon` \| `porto` \| `elsewhere` |
 | `interests` | text[] NOT NULL DEFAULT `'{}'` | any of `drawing`, `painting`, `ceramics`, `printmaking`, `curious` |
 | `consent_text` | text NOT NULL | the consent wording shown at sign-up |
+| `event_slugs` | text[] NOT NULL DEFAULT `'{}'` | events they said "I'm going" to (event-page pop-up); appended on repeat |
 | `created_at` | timestamptz NOT NULL DEFAULT now() | |
 | `updated_at` | timestamptz NOT NULL DEFAULT now() | last sign-up with this e-mail |
 
