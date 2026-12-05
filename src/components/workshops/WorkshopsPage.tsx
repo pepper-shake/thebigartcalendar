@@ -66,10 +66,10 @@ export default async function WorkshopsPage() {
 
         {/* List cards, one per row (Figma "Event card" 512:7958), grouped by
             month so the strip can follow the month in view; each month's
-            anchor is offset by the header + strip (64/102 + 84) and some air. */}
+            anchor is offset by the header + strip (64/88 + 84) and some air. */}
         <div className="px-6 md:px-[42px] pt-6 md:pt-[42px] pb-16 md:pb-[90px] flex flex-col gap-4">
           {[...byMonth].map(([key, list]) => (
-            <section key={key} id={`month-${key}`} aria-labelledby={`month-${key}-title`} className="scroll-mt-[164px] md:scroll-mt-[202px]">
+            <section key={key} id={`month-${key}`} aria-labelledby={`month-${key}-title`} className="scroll-mt-[164px] md:scroll-mt-[188px]">
               <h2 id={`month-${key}-title`} className="sr-only">
                 {monthLabel(key)}
               </h2>

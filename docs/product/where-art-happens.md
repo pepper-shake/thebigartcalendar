@@ -1,12 +1,12 @@
 # Where art happens
 
-`/where-art-happens` (Figma "Calendar" → "where art happens" `411:2479`) invites artists to share the place where they make art; one space a month is meant to be featured on the homepage. It is the target of the blush "Where art happens" button in the homepage header.
+`/where-art-happens` (Figma "Calendar" → "where art happens" `411:2479`) invites artists to share the place where they make art; one space a month is meant to be featured on the homepage. It is linked from the footer ("Where art happens"; the header button moved there on 2026-12-05).
 
 Page: [`src/app/where-art-happens/page.tsx`](../../src/app/where-art-happens/page.tsx); styles: [`WhereArtHappens.module.css`](../../src/components/where-art-happens/WhereArtHappens.module.css).
 
 ## Layout
 Everything runs full width with the site's 42px page gutters (24px on phones), so the headings line up with the photo row on any screen width.
-- **Header** — the site header ([`SiteHeader`](../../src/components/layout/SiteHeader.tsx)), as on every page; its "Where art happens" button has `aria-current="page"` here.
+- **Header** — the site header ([`SiteHeader`](../../src/components/layout/SiteHeader.tsx)), as on every page.
 - **Intro** (cream) — the `<h1>` (Newsreader 300, 52px) on the left; on the right, in a 497px column, the pitch (24/32) and an underlined "Share your space" link (32px). Region wording follows `REGION`.
 - **Photos** — three photos 359px tall, 10px apart, starting at the left gutter and running off the right edge: [`studio-1.jpg`](../../public/where-art-happens/studio-1.jpg), the homepage hero (`/home/hero.jpg`, same photo as in Figma), [`studio-2.jpg`](../../public/where-art-happens/studio-2.jpg). On phones the row scrolls sideways.
 - **"Every artwork starts somewhere"** — sky `#92B8DA` band, 42px heading left, two paragraphs right.
