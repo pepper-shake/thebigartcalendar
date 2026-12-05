@@ -1,0 +1,372 @@
+/* Waiting list (Figma "Calendar" → "Waiting list — Desktop" 518:9263).
+   Oxblood on a lighter cream (#FAF9F3) than the site's page colour, so the
+   #F2EFE4 fields, chips and cards stand out. Newsreader Regular 400 for
+   headings, Geist 400/500 for everything else, as in Figma. Mobile first:
+   24px gutters, 64px from 1024px (1312px content at 1440). */
+.page {
+  --ink: #5a1f2e;
+  --muted: rgb(90 31 46 / 0.62);
+  --line: rgb(90 31 46 / 0.18);
+  --field: #f2efe4;
+  --cream: #faf9f3;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--cream);
+  color: var(--ink);
+}
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding: 32px 24px 48px;
+}
+@media (min-width: 768px) {
+  .main {
+    padding: 56px 42px 42px;
+  }
+}
+@media (min-width: 1024px) {
+  .main {
+    padding-inline: 64px;
+  }
+}
+
+/* Hero + form (518:9329): centred column, 42px between intro and form. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 42px;
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 680px;
+  text-align: center;
+}
+.title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(36px, 4.5vw, 52px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.lead {
+  margin-top: 8px;
+  color: var(--muted);
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 26px;
+}
+@media (min-width: 768px) {
+  .lead {
+    margin-top: 0;
+  }
+}
+
+/* Form (518:9422): 430px, 24px between groups. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 430px;
+  font-family: var(--font-meta);
+  font-weight: 400;
+}
+.label {
+  display: block;
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 10px;
+  line-height: 16px;
+  letter-spacing: -0.005em;
+}
+/* Email (518:9411): label and input together in a 12px-padded field. */
+.emailField {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  background-color: var(--field);
+  cursor: text;
+  outline: 1px solid transparent;
+  transition: outline-color 0.2s ease;
+}
+.emailField:focus-within {
+  outline-color: var(--ink);
+}
+.emailInput {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+}
+.emailInput::placeholder {
+  color: #977279;
+}
+
+/* City / interests (518:9424, 518:9503): label, then chips 8px apart. */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.group > legend {
+  float: left; /* lets the fieldset's flex gap apply below the legend */
+  width: 100%;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  background-color: var(--field);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.chip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chip:hover {
+  background-color: #e9e4d4;
+}
+.chip:has(input:checked) {
+  background-color: var(--ink);
+  color: var(--field);
+}
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Consent checkbox (Checkbox 518:9141): an 18px oxblood box with a cream
+   tick, 10px before the muted 14px label. */
+.consent {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: normal;
+  cursor: pointer;
+}
+.consent input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  cursor: pointer;
+}
+.box {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+.consent input:checked + .box {
+  background: var(--ink) url(/waiting-list/check.svg) center / 18px 18px no-repeat;
+}
+.consent input:focus-visible + .box {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* "button s" (518:9541): full-width oxblood, cream label; colours move to
+   the site's blush on hover, like the other buttons. */
+.submit {
+  width: 100%;
+  padding: 16px 18px;
+  background-color: var(--ink);
+  color: var(--cream);
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 18px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.submit:hover,
+.submit:focus-visible {
+  background-color: #e4b6d1;
+  color: var(--ink);
+}
+.submit:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.error {
+  font-size: 14px;
+  line-height: 20px;
+}
+.thanks {
+  max-width: 430px;
+  padding: 24px;
+  background-color: var(--field);
+  text-align: center;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+/* Section headings (44px Newsreader 400). */
+.h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(34px, 3.5vw, 44px);
+  line-height: 1.2;
+}
+
+/* What's coming (521:9545): heading, 28px, then four cards 16px apart. */
+.coming {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.features {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 640px) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .features {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  background-color: var(--field);
+  border-radius: 4px;
+}
+.featureTitle {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 34px;
+}
+.featureText {
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 23px;
+}
+
+/* Why join early (521:9561): hairlines above and below, 48px padding;
+   heading in a 420px column beside the perks from 1024px. */
+.founding {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-block: 48px;
+  border-block: 1px solid var(--line);
+}
+@media (min-width: 1024px) {
+  .founding {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 48px;
+  }
+  .foundingTitle {
+    flex: 0 0 420px;
+  }
+}
+.perks {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  list-style: none;
+}
+.perk {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.perkNumber {
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 28px;
+  line-height: normal;
+}
+.perkText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* Perk and question titles / answers. */
+.itemTitle {
+  font-family: var(--font-meta);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: normal;
+}
+.itemText {
+  color: var(--muted);
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* Questions (521:9581): heading, then rows 18px tall-padded, hairline below. */
+.faq {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.perkNumber + .perkText .itemTitle {
+  padding-top: 6px; /* sit the title on the number's baseline band, as in Figma */
+}
