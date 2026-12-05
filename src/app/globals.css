@@ -117,15 +117,19 @@ a[href="/"] > img {
   color: #e4b6d1;
 }
 
-/* Drop-down panel (Calendar, Places; from xl only): a 300px blurb +
-   "See all →" on the left, three 12px-apart preview cards in a 998px row on
-   the right. */
+/* Drop-down panel (Figma "Menu" 526:12063; Calendar, Places; from xl only):
+   a full-width cream #F2EFE4 band under the bar, 30px padded, with a 300px
+   blurb + "See all →" on the left and three 12px-apart preview cards in a
+   998px row on the right. The negative margin cancels the header's gutter so
+   the band runs edge to edge. */
 .site-header-panel {
   display: none;
   align-items: flex-start;
   justify-content: space-between;
   gap: 42px;
-  padding: 24px 0 60px;
+  margin: 0 -42px;
+  padding: 30px 42px;
+  background-color: #f2efe4;
   color: #5a1f2e;
 }
 .site-header-panel-intro {
@@ -168,8 +172,28 @@ a[href="/"] > img {
   line-height: 12px;
 }
 .site-header-card-chip {
-  padding: 8px 16px;
+  padding: 8px 12px;
   background-color: rgb(255 255 255 / 0.5);
+}
+/* Event cards (526:12019): the olive "Tag", as on the event cards. */
+.site-header-card[data-kind='event'] .site-header-card-type {
+  min-height: 0;
+}
+.site-header-card[data-kind='event'] .site-header-card-chip {
+  overflow: hidden;
+  max-width: 100%;
+  background-color: #d3cfa0;
+  color: #514d1b;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.site-header-card-above {
+  color: #977276;
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 18px;
 }
 .site-header-card-title {
   display: -webkit-box;
@@ -181,6 +205,12 @@ a[href="/"] > img {
   font-size: 26px;
   line-height: 32px;
   letter-spacing: -0.02em;
+}
+/* Event titles: Newsreader Medium 22/32 (526:11990). */
+.site-header-card[data-kind='event'] .site-header-card-title {
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: -0.44px;
 }
 .site-header-card-img {
   width: 100%;
