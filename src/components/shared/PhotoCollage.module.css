@@ -21,6 +21,9 @@
   border: 4px solid #fff;
   background-color: #fff;
 }
+.photo > .mirror {
+  scale: -1 1;
+}
 .photo > img {
   position: absolute;
   top: -4px;
@@ -47,7 +50,7 @@
   .interactive:focus-within .photo {
     top: 7px;
     left: var(--row-left);
-    rotate: var(--row-rotate);
+    rotate: 0deg;
   }
 }
 @media (prefers-reduced-motion: reduce) {

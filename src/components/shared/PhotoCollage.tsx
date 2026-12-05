@@ -8,8 +8,8 @@ type Photo = {
   left: number;
   top: number;
   rotate: string;
-  /** Mirrored as in Figma (flip on y). */
-  flip?: boolean;
+  /** Mirrored left–right (only the image, so the place name reads normally). */
+  mirror?: boolean;
   /** Position in the straight row the photos line up into on hover (0–4). */
   row: number;
   /** The place the photo shows; its card links to /places/<slug>. */
@@ -18,10 +18,26 @@ type Photo = {
 
 // Figma "Card" 484:5492 ×5 (homepage 486:5544, waiting list's success view
 // 523:9680): five white-framed photos, overlapping and tilted; later cards
-// sit on top. Card 1 is mirrored (rotate 171.95° + flip on y).
+// sit on top. Card 1 is Figma's rotate 171.95° + flip on y, which is the
+// same as rotate −8.05° with the image mirrored left–right.
 const PHOTOS: Photo[] = [
-  { src: '/waiting-list/photo-1.png', left: 9.21, top: 7.71, rotate: '171.95deg', flip: true, row: 0 },
-  { src: '/waiting-list/photo-2.png', left: 78, top: 7, rotate: '0deg', row: 1 },
+  {
+    src: '/waiting-list/photo-1.png',
+    left: 9.21,
+    top: 7.71,
+    rotate: '-8.05deg',
+    mirror: true,
+    row: 0,
+    place: { name: 'Artlier', slug: 'artlier' },
+  },
+  {
+    src: '/waiting-list/photo-2.png',
+    left: 78,
+    top: 7,
+    rotate: '0deg',
+    row: 1,
+    place: { name: 'OPAR Perfumes', slug: 'opar-perfumes' },
+  },
   {
     src: '/waiting-list/photo-3.png',
     left: 275.12,
@@ -30,7 +46,14 @@ const PHOTOS: Photo[] = [
     row: 4,
     place: { name: 'so.sisters.studio', slug: 'so-sisters-studio' },
   },
-  { src: '/waiting-list/photo-4.png', left: 198, top: 6.92, rotate: '-2.29deg', row: 3 },
+  {
+    src: '/waiting-list/photo-4.png',
+    left: 198,
+    top: 6.92,
+    rotate: '-2.29deg',
+    row: 3,
+    place: { name: 'Disco Wheel', slug: 'disco-wheel' },
+  },
   { src: '/waiting-list/photo-5.png', left: 138.21, top: 7.71, rotate: '8.05deg', row: 2 },
 ];
 
@@ -56,12 +79,18 @@ export default function PhotoCollage({
           '--left': `${p.left}px`,
           '--top': `${p.top}px`,
           '--rotate': p.rotate,
-          scale: p.flip ? '1 -1' : undefined,
           '--row-left': `${-114 + p.row * 128}px`,
-          '--row-rotate': p.flip ? '180deg' : '0deg',
         } as React.CSSProperties;
         const img = (
-          <Image src={p.src} alt="" width={120} height={140} sizes="120px" loading={eager ? 'eager' : undefined} />
+          <Image
+            src={p.src}
+            alt=""
+            width={120}
+            height={140}
+            sizes="120px"
+            loading={eager ? 'eager' : undefined}
+            className={p.mirror ? s.mirror : undefined}
+          />
         );
         if (interactive && p.place) {
           return (
