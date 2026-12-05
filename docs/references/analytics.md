@@ -45,12 +45,12 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 
 | Event | When | Params |
 |---|---|---|
-| `newsletter_signup` | The newsletter form succeeds ([NewsletterSignup](../../src/components/home/NewsletterSignup.tsx)) | `source` = `home`, `where-art-happens`, `blog`, `event` or `workshops` |
+| `newsletter_signup` | The newsletter form succeeds ([NewsletterSignup](../../src/components/home/NewsletterSignup.tsx)) | `source` = `home`, `where-art-happens`, `blog`, `event`, `workshops` or `places` |
 | `editor_choice_click` | A card in Editor's choice is clicked | `item` = event slug, `position` 1–5 (1 = large card) |
 | `next_day_click` | A day in the next-days strip is clicked (strip not on the homepage since 2026-11-29) | `date` = YYYY-MM-DD, `position` 1–4 |
 | `full_calendar_click` | Links to the full calendar | `from` = `home_hero` 2026-11-29 → 2026-11-30 only (the "Start exploring →" button, now removed), `home` before |
 | `home_hero_card_click` | One of the three homepage tiles is clicked (below Editor's choice since 2026-12-05; the name is kept) | `card` = `workshops` / `drawing` / `shops`, `position` 1–3 (since 2026-11-30; before: `weekend` / `workshops` / `places`) |
-| `home_founding_member_click` | The homepage hero's "Join as a founding member" button (→ /waiting-list) | `from` = `home_hero` (since 2026-12-05) |
+| `home_founding_member_click` | A "Join as a founding member" button (→ /waiting-list): the homepage hero, or the /places page header | `from` = `home_hero` (since 2026-12-05) or `places_header` |
 | `contact_submit` | The /contact form succeeds ([ContactForm](../../src/app/contact/ContactForm.tsx)) | none |
 | `waitlist_signup` | The /waiting-list form succeeds ([WaitlistForm](../../src/app/waiting-list/WaitlistForm.tsx)) | none |
 | `whats_new_click` | A card in What's new? is clicked | `kind` = `event` \| `post`, `item` = slug, `position` 1–6 |
