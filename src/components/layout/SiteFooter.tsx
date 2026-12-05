@@ -57,8 +57,6 @@ export default async function SiteFooter({ flush = false }: { flush?: boolean } 
     [
       { href: '/places', label: 'Art spaces' },
       { href: '/places?category=shop', label: 'Art shops' },
-      // Same target as the header's "This month" until it has its own page.
-      { href: '/calendar', label: 'This month' },
       { href: '/where-art-happens', label: 'Where art happens' },
     ],
     [

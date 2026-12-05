@@ -60,8 +60,8 @@ export default function WorkshopsMonthNav({ months, enabled }: Props) {
   return (
     <div
       ref={ref}
-      // Sits under the fixed site header (64px; 102px from md).
-      className={`sticky top-16 md:top-[102px] z-20 bg-page ${stuck ? '[&_div]:border-t-transparent' : ''}`}
+      // Sits under the fixed site header (64px; 88px from md).
+      className={`sticky top-16 md:top-[88px] z-20 bg-page ${stuck ? '[&_div]:border-t-transparent' : ''}`}
     >
       {/* Phones: a sideways-scrolling strip; md+: all months spread across. */}
       <div className="md:hidden">
