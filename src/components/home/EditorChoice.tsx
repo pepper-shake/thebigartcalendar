@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ArtEvent } from '@/types';
-import CardTypeSmall from '@/components/events/CardTypeSmall';
+import CardType from '@/components/events/CardType';
 import { eventSlug } from '@/lib/slug';
 import { MONTH_NAMES } from '@/lib/calendarUtils';
 import { EVENT_TYPES } from '@/lib/eventTypes';
@@ -42,7 +42,7 @@ export default function EditorChoice({
 
       <div className={`${s.wrap} ${s.grid}`}>
         {events.map((e, i) => (
-          <CardTypeSmall
+          <CardType
             key={e.id}
             event={e}
             className={s.item}
