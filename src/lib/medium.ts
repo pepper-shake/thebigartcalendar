@@ -50,4 +50,17 @@ export function mediumOf(event: ArtEvent): string | null {
   return slug;
 }
 
+/** True when `mediums` is empty (no filter) or the event's medium is one of them. */
+export function matchesMediums(event: ArtEvent, mediums: readonly string[]): boolean {
+  if (!mediums.length) return true;
+  const m = mediumOf(event);
+  return m !== null && mediums.includes(m);
+}
+
+/** `?medium=ceramics,printmaking` → known medium slugs, in MEDIUMS order. */
+export function parseMediumParam(value: string | string[] | undefined): string[] {
+  const raw = (Array.isArray(value) ? value.join(',') : (value ?? '')).toLowerCase().split(',');
+  return MEDIUMS.map((m) => m.slug).filter((s) => raw.includes(s));
+}
+
 export const mediumLabel = (slug: string | null | undefined) => (slug ? BY_SLUG.get(slug)?.label : undefined);

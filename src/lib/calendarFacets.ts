@@ -1,5 +1,5 @@
 import { ArtEvent, CalendarFilters } from '@/types';
-import { MEDIUMS, mediumOf } from '@/lib/medium';
+import { MEDIUMS, matchesMediums, mediumOf } from '@/lib/medium';
 
 // Which calendar options have events. The calendar only ever offers months,
 // mediums and cities that lead to at least one event (past events count for
@@ -26,7 +26,7 @@ function monthKeysOf(e: ArtEvent): string[] {
   return keys;
 }
 
-const matchesMedium = (e: ArtEvent, f: CalendarFilters) => f.medium === 'all' || mediumOf(e) === f.medium;
+const matchesMedium = (e: ArtEvent, f: CalendarFilters) => matchesMediums(e, f.mediums);
 const matchesCity = (e: ArtEvent, f: CalendarFilters) => f.city === 'all' || e.city === f.city;
 
 export interface CalendarFacets {
