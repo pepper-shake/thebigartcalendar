@@ -3,7 +3,7 @@ import { eventSlug } from '@/lib/slug';
 import { isCurrent, todayISO } from '@/lib/events';
 
 /**
- * "Editor choice" on the homepage, chosen by hand each month. Keyed by month
+ * "Editor’s choice" on the homepage, chosen by hand each month. Keyed by month
  * ("YYYY-MM"); values are event slugs (the part after /events/). The first slug
  * comes first; the homepage shows four cards.
  *
