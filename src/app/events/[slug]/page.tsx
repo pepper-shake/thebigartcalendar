@@ -65,7 +65,7 @@ export default async function EventPage({ params }: Params) {
 
   // Figma "Event — Upcoming · logged out" (516:8586), on the lighter cream
   // #FAF9F3: a breadcrumb trail (Calendar / type / city) 8px under the
-  // header, the white event panel, then "More like this" with four small
+  // header, the cream event panel, then "More like this" with four small
   // cards, then the footer.
   return (
     <PageShell size="bleed">

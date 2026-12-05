@@ -5,7 +5,7 @@ import { MONTH_NAMES } from '@/lib/calendarUtils';
 import s from './EventDetail.module.css';
 
 // Server-rendered event panel (Figma "Event — Upcoming · logged out" 516:8586,
-// panel 516:8725): a white panel with the details on the left — title, date
+// panel 516:8725): a cream #F2EFE4 panel with the details on the left — title, date
 // line, address, description, organiser / venue chips, #tags, the "Book on
 // organiser site ↗" / "I'm going" buttons and a note under them — and a
 // 568×630 image on the right (image first, stacked, below 1024px). Semantic
