@@ -1,9 +1,10 @@
-import { ArtEvent, CalendarFilters, EventType } from '@/types';
+import { ArtEvent, CalendarFilters } from '@/types';
+import { MEDIUMS, matchesMediums, mediumOf } from '@/lib/medium';
 
-// Which calendar options have events. The calendar only ever offers years,
-// months, types and cities that lead to at least one event (past events count —
-// they stay browsable in grayscale), and each option reacts to the other
-// filters: e.g. with city = Lisbon, only months/years/types with Lisbon events
+// Which calendar options have events. The calendar only ever offers months,
+// mediums and cities that lead to at least one event (past events count for
+// months, not for mediums and cities — see computeFacets), and each option reacts to the other
+// filters: e.g. with city = Lisbon, only months/mediums with Lisbon events
 // are offered. Dates are handled by DateStrip, which only lists event days.
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -25,47 +26,45 @@ function monthKeysOf(e: ArtEvent): string[] {
   return keys;
 }
 
-const matchesType = (e: ArtEvent, f: CalendarFilters) => f.type === 'all' || e.type === f.type;
+const matchesMedium = (e: ArtEvent, f: CalendarFilters) => matchesMediums(e, f.mediums);
 const matchesCity = (e: ArtEvent, f: CalendarFilters) => f.city === 'all' || e.city === f.city;
 
 export interface CalendarFacets {
-  /** Sorted "YYYY-MM" keys that have events under the current type + city filters. */
+  /** Sorted "YYYY-MM" keys that have events under the current medium + city filters. */
   monthKeys: string[];
-  years: number[];
-  /** Types with events in the selected city (any type selection). */
-  types: EventType[];
-  /** Cities with events of the selected type (any city selection). */
-  cities: string[];
+  /** Medium slugs with upcoming or ongoing events in the selected city (any medium selection), in MEDIUMS order. */
+  mediums: string[];
+  /** Cities with upcoming or ongoing events of the selected medium (any city selection), each with its country. */
+  cities: { city: string; country: string }[];
 }
 
-export function computeFacets(events: ArtEvent[], filters: CalendarFilters): CalendarFacets {
+/** `today` (YYYY-MM-DD): mediums and cities only count events that haven't
+ *  finished, since the calendar no longer offers a way to browse past years —
+ *  a chip or city backed only by past events would open on an old month.
+ *  Months still count past events (for `?date=` links). */
+export function computeFacets(events: ArtEvent[], filters: CalendarFilters, today: string): CalendarFacets {
   const keys = new Set<string>();
-  const types = new Set<EventType>();
-  const cities = new Set<string>();
+  const mediums = new Set<string>();
+  const cities = new Map<string, string>();
   for (const e of events) {
-    const t = matchesType(e, filters);
+    const md = matchesMedium(e, filters);
     const c = matchesCity(e, filters);
-    if (t && c) monthKeysOf(e).forEach((k) => keys.add(k));
-    if (c) types.add(e.type);
-    if (t && e.city) cities.add(e.city);
+    if (md && c) monthKeysOf(e).forEach((k) => keys.add(k));
+    if ((e.endDate ?? e.date) < today) continue;
+    const medium = mediumOf(e);
+    if (c && medium) mediums.add(medium);
+    if (md && e.city && !cities.has(e.city)) cities.set(e.city, e.country);
   }
-  const monthKeys = [...keys].sort();
   return {
-    monthKeys,
-    years: [...new Set(monthKeys.map((k) => Number(k.slice(0, 4))))],
-    types: [...types],
-    cities: [...cities].sort(),
+    monthKeys: [...keys].sort(),
+    mediums: MEDIUMS.map((m) => m.slug).filter((s) => mediums.has(s)),
+    cities: [...cities].map(([city, country]) => ({ city, country })).sort((a, b) => a.city.localeCompare(b.city)),
   };
 }
 
 /** `count` consecutive "YYYY-MM" keys starting at a 0-indexed month. */
 export function monthRange(year: number, month: number, count = 12): string[] {
   return Array.from({ length: count }, (_, i) => monthKey(year + Math.floor((month + i) / 12), (month + i) % 12));
-}
-
-/** 0-indexed months of `year` that have events. */
-export function monthsInYear(monthKeys: string[], year: number): number[] {
-  return monthKeys.filter((k) => k.startsWith(`${year}-`)).map((k) => Number(k.slice(5)) - 1);
 }
 
 /** The month to show for a requested year/month: itself if it has events,
@@ -79,12 +78,4 @@ export function resolveMonth(
   const target = monthKey(year, month);
   const hit = monthKeys.find((k) => k >= target) ?? monthKeys[monthKeys.length - 1];
   return { year: Number(hit.slice(0, 4)), month: Number(hit.slice(5)) - 1 };
-}
-
-/** When the user picks a year: keep the current month if it has events there,
- *  else the next month with events in that year, else that year's last one. */
-export function monthForYear(monthKeys: string[], year: number, month: number): number {
-  const months = monthsInYear(monthKeys, year);
-  if (months.length === 0) return month;
-  return months.find((m) => m >= month) ?? months[months.length - 1];
 }

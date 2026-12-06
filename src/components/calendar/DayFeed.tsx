@@ -22,13 +22,25 @@ interface Props {
   /** Event days to show, in order: the opening day to the end of the month. */
   days: string[];
   eventsOn: (day: string) => ArtEvent[];
-  layout: 'grid' | 'column';
   jump: DayJump | null;
   /** The day currently at the top of the pane, as the reader scrolls. */
   onVisibleDayChange: (day: string) => void;
   /** After the month's last day: a link on to the next month with events. */
   next?: { label: string; onSelect: () => void };
 }
+
+/** Height of the strips stuck to the top of the pane (`data-feed-sticky`):
+ *  scroll targets and the scroll-spy line sit below them. */
+const stickyHeight = (pane: HTMLElement) =>
+  pane.querySelector<HTMLElement>('[data-feed-sticky]')?.offsetHeight ?? 0;
+
+/** Scroll position at which the strips first stick (the page title above
+ *  them scrolled just out of view). */
+const stickyStart = (pane: HTMLElement) => {
+  const prev = pane.querySelector<HTMLElement>('[data-feed-sticky]')?.previousElementSibling;
+  if (!prev) return 0;
+  return prev.getBoundingClientRect().bottom - pane.getBoundingClientRect().top + pane.scrollTop;
+};
 
 const dayHeading = (day: string) => {
   const [y, m, d] = day.split('-').map(Number);
@@ -42,7 +54,7 @@ const dayHeading = (day: string) => {
 // of its days), and whichever day is at the top of the pane is reported so the
 // day strip can follow along. The parent remounts it (via `key`) on a new
 // month, filter or opening day.
-export default function DayFeed({ scrollRef, days, eventsOn, layout, jump, onVisibleDayChange, next }: Props) {
+export default function DayFeed({ scrollRef, days, eventsOn, jump, onVisibleDayChange, next }: Props) {
   const [count, setCount] = useState(DAYS_PER_BATCH);
   // A jump past what's rendered renders up to that day straight away.
   const jumpIndex = jump ? days.indexOf(jump.date) : -1;
@@ -59,10 +71,11 @@ export default function DayFeed({ scrollRef, days, eventsOn, layout, jump, onVis
   });
 
   // Mounting means a new month, filter or opening day: start at the top of the
-  // pane unless a jump below scrolls to its day.
+  // feed (strips just stuck, page title scrolled away — or left in view if it
+  // still is) unless a jump below scrolls to its day.
   useLayoutEffect(() => {
     const pane = scrollRef.current;
-    if (pane && !jump) pane.scrollTop = 0;
+    if (pane && !jump) pane.scrollTop = Math.min(pane.scrollTop, stickyStart(pane));
     // Only on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -77,7 +90,7 @@ export default function DayFeed({ scrollRef, days, eventsOn, layout, jump, onVis
     spyLocked.current = true;
     clearTimeout(unlockTimer.current);
     unlockTimer.current = setTimeout(() => (spyLocked.current = false), 300);
-    const top = section.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
+    const top = section.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - stickyHeight(pane);
     pane.scrollTo({ top, behavior: 'smooth' });
   }, [scrollRef, jump, jumpIndex, shown]);
 
@@ -100,14 +113,16 @@ export default function DayFeed({ scrollRef, days, eventsOn, layout, jump, onVis
   }, [scrollRef, shown, days.length]);
 
   // Scroll spy: the current day is the last one whose heading has passed the
-  // upper third of the pane (the last day, once the pane can't scroll further).
+  // upper third of the pane below the stuck strips (the last day, once the
+  // pane can't scroll further).
   useEffect(() => {
     const pane = scrollRef.current;
     if (!pane || days.length === 0) return;
     let frame = 0;
     const spy = () => {
       const sections = pane.querySelectorAll<HTMLElement>('[data-day]');
-      const line = pane.getBoundingClientRect().top + pane.clientHeight / 3;
+      const offset = stickyHeight(pane);
+      const line = pane.getBoundingClientRect().top + offset + (pane.clientHeight - offset) / 3;
       let current = days[0];
       for (const s of sections) {
         if (s.getBoundingClientRect().top > line) break;
@@ -159,9 +174,10 @@ export default function DayFeed({ scrollRef, days, eventsOn, layout, jump, onVis
           >
             {dayHeading(day)}
           </h2>
-          <div className={layout === 'grid' ? 'event-grid' : 'flex flex-col gap-6'}>
+          {/* Full-width list cards, 16px apart (Figma 512:7957). */}
+          <div className="flex flex-col gap-4">
             {eventsOn(day).map((event) => (
-              <EventCard key={event.id} event={event} variant="calendar" day={day} />
+              <EventCard key={event.id} event={event} day={day} />
             ))}
           </div>
         </section>

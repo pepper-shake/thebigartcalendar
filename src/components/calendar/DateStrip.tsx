@@ -9,13 +9,9 @@ interface Props {
   eventDates: string[];
   selectedDate: string | null;
   onChange: (date: string) => void;
-  /** Mobile: left-aligned scrolling strip (desktop centres the days when they
-   *  fit; `justify-center-safe` falls back to start-aligned when they overflow,
-   *  so the 1st of the month stays scrollable-to). */
-  scrollable?: boolean;
 }
 
-export default function DateStrip({ eventDates, selectedDate, onChange, scrollable = false }: Props) {
+export default function DateStrip({ eventDates, selectedDate, onChange }: Props) {
   const stripRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<(() => void) | null>(null);
@@ -53,7 +49,7 @@ export default function DateStrip({ eventDates, selectedDate, onChange, scrollab
   return (
     <div
       ref={stripRef}
-      className={`flex-none flex items-center gap-[44px] border-b border-rule px-6 md:px-[42px] h-[66px] scrollbar-hide overflow-x-auto ${scrollable ? '' : 'justify-center-safe'}`}
+      className="flex-none flex items-center gap-10 border-b border-rule px-6 md:px-[42px] h-[66px] scrollbar-hide overflow-x-auto"
     >
       {eventDates.map((dateStr) => {
         const [y, m, d] = dateStr.split('-').map(Number);
@@ -68,7 +64,7 @@ export default function DateStrip({ eventDates, selectedDate, onChange, scrollab
             onClick={() => onChange(dateStr)}
             aria-current={isActive ? 'date' : undefined}
             className="flex-none flex items-baseline gap-1.5 whitespace-nowrap text-oxblood transition-opacity hover:opacity-60"
-            // Figma (283:2080): Newsreader Light 18px, full day names; the
+            // Figma (512:7945): Newsreader Light 18px, full day names, left-aligned; the
             // selected day is italic semibold instead of underlined.
             style={{
               fontFamily: 'var(--font-serif)',

@@ -11,6 +11,13 @@ import { OG_BASE, absoluteUrl, SITE_NAME } from '@/lib/site';
 
 export const revalidate = 3600;
 
+// Without generateStaticParams a dynamic segment renders on every request,
+// whatever `revalidate` says. An empty list builds no pages up front but lets
+// each city page be cached (ISR) on its first visit and served from cache after.
+export function generateStaticParams() {
+  return [];
+}
+
 type Params = { params: Promise<{ city: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

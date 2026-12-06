@@ -69,3 +69,17 @@ Messages from the `/contact` form (personal data, see [SECURITY.md](../SECURITY.
 | `message` | text NOT NULL | ≤5000 chars |
 | `emailed_at` | timestamptz | set once Resend accepted the e-mail; null = never e-mailed |
 | `created_at` | timestamptz NOT NULL DEFAULT now() | |
+
+## `waitlist_signups`
+Sign-ups from `/waiting-list` (personal data, see [SECURITY.md](../SECURITY.md)). Created by hand with `CREATE TABLE IF NOT EXISTS`, not `db:push`. Flow: [product/waiting-list.md](../product/waiting-list.md).
+
+| Column | Type | Notes |
+|---|---|---|
+| `email` | text PK | lower-cased; a repeat sign-up updates city and interests |
+| `city` | text NOT NULL | `lisbon` \| `porto` \| `elsewhere` |
+| `interests` | text[] NOT NULL DEFAULT `'{}'` | any of `drawing`, `painting`, `ceramics`, `printmaking`, `curious` |
+| `consent_text` | text NOT NULL | the consent wording shown at sign-up |
+| `event_slugs` | text[] NOT NULL DEFAULT `'{}'` | events they said "I'm going" to (event-page pop-up); appended on repeat |
+| `created_at` | timestamptz NOT NULL DEFAULT now() | |
+| `updated_at` | timestamptz NOT NULL DEFAULT now() | last sign-up with this e-mail |
+

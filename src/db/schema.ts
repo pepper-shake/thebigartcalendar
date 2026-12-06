@@ -112,3 +112,18 @@ export const contactMessages = pgTable('contact_messages', {
   emailedAt: timestamp('emailed_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
+
+// Waiting-list sign-ups from /waiting-list (the community launch in
+// Portugal). Collect-only, like the newsletter: nothing is e-mailed yet. The
+// email is the key (lower-cased); signing up again updates city and
+// interests. Personal data — see docs/SECURITY.md. Added by hand
+// (CREATE TABLE IF NOT EXISTS), see docs/product/waiting-list.md.
+export const waitlistSignups = pgTable('waitlist_signups', {
+  email: text('email').primaryKey(),
+  city: text('city').notNull(),                             // 'lisbon' | 'porto' | 'elsewhere'
+  interests: text('interests').array().notNull().default([]), // e.g. ['drawing', 'ceramics']
+  consentText: text('consent_text').notNull(),              // the wording they agreed to
+  eventSlugs: text('event_slugs').array().notNull().default([]), // events they said "I'm going" to
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});

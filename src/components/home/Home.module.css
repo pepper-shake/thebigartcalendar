@@ -38,56 +38,46 @@
   background-color: #faf9f3;
 }
 
-/* Hero (Figma "Home page" 450:3312, phones 462:4457): 142px under the header
-   "Art events across <REGION>" (Geist 18/32, #9F8080), then 24px apart the
-   two-line headline (Newsreader 400 72/64, −2%, oxblood; "creative discovery"
-   400 italic olive with a plaster bust between the words) and the intro
-   (Geist 300 18/32, 800px wide; Figma 450:3330). 110px down three tiles, 62px above Editor's choice. */
+/* Hero (Figma "Home page" 483:5268): 66px under the header "Making art is
+   the new going out" (Geist 400 18/32, olive #999355), then 22px apart the
+   two-line headline (Newsreader 72/64, 10px between lines, −2%, oxblood:
+   "Create connections" 300, "through art" 400 italic) and the intro (Geist
+   300 25/32, #9F8080, 486px). 42px down the photo collage, 41px down
+   "850+ workshops in Portugal" (Geist 18/32, #9F8080), 12px down the
+   oxblood "Join as a founding member" button; 135px to Editor's choice. */
 .hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  padding: clamp(48px, 9.9vw, 142px) var(--site-gap) clamp(40px, 4.3vw, 62px);
+  gap: 22px;
+  padding: clamp(40px, 4.6vw, 66px) var(--site-gap) clamp(64px, 9.4vw, 135px);
   color: var(--oxblood);
   text-align: center;
 }
 .heroEyebrow,
-.heroIntro {
+.heroCount {
   max-width: 800px;
-  color: #9f8080;
   font-family: var(--font-meta);
+  font-weight: 400;
   font-size: 18px;
   line-height: 32px;
   letter-spacing: -0.02em;
 }
 .heroEyebrow {
-  font-weight: 400;
-}
-/* The headline is its own stacking context (below) so the bust and its
-   frame sit behind all the text, as in Figma: the frame mustn't hide
-   neighbouring words. The intro is lifted above it for the same reason. */
-.heroIntro {
-  position: relative;
-  z-index: 1;
-  font-weight: 300;
-  text-wrap: pretty;
+  color: #999355;
 }
 .heroTitle {
-  position: relative;
-  z-index: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
   max-width: 901px;
   font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(52px, 15vw, 72px);
+  font-weight: 300;
+  font-size: clamp(44px, 12vw, 72px);
   line-height: 0.889; /* 64px at 72px */
   letter-spacing: -0.02em;
 }
-/* From tablet up exactly Figma's 72/64 with 10px between lines — not scaled
-   with the window, so the line spacing never tightens on smaller screens. */
+/* From tablet up exactly Figma's 72/64 — not scaled with the window. */
 @media (min-width: 768px) {
   .heroTitle {
     font-size: 72px;
@@ -98,66 +88,68 @@
   display: block;
 }
 .heroAccent {
-  color: #999355;
   font-weight: 400;
   font-style: italic;
 }
-/* One line from tablet up; on phones "creative discovery" is too wide, so it
-   may break before the bust (the <wbr>). Figma's phone frame (462:4457)
-   still shows the old "make art." headline. */
-@media (min-width: 768px) {
-  .heroAccent {
-    white-space: nowrap;
-  }
+.heroIntro {
+  max-width: 486px;
+  color: #9f8080;
+  font-family: var(--font-meta);
+  font-weight: 300;
+  font-size: clamp(20px, 1.74vw, 25px);
+  line-height: 1.28; /* 32px at 25px */
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
 }
-/* The bust (Figma 462:4149): 162×115 between "creative" and "discovery", its edges
-   melted into the page by a blurred cream frame with an oval hole. Sized in
-   em so it scales with the headline. */
-.heroBust {
-  position: relative;
-  display: inline-block;
-  width: 1.625em; /* Figma's six-space gap between the words */
-  height: 0; /* takes no line height, so line two stays 64px like line one */
-  vertical-align: 0.33em; /* centre of the lowercase letters */
+.heroCollage {
+  margin-top: 20px; /* 42px under the intro */
 }
-.heroBust img {
-  position: absolute;
-  z-index: -1;
-  top: 50%;
-  left: 50%;
-  max-width: none;
-  transform: translate(-50%, -50%);
+.heroCount {
+  margin-top: 19px; /* 41px under the collage */
+  margin-bottom: -10px; /* 12px above the button */
+  color: #9f8080;
 }
-.heroBust img:first-child {
-  width: 2.25em;
-  height: auto;
+/* "button s" (506:7653): oxblood with a blush label; colours swap on hover. */
+.heroJoin {
+  padding: 16px 18px;
+  background-color: var(--oxblood);
+  color: #e4b6d1;
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 18px;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
-.heroBust .heroBustVignette {
-  width: 3.25em; /* 188px frame + its 12.23% blur overflow, at 72px */
-  height: 3.25em;
-  transform: translate(-50%, -50%) rotate(-90deg);
+.heroJoin:hover,
+.heroJoin:focus-visible {
+  background-color: #e4b6d1;
+  color: var(--oxblood);
 }
 
-/* Tiles (Figma "Event card" 453:3767): #F9F8F2, 484px tall, the still-life
-   artwork (370×484, halo included) centred behind the text; title, lead and
-   a split "count | action →" button at the foot, 42px up. 2×242px rules
-   between tiles. Below 900px: a sideways row of 280px tiles. */
-.heroCards {
+/* Tiles (Figma 523:9965, "Event card" 453:3767), under Editor's choice with
+   60px above and below: #F9F8F2, 484px tall, the still-life artwork
+   (370×484, halo included) centred behind the text; title, lead and a split
+   "count | action →" button at the foot, 42px up. 2×242px rules between
+   tiles. Below 900px: a sideways row of 280px tiles. */
+.tileSection {
+  padding: clamp(40px, 4.2vw, 60px) 0;
+  color: var(--oxblood);
+  text-align: center;
+}
+.tiles {
   display: flex;
   align-items: center;
   gap: 16px;
-  width: calc(100% + var(--site-gap) * 2);
-  margin-top: clamp(24px, 5.9vw, 86px); /* + the 24px gap = 110px */
   padding: 0 var(--site-gap);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding: 0 var(--site-gap);
   scrollbar-width: none;
 }
-.heroCards::-webkit-scrollbar {
+.tiles::-webkit-scrollbar {
   display: none;
 }
-.heroDivider {
+.tileDivider {
   display: none;
   flex: none;
   width: 2px;
@@ -165,14 +157,14 @@
   background-color: #f2efe4;
 }
 @media (min-width: 900px) {
-  .heroCards {
+  .tiles {
     overflow: visible;
   }
-  .heroDivider {
+  .tileDivider {
     display: block;
   }
 }
-.heroCard {
+.tile {
   position: relative;
   flex: 0 0 280px;
   display: flex;
@@ -187,12 +179,12 @@
   scroll-snap-align: start;
 }
 @media (min-width: 900px) {
-  .heroCard {
+  .tile {
     flex: 1 1 0;
     min-width: 0;
   }
 }
-.heroCardImg {
+.tileImg {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -202,23 +194,23 @@
   transform: translate(-50%, -50%);
   transition: transform 250ms ease-out;
 }
-.heroCard:hover .heroCardImg {
+.tile:hover .tileImg {
   transform: translate(-50%, -50%) scale(1.015);
 }
-.heroCardText {
+.tileText {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.heroCardTitle {
+.tileTitle {
   font-family: var(--font-serif);
   font-weight: 400;
   font-size: 37px;
   line-height: 36px;
   letter-spacing: -0.02em;
 }
-.heroCardLead {
+.tileLead {
   color: rgb(90 31 46 / 0.5);
   font-family: var(--font-meta);
   font-weight: 400;
@@ -228,7 +220,7 @@
 }
 /* "button s" pair (Figma 462:4235): pink #FF9FC2 count, oxblood action with
    blush text and an 18px arrow, Geist 16/18, 10×14 padding. */
-.heroCardCta {
+.tileCta {
   position: relative;
   display: flex;
   font-family: var(--font-meta);
@@ -236,33 +228,34 @@
   font-size: 16px;
   line-height: 18px;
 }
-.heroCardCount,
-.heroCardAction {
+.tileCount,
+.tileAction {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
 }
-.heroCardCount {
+.tileCount {
   background-color: #ff9fc2;
 }
-.heroCardAction {
+.tileAction {
   background-color: var(--oxblood);
   color: #e4b6d1;
   transition: opacity 0.2s ease;
 }
-.heroCard:hover .heroCardAction {
+.tile:hover .tileAction {
   opacity: 0.85;
 }
 
-/* Editor's choice (Figma 411:2294): a sand band with the label row inside —
-   "Editor choice in November" (Newsreader 300 italic 32/64, the month
-   underlined) and #type links on the right — then four equal cards: a
-   310×240 image, two Geist meta lines and a 24px serif title. */
+/* Editor's choice (Figma 523:9895): a #F2EFE4 band, 62px top and bottom,
+   with the label row inside — "Editor's choice in November" (Newsreader 300
+   italic 32/64, the month underlined) and #type links on the right — then,
+   24px down, four equal cards: a 310×240 image, two Geist meta lines and a
+   24px serif title. */
 .band {
-  scroll-margin-top: 102px; /* /#this-month links land under the fixed header */
-  padding: clamp(24px, 3.5vw, 50px) 0 clamp(48px, 6vw, 86px);
-  background-color: #e5e1d3;
+  scroll-margin-top: 88px; /* /#this-month links land under the fixed header */
+  padding: clamp(40px, 4.3vw, 62px) 0;
+  background-color: #f2efe4;
   color: var(--ink);
 }
 .label {
@@ -271,7 +264,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0 1em;
-  margin-bottom: clamp(12px, 1.7vw, 24px);
+  margin-bottom: 24px;
 }
 .label h2 {
   font-family: var(--font-serif);
@@ -331,91 +324,11 @@
   }
 }
 
-/* Editor's-choice card: Figma "Event card" 433:1702, variant "Small". */
+/* Editor's-choice cards are the shared CardType, variant small
+   (components/events/CardType.module.css); here they only snap in the
+   phone scroller and rise in on scroll (Motion, below). */
 .item {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
   scroll-snap-align: start;
-}
-
-.img {
-  position: relative;
-  aspect-ratio: 310 / 240;
-  overflow: hidden;
-  background-color: #cdc8b7;
-}
-.img img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 250ms ease-out;
-}
-.item:hover .img img {
-  transform: scale(1.015);
-}
-
-/* Month/day badge, 12px in from the image's top-left corner. */
-.dateBadge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 62px;
-  height: 62px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  background-color: #f2efe4;
-  color: #5a1f2e;
-  font-family: var(--font-meta);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 18px;
-  text-align: center;
-}
-.dateBadge span:last-child {
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.chip {
-  padding: 8px 12px;
-  background-color: #d3cfa0;
-  color: #514d1b;
-  font-family: var(--font-meta);
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 12px;
-  white-space: nowrap;
-}
-
-/* Date · time and place: Geist Regular 16/18, oxblood at 50%. */
-.meta {
-  color: rgb(90 31 46 / 0.5);
-  font-family: var(--font-meta);
-  font-weight: 400; /* the page default is 300 */
-  font-size: 16px;
-  line-height: 18px;
-}
-
-/* Card title (Figma): Newsreader Medium, 24/24, -0.48px, oxblood. */
-.title {
-  color: #5a1f2e;
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-size: 24px;
-  line-height: 24px;
-  letter-spacing: -0.48px;
 }
 
 /* Newsletter band (Figma "Home page" 387:2935): a 42/56 serif title and a
@@ -682,9 +595,9 @@
 
 /* Motion (inspired by danielamuntyan.com): on load the hero settles in, one
    piece after another — each fades up a few px out of a soft blur on a long
-   ease-out. Each card moves as one object (image, badge, text and button
-   together). Further down, the
-   editor's-choice row and the newsletter rise in as they scroll into view
+   ease-out. Further down, the editor's-choice row, the tiles (each as one
+   object: image, text and button together) and the newsletter (used on
+   other pages) rise in as they scroll into view
    (CSS scroll-driven animations; browsers without them just show the content).
    Pure CSS, so the server-rendered content is all there for crawlers, and
    nothing moves for people who ask for reduced motion. */
@@ -702,32 +615,31 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* The headline and its bust settle in as one piece. */
   .heroEyebrow,
   .heroTitle,
   .heroIntro,
-  .heroCard {
+  .heroCollage,
+  .heroCount,
+  .heroJoin {
     animation: settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   .heroTitle {
     animation-delay: 0.08s;
   }
   .heroIntro {
-    animation-delay: 0.32s;
+    animation-delay: 0.24s;
   }
-  /* Tiles are children 1, 3 and 5 (the rules sit between them). */
-  .heroCard:nth-child(1) {
-    animation-delay: 0.45s;
+  .heroCollage {
+    animation-delay: 0.4s;
   }
-  .heroCard:nth-child(3) {
+  .heroCount,
+  .heroJoin {
     animation-delay: 0.55s;
-  }
-  .heroCard:nth-child(5) {
-    animation-delay: 0.65s;
   }
   @supports (animation-timeline: view()) {
     .label,
     .item,
+    .tile,
     .newsletterText,
     .newsletterForm {
       animation: rise linear both;

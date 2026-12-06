@@ -11,36 +11,18 @@
   display: none;
 }
 
-/* Event-card grid: square duotone cards that fill the row — 1 per row on
-   mobile (the agenda list), 2 on tablet, 3 on web (Figma "Home page",
-   node 283:2065: 3 × 453px cards with a 16px gap inside 24px page gutters).
-   Plain CSS so the responsive columns can't be dropped by Tailwind's scanner. */
-.event-grid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr);
+/* Site header (SiteHeader; Figma "Site header" 506:7538, desktop 506:7539).
+   A fixed cream bar with oxblood text in three columns: Geist 16 links 28px
+   apart on the left ("Menu" below 1024px), the two-line wordmark SVG centred
+   (163x56) and a blush "Join" button (50px tall) on the right. 42px gutters
+   (24px on phones), 16px above and below the wordmark: an 88px bar at every
+   width. A spacer holds its place in the page flow. */
+/* The calendar and event pages are set on a lighter cream (Figma 512:7692,
+   516:8586); the page shell and stuck strips read --page, so they follow. */
+body:has([data-calendar-page]),
+body:has([data-light-page]) {
+  --page: #FAF9F3;
 }
-@media (min-width: 768px) {
-  .event-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1024px) {
-  .event-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* Site header (SiteHeader; Figma "Header" component 415:2859). A fixed cream
-   bar with oxblood text: one-line wordmark (Newsreader 300, 32/42), Geist 16
-   links 24px apart, 80px after the wordmark, a blush "Where art happens"
-   button with oxblood text on the right. 42px gutters (24px on phones) and a 102px bar at
-   desktop, 64px on phones. That bar ("Default") is the base style on every
-   page. Only the homepage marks it data-over-hero: there it is the "White"
-   variant (Figma 417:4438) over the hero, an oxblood gradient (70% at the
-   top to clear at the bottom) with cream text, until the page scrolls
-   (data-scrolled) or a panel opens (data-open). Elsewhere a spacer holds
-   its place in the flow. */
 .site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -49,52 +31,75 @@
   flex-direction: column;
   padding: 0 24px;
   color: #5a1f2e;
-  background-color: var(--page);
-  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
-}
-/* Homepage, over the hero. Leaving it, the gradient (which can't transition)
-   is dropped and the cream bar fades in. */
-.site-header[data-over-hero]:not([data-scrolled]):not([data-open]) {
-  color: var(--page);
-  background-color: transparent;
-  background-image: linear-gradient(180deg, rgb(90 31 46 / 0.7) 0%, rgb(90 31 46 / 0) 100%);
+  background-color: #faf9f3; /* Figma 506:7539: the lighter cream on every page */
+  transition: box-shadow 0.3s ease;
 }
 .site-header-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  height: 88px;
+}
+.site-header-left {
   display: flex;
   align-items: center;
-  height: 64px;
+  min-width: 0;
+}
+.site-header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }
 .site-header-logo {
-  font-family: var(--font-serif);
-  font-weight: 300;
-  font-size: 24px;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
+  display: block;
 }
-.site-header-nav {
-  margin-left: 80px;
+.site-header-logo img {
+  display: block;
+  width: 163px;
+  height: 56px;
+}
+/* Every home-link wordmark (header, footer, blog heroes): a hand cursor, and
+   no text-selection or image-drag on it, so it only ever reads as a link. */
+a[href="/"]:has(> img) {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+a[href="/"] > img {
+  cursor: pointer;
+  -webkit-user-drag: none;
+}
+.site-header-nav,
+.site-header-menu {
   font-family: var(--font-meta);
   font-weight: 400;
   font-size: 16px;
   line-height: 18px;
+  white-space: nowrap;
 }
 .site-header-nav ul {
   display: flex;
-  gap: 24px;
+  gap: 28px;
 }
 .site-header-nav a {
   display: block;
   padding: 12px 0; /* a taller hover target, same look */
 }
-.site-header-nav li a[data-active] {
+/* Calendar/Places stay bold while their panel is open; every link (Blog and
+   About too, which have no panel) goes bold on hover and keyboard focus. */
+.site-header-nav li a[data-active],
+.site-header-nav li a:hover,
+.site-header-nav li a:focus-visible {
   font-weight: 600;
 }
-/* "Where art happens" button (Figma "Calendar" 415:3494): blush with oxblood
-   text; on hover the two colours swap. */
-.site-header-cta {
-  margin-left: auto;
-  padding: 10px 14px;
+/* "Join" button (Figma "button s" 506:7623): blush with oxblood text, 18px
+   side padding, 50px tall; on hover the two colours swap.
+   It opens the waiting list. Shared as .cta-blush (the calendar header's
+   "Join as a founding member", Figma 503:6798). */
+.site-header-cta,
+.cta-blush {
+  padding: 16px 18px;
   background-color: #e4b6d1;
   color: #5a1f2e;
   font-family: var(--font-meta);
@@ -105,20 +110,26 @@
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 .site-header-cta:hover,
-.site-header-cta:focus-visible {
+.site-header-cta:focus-visible,
+.cta-blush:hover,
+.cta-blush:focus-visible {
   background-color: #5a1f2e;
   color: #e4b6d1;
 }
 
-/* Drop-down panel (desktop only — the links show from xl): a 300px blurb +
-   "See all →" on the left, three 12px-apart preview cards in a 998px row on
-   the right. */
+/* Drop-down panel (Figma "Menu" 526:12063; Calendar, Places; from xl only):
+   a full-width cream #F2EFE4 band under the bar, 30px padded, with a 300px
+   blurb + "See all →" on the left and three 12px-apart preview cards in a
+   998px row on the right. The negative margin cancels the header's gutter so
+   the band runs edge to edge. */
 .site-header-panel {
   display: none;
   align-items: flex-start;
   justify-content: space-between;
   gap: 42px;
-  padding: 24px 0 60px;
+  margin: 0 -42px;
+  padding: 30px 42px;
+  background-color: #f2efe4;
   color: #5a1f2e;
 }
 .site-header-panel-intro {
@@ -161,8 +172,28 @@
   line-height: 12px;
 }
 .site-header-card-chip {
-  padding: 8px 16px;
+  padding: 8px 12px;
   background-color: rgb(255 255 255 / 0.5);
+}
+/* Event cards (526:12019): the olive "Tag", as on the event cards. */
+.site-header-card[data-kind='event'] .site-header-card-type {
+  min-height: 0;
+}
+.site-header-card[data-kind='event'] .site-header-card-chip {
+  overflow: hidden;
+  max-width: 100%;
+  background-color: #d3cfa0;
+  color: #514d1b;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.site-header-card-above {
+  color: #977276;
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 18px;
 }
 .site-header-card-title {
   display: -webkit-box;
@@ -174,6 +205,12 @@
   font-size: 26px;
   line-height: 32px;
   letter-spacing: -0.02em;
+}
+/* Event titles: Newsreader Medium 22/32 (526:11990). */
+.site-header-card[data-kind='event'] .site-header-card-title {
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: -0.44px;
 }
 .site-header-card-img {
   width: 100%;
@@ -192,26 +229,18 @@
   line-height: 18px;
 }
 
-/* Holds the fixed header's place on every page but the homepage. */
+/* Holds the fixed header's place in the page flow. */
 .site-header-spacer {
   flex: none;
-  height: 64px;
+  height: 88px;
 }
 @media (min-width: 768px) {
   .site-header {
-    padding: 0 42px; /* the page gutter (Figma "Header" 415:2858) */
-  }
-  .site-header-row,
-  .site-header-spacer {
-    height: 102px;
-  }
-  .site-header-logo {
-    font-size: 32px;
-    line-height: 42px;
+    padding: 0 42px; /* the page gutter */
   }
 }
-/* Panels only where the links show (xl), so one opened on a wide window
-   never lingers, squeezed, after the window is narrowed. */
+/* Panels only from xl, so one opened on a wide window never lingers,
+   squeezed, after the window is narrowed. */
 @media (min-width: 1280px) {
   .site-header[data-open] {
     /* An open panel is an overlay: the one shadow the style allows. */

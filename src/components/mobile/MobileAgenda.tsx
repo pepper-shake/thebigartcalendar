@@ -2,17 +2,10 @@
 
 import { useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { CalendarFilters, EventType } from '@/types';
-import { FilterSelect } from '@/components/ui/FilterSelect';
 import MonthStrip from '@/components/calendar/MonthStrip';
 import DateStrip from '@/components/calendar/DateStrip';
-import { typeOptions } from '@/components/filters/FilterBar';
-import { REGION } from '@/lib/site';
 
 interface Props {
-  period: string; // "upcoming" or a year
-  periodOptions: { value: string; label: string }[];
-  onPeriodChange: (v: string) => void;
   month: string; // the viewed month, "YYYY-MM"
   months: string[]; // "YYYY-MM" keys the month strip lists
   enabledMonths: Set<string>; // those with events
@@ -22,17 +15,13 @@ interface Props {
   eventDates: string[];
   /** The month's day-by-day feed (DayFeed), given this pane's scroll container. */
   renderFeed: (scrollRef: React.RefObject<HTMLDivElement | null>) => React.ReactNode;
-  filters: CalendarFilters;
-  onFiltersChange: (f: CalendarFilters) => void;
-  cities: string[];
-  types: EventType[];
+  header?: React.ReactNode;
+  /** Medium chips + city select, under the strips. */
+  filterLine?: React.ReactNode;
   footer?: React.ReactNode;
 }
 
 export default function MobileAgenda({
-  period,
-  periodOptions,
-  onPeriodChange,
   month,
   months,
   enabledMonths,
@@ -41,10 +30,8 @@ export default function MobileAgenda({
   onSelectedDateChange,
   eventDates,
   renderFeed,
-  filters,
-  onFiltersChange,
-  cities,
-  types,
+  header,
+  filterLine,
   footer,
 }: Props) {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -61,48 +48,26 @@ export default function MobileAgenda({
   return (
     <div className="relative flex flex-col h-full overflow-hidden" style={{ backgroundColor: 'var(--page)' }}>
 
-      {/* ── Pinned under the fixed header, as on desktop (Figma "Scrolling"
-          417:4139): the month and day strips stay on screen... ── */}
-      <div className="flex-none">
-        <MonthStrip months={months} enabled={enabledMonths} active={month} onChange={onMonthChange} scrollable />
-        <DateStrip
-          eventDates={eventDates}
-          selectedDate={selectedDate}
-          onChange={onSelectedDateChange}
-          scrollable
-        />
-      </div>
-
-      {/* ── ...while the filters scroll away with the cards. ── */}
+      {/* ── One scroll pane, as on desktop: the page title scrolls away, the
+          month and day strips stick. ── */}
       <div
         ref={scrollRef}
         className="flex-1 min-h-0 overflow-y-auto"
         onScroll={handleScroll}
       >
+        {header}
+        <div data-feed-sticky className="sticky top-0 z-10" style={{ backgroundColor: 'var(--page)' }}>
+          <MonthStrip months={months} enabled={enabledMonths} active={month} onChange={onMonthChange} expandActive />
+          <DateStrip
+            eventDates={eventDates}
+            selectedDate={selectedDate}
+            onChange={onSelectedDateChange}
+          />
+        </div>
         <div>
-          <div className="flex items-center justify-between px-4 py-4">
-            <FilterSelect
-              size="sm"
-              value={filters.city}
-              onChange={(v) => onFiltersChange({ ...filters, city: v ?? 'all' })}
-              options={[{ value: 'all', label: REGION }, ...cities.map((c) => ({ value: c, label: c }))]}
-            />
-            <FilterSelect
-              size="sm"
-              value={filters.type}
-              onChange={(v) => onFiltersChange({ ...filters, type: (v ?? 'all') as EventType | 'all' })}
-              options={typeOptions(types)}
-            />
-            <FilterSelect
-              size="sm"
-              value={period}
-              onChange={(v) => onPeriodChange(v ?? period)}
-              options={periodOptions}
-            />
-          </div>
-
           {/* Event cards */}
-          <div className="px-6 pb-6">
+          {filterLine}
+          <div className="px-6 pt-8 pb-6">
             {renderFeed(scrollRef)}
           </div>
         </div>
