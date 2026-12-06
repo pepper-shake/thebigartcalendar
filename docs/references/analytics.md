@@ -57,4 +57,6 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 | `im_going_open` | The "I'm going" button on an event page opens the waiting-list pop-up | none |
 | `whats_new_click` | A card in What's new? is clicked | `kind` = `event` \| `post`, `item` = slug, `position` 1–6 |
 
-**`newsletter_signup` is a key event** (GA → Admin → Data display → Key events), so it shows as a conversion in Acquisition reports by source. GA lists a new event name only after it has been received once; mark it as key then, or create the key event by name in advance. To break clicks down by `item`/`position`, register them as event-scoped custom dimensions (Admin → Custom definitions); until then they're visible in Explore and DebugView only.
+**Key events** (GA → Admin → Data display → Events → Key events): `waitlist_signup` (marked 2026-12-06). `newsletter_signup` should be one too, but it hasn't been received yet, so GA can't list it; star it under Recent events once it appears. GA lists a new event name only after it has been received once.
+
+**Custom dimensions** (Admin → Custom definitions, event-scoped): `card` = "Hero card" (2026-11-29), `from` = "From" (2026-12-06; e.g. `waitlist_signup` from the event pop-up vs /waiting-list). `item`/`position`/`kind` aren't registered, so they're visible in Explore and DebugView only.
