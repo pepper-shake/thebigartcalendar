@@ -129,6 +129,10 @@
 .link:focus-visible {
   outline: none;
 }
+/* Pressed: a quick dip, so the click registers before the page loads. */
+.card:has(.link:active) {
+  opacity: 0.8;
+}
 .link:focus-visible::after {
   outline: 2px solid #5a1f2e;
   outline-offset: 2px;

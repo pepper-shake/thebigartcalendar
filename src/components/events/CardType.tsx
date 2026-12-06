@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import TrackedLink from '@/components/analytics/TrackedLink';
 import { EventImage } from '@/components/events/EventImage';
+import PendingVeil from '@/components/events/PendingVeil';
 import type { ArtEvent } from '@/types';
 import { eventKindLine, eventVenueLine } from '@/lib/eventLabels';
 import { formatDateShort, MONTH_ABBR } from '@/lib/format';
@@ -20,8 +21,9 @@ export type CardTypeVariant = 'small' | 'medium' | 'large';
  *    "N going" avatars, when a count is given) pinned to the bottom. Phones
  *    stack it like medium.
  *  The title link stretches over the whole card, so the card is one click
- *  target; the button sits above it. It opens the waiting list (going
- *  together is a coming community feature), or `cta.href` when given.
+ *  target, faded while the event page loads; the button sits above it. It
+ *  opens the waiting list (going together is a coming community feature), or
+ *  `cta.href` when given.
  *  Pass `track` to send a GA event on click. */
 export default function CardType({
   event,
@@ -50,10 +52,12 @@ export default function CardType({
   const titleLink = track ? (
     <TrackedLink href={href} event={track.event} params={track.params} className={s.link}>
       {event.title}
+      <PendingVeil />
     </TrackedLink>
   ) : (
     <Link href={href} prefetch={false} className={s.link}>
       {event.title}
+      <PendingVeil />
     </Link>
   );
 
