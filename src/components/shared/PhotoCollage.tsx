@@ -54,7 +54,14 @@ const PHOTOS: Photo[] = [
     row: 3,
     place: { name: 'Disco Wheel', slug: 'disco-wheel' },
   },
-  { src: '/waiting-list/photo-5.png', left: 138.21, top: 7.71, rotate: '8.05deg', row: 2 },
+  {
+    src: '/waiting-list/photo-5.png',
+    left: 138.21,
+    top: 7.71,
+    rotate: '8.05deg',
+    row: 2,
+    place: { name: 'Plural Studio', slug: 'plural-studio' },
+  },
 ];
 
 /** Photo collage of people making art. `interactive` (Figma "Hover"
