@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { neon } from '@neondatabase/serverless';
 import { submitToIndexNow } from './lib/indexnow';
 import { sweepStale, type Listing } from './lib/stale';
@@ -90,6 +90,26 @@ const parsers: { name: string; fn: () => Promise<Listing | void> }[] = [
   { name: 'Amazonas', fn: amazonas },
 ];
 
+// A source that throws is retried once after a pause: most failures are a site
+// blip (Nov 2026: "fetch failed", an HTML error page instead of JSON) that's
+// gone a moment later. Parsers upsert by stable id, so a re-run is harmless.
+const RETRY_DELAY_MS = 20_000;
+
+// Sources that failed last run, so a one-off failure only warns and a source
+// failing two runs in a row turns the run red. CI carries this file between
+// runs with actions/cache (see .github/workflows/scrape.yml).
+const FAILURES_FILE = '.scrape-state/failures.json';
+
+const isCreditError = (message: string) => /credit balance/i.test(message);
+
+function previousFailures(): string[] {
+  try {
+    return JSON.parse(readFileSync(FAILURES_FILE, 'utf-8')) as string[];
+  } catch {
+    return []; // first run, or the cache expired
+  }
+}
+
 interface NewRow {
   id: string;
   title: string;
@@ -125,7 +145,16 @@ async function main() {
   for (const { name, fn } of parsers) {
     console.log(`\n--- ${name} ---`);
     try {
-      const listed = await fn();
+      let listed: Listing | void;
+      try {
+        listed = await fn();
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        if (isCreditError(message)) throw err; // retrying won't help
+        console.warn(`[${name}] failed (${message}); retrying in ${RETRY_DELAY_MS / 1000}s…`);
+        await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+        listed = await fn();
+      }
       // Hide this source's upcoming rows it no longer lists (removed/retitled
       // events). Only after the source succeeded; see lib/stale.ts for the brakes.
       if (listed) {
@@ -134,7 +163,7 @@ async function main() {
       }
     } catch (err) {
       // Log and continue — one failed site should not block the others — but
-      // remember it, so the run is marked failed at the end (see below).
+      // remember it, so the run can be marked failed at the end (see below).
       const message = err instanceof Error ? err.message : String(err);
       console.error(`[${name}] Error:`, message);
       failures.push({ name, message });
@@ -154,11 +183,16 @@ async function main() {
 
   console.log(`\nScrape finished at ${new Date().toISOString()}`);
 
-  // Fail loudly: any failed source turns the GitHub Actions run red (and
-  // emails the repo owner), instead of a green run that silently scraped
-  // nothing — e.g. the Anthropic API running out of credit.
+  // Fail loudly, but not on one-off blips: a source failing two runs in a row
+  // (e.g. its page layout changed) or an Anthropic credit error turns the
+  // GitHub Actions run red (and emails the repo owner), instead of a green run
+  // that silently scrapes nothing. A first failure only adds a warning.
+  const previous = previousFailures();
+  mkdirSync('.scrape-state', { recursive: true });
+  writeFileSync(FAILURES_FILE, JSON.stringify(failures.map((f) => f.name)));
   if (failures.length > 0) {
-    const credit = failures.some((f) => /credit balance/i.test(f.message));
+    const credit = failures.some((f) => isCreditError(f.message));
+    const repeated = failures.filter((f) => previous.includes(f.name));
     console.error(`\n✗ ${failures.length} of ${parsers.length} source(s) failed: ${failures.map((f) => f.name).join(', ')}`);
     if (credit) {
       console.error('  → Anthropic API credit is used up: top up at console.anthropic.com → Plans & Billing.');
@@ -166,9 +200,14 @@ async function main() {
       if (process.env.GITHUB_ACTIONS) console.log('::error title=Anthropic API credit used up::Top up at console.anthropic.com → Plans & Billing');
     }
     for (const f of failures) {
-      if (process.env.GITHUB_ACTIONS) console.log(`::warning title=${f.name} failed::${f.message.slice(0, 300)}`);
+      const again = previous.includes(f.name);
+      if (again) console.error(`  → ${f.name} also failed last run: needs a fix.`);
+      if (process.env.GITHUB_ACTIONS) {
+        const title = again ? `${f.name} failed twice in a row` : `${f.name} failed (first time; red if it fails again next run)`;
+        console.log(`::${again ? 'error' : 'warning'} title=${title}::${f.message.slice(0, 300)}`);
+      }
     }
-    process.exitCode = 1;
+    if (credit || repeated.length > 0) process.exitCode = 1;
   }
 }
 

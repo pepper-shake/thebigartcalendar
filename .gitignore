@@ -45,3 +45,6 @@ next-env.d.ts
 
 # local PGlite database (npm run db:local)
 /.local-db/
+
+# scraper state carried between CI runs (run-all.ts)
+/.scrape-state/
