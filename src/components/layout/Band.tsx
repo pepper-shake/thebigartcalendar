@@ -1,6 +1,3 @@
-import EventCard from '@/components/events/EventCard';
-import { type ArtEvent } from '@/types';
-
 // Full-width colour bands under a detail panel (Figma "Place page" 416:3836,
 // "Event page" 421:4920). Content spans the window inside the 42px page
 // gutters (24px on phones), lining up with the header at any width.
@@ -30,18 +27,5 @@ export function Band({
         {children}
       </div>
     </section>
-  );
-}
-
-/** The site's list cards, one per row, 16px apart (Figma 512:7957). */
-export function EventRow({ events, hideImages = false }: { events: ArtEvent[]; hideImages?: boolean }) {
-  return (
-    <ul className="flex flex-col gap-4">
-      {events.map((e) => (
-        <li key={e.id}>
-          <EventCard event={e} hideImage={hideImages} />
-        </li>
-      ))}
-    </ul>
   );
 }
