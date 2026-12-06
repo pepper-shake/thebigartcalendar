@@ -67,7 +67,9 @@ const PHOTOS: Photo[] = [
 /** Photo collage of people making art. `interactive` (Figma "Hover"
  *  523:10231): on hover or keyboard focus the photos straighten into a
  *  centred row 8px apart; a photo of a known place then shows a blush veil,
- *  an arrow and the place's name, and links to its page. */
+ *  an arrow and the place's name, and links to its page. On phones and
+ *  touch screens an interactive collage is instead a straight row you swipe
+ *  sideways, each place's name shown under its photo. */
 export default function PhotoCollage({
   className,
   eager = false,
@@ -87,6 +89,7 @@ export default function PhotoCollage({
           '--top': `${p.top}px`,
           '--rotate': p.rotate,
           '--row-left': `${-114 + p.row * 128}px`,
+          '--row': p.row,
         } as React.CSSProperties;
         const img = (
           <Image

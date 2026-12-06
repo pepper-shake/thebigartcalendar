@@ -37,8 +37,7 @@
 /* Interactive (Figma "Hover" 523:10231): from 700px on hover-capable screens,
    hovering or focusing the collage lines the five photos up straight, 8px
    apart, in a 632px row centred on the collage (114px out on each side, 7px
-   down). Phones and touch screens keep the tilted pile; the linked photo
-   still links. */
+   down). Phones and touch screens get the swipeable row below instead. */
 @media (hover: hover) and (min-width: 700px) {
   .interactive .photo {
     transition:
@@ -97,4 +96,57 @@
 .placePhoto:focus-visible {
   outline: 2px solid var(--oxblood, #5a1f2e);
   outline-offset: 2px;
+}
+
+/* Interactive on phones and touch screens (below 700px or no hover): no
+   hover to straighten the pile, so the photos sit straight in a row in their
+   hover order (--row), 8px apart, full-bleed and swiped sideways with snap.
+   Each place's name sits under its photo, always visible; tap opens the
+   place. Overrides the 0.8 zoom the pile uses on small phones. */
+@media (hover: none), (max-width: 699px) {
+  .collage.interactive {
+    zoom: 1;
+    display: flex;
+    gap: 8px;
+    width: 100vw;
+    height: auto;
+    margin-inline: calc(50% - 50vw);
+    padding: 4px 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .collage.interactive::-webkit-scrollbar {
+    display: none;
+  }
+  .interactive .photo {
+    position: relative;
+    top: auto;
+    left: auto;
+    rotate: 0deg;
+    order: var(--row);
+    flex: none;
+    overflow: visible;
+    scroll-snap-align: start;
+  }
+  .interactive .photo > img {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .interactive .placePhoto {
+    margin-bottom: 22px; /* room for the name under the frame */
+  }
+  .interactive .placeName {
+    right: -4px;
+    bottom: -26px;
+    left: -4px;
+    opacity: 1;
+  }
+  .interactive .placePhoto:hover .veil {
+    opacity: 0;
+  }
 }
