@@ -17,6 +17,13 @@ Clarity was picked over Datadog Session Replay (2026-10-25): free with no sessio
 - **Banner copy:** "It's that bothersome cookie notice" + a short paragraph, in `ConsentBanner` in Consent.tsx.
 - Clarity's default masking stays on (form inputs are masked), so contact-form text isn't recorded.
 
+## Internal traffic (your own visits)
+GA4's **Internal Traffic** data filter (Admin → Data collection → Data filters) is **Active** since 2026-11-29 and drops every hit with `traffic_type = internal`. Two things set that value:
+- **IP rule** (Admin → Data streams → Configure tag settings → Define internal traffic): the home IP. Misses mobile data, a changed home IP and IPv6.
+- **Browser flag** (since 2026-12-08, [GoogleAnalytics.tsx](../../src/components/analytics/GoogleAnalytics.tsx)): `localStorage['bac-internal-traffic'] = '1'` makes the tag send `traffic_type: 'internal'` on every hit. It's set automatically when a page opens from a local dev server (referrer on `localhost` / `127.0.0.1`, e.g. the `localhost:5173 / referral` sessions that were 19 of 50 sessions on 29 Nov–7 Dec) or runs on localhost, and by hand with **`?internal=1`** on any page (do it once on your phone). `?internal=0` clears it.
+
+Filters aren't retroactive: data before 2026-12-08 still includes the localhost-referral sessions, so exclude `Session source = localhost:5173` in reports covering that period.
+
 ## Clarity dashboard
 - Platform tiles in "Installation methods" (Wix, Shopify, WordPress…) don't apply; this is a custom Next.js app, so the tag is in code.
 - The project ID is under **Settings → Overview**.
