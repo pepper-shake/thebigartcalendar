@@ -7,7 +7,15 @@ import type { BlogPost } from '@/lib/blogPosts';
 import { absoluteUrl } from '@/lib/site';
 import IntroVideo from './IntroVideo';
 import WorkshopMap from './WorkshopMap';
-import { WORKSHOPS, icsHref, workshopAnchor, workshopNumber, type Workshop } from './workshops';
+import {
+  WORKSHOPS,
+  googleCalendarUrl,
+  icsPath,
+  sessionLabel,
+  workshopAnchor,
+  workshopNumber,
+  type Workshop,
+} from './workshops';
 import s from './ChristmasWorkshops.module.css';
 
 const A = '/blog/christmas-workshops-lisbon';
@@ -145,11 +153,43 @@ function Story({ w, i, images }: { w: Workshop; i: number; images: EventImages }
           <Link href={eventPath} className={s.primary}>
             See on the calendar ↗
           </Link>
-          <a href={icsHref(w, absoluteUrl(eventPath))} download={`${first.slug}.ics`} className={s.secondary}>
-            Add to my calendar
-          </a>
+          <AddToCalendar w={w} />
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * "Add to my calendar": a disclosure (no JS, server-rendered) listing each
+ * session with two ways to add it: the .ics file (Apple Calendar, Outlook;
+ * iPhones open "Add to Calendar") and a prefilled Google Calendar link
+ * (Android and Google users).
+ */
+function AddToCalendar({ w }: { w: Workshop }) {
+  const many = w.sessions.length > 1;
+  return (
+    <details className={s.calendar}>
+      <summary className={s.secondary}>Add to my calendar</summary>
+      <div className={s.calendarPanel}>
+        {many && <p className={s.calendarHint}>Pick a session:</p>}
+        <ul>
+          {w.sessions.map((session) => {
+            const eventUrl = absoluteUrl(`/events/${session.slug}`);
+            return (
+              <li key={session.slug}>
+                {many && <p className={s.calendarSession}>{sessionLabel(session)}</p>}
+                <div className={s.calendarLinks}>
+                  <a href={icsPath(session)}>Apple / Outlook</a>
+                  <a href={googleCalendarUrl(w, session, eventUrl)} target="_blank" rel="noopener">
+                    Google Calendar ↗
+                  </a>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </details>
   );
 }

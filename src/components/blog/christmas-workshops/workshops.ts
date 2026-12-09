@@ -196,35 +196,111 @@ export const WORKSHOPS: Workshop[] = [
 export const workshopNumber = (i: number) => String(i + 1).padStart(2, '0');
 export const workshopAnchor = (i: number) => `workshop-${workshopNumber(i)}`;
 
-/** A one-event .ics as a data: URL (first session; 2 hours, or all day when
- *  the time is unknown). Lisbon is on UTC in December, so local = UTC. */
-export function icsHref(w: Workshop, url: string): string {
-  const s = w.sessions[0];
-  const d = s.date.replaceAll('-', '');
-  const esc = (t: string) => t.replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
-  let when: string[];
-  if (s.time) {
-    const [h, m] = s.time.split(':').map(Number);
-    const end = `${String(h + 2).padStart(2, '0')}${String(m).padStart(2, '0')}00`;
-    when = [`DTSTART:${d}T${s.time.replace(':', '')}00Z`, `DTEND:${d}T${end}Z`];
-  } else {
+// ---- Add to calendar -------------------------------------------------------
+// Each session is offered as an .ics file served from a real URL (so iPhones
+// open "Add to Calendar" and desktop calendars import it) and as a Google
+// Calendar link (Android and Google users; Google's app can't open .ics).
+// Lengths aren't known, so a session is 2 hours; with no time it's all day.
+// Lisbon is on UTC (WET) in December, so the local times are written as UTC.
+
+const POST_PATH = '/blog/christmas-workshops-lisbon';
+const SESSION_HOURS = 2;
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Every session of every workshop, for the static .ics routes. */
+export function allSessions(): { workshop: Workshop; session: Session }[] {
+  return WORKSHOPS.flatMap((workshop) => workshop.sessions.map((session) => ({ workshop, session })));
+}
+
+export function findSession(slug: string) {
+  return allSessions().find((x) => x.session.slug === slug);
+}
+
+/** Where a session's .ics is served (see app/blog/christmas-workshops-lisbon/calendar). */
+export const icsPath = (s: Session) => `${POST_PATH}/calendar/${s.slug}.ics`;
+
+/** "Sat 12 Dec · 11:30" (or "Thu 24 Dec" with no time). */
+export function sessionLabel(s: Session): string {
+  const d = new Date(`${s.date}T12:00:00Z`);
+  const day = `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+  return s.time ? `${day} · ${s.time}` : day;
+}
+
+/** iCalendar date-times: `YYYYMMDDTHHMMSSZ`, or `YYYYMMDD` dates when all day
+ *  (the end date is exclusive, so the next day). */
+function sessionTimes(s: Session): { allDay: boolean; start: string; end: string } {
+  const compact = (iso: string) => iso.replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  if (!s.time) {
     const next = new Date(`${s.date}T12:00:00Z`);
     next.setUTCDate(next.getUTCDate() + 1);
-    when = [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${next.toISOString().slice(0, 10).replaceAll('-', '')}`];
+    return { allDay: true, start: s.date.replaceAll('-', ''), end: next.toISOString().slice(0, 10).replaceAll('-', '') };
   }
-  const ics = [
+  const start = new Date(`${s.date}T${s.time}:00Z`);
+  const end = new Date(start.getTime() + SESSION_HOURS * 3_600_000);
+  return { allDay: false, start: compact(start.toISOString()), end: compact(end.toISOString()) };
+}
+
+const where = (w: Workshop) => `${w.venue.name}, ${w.venue.address}`;
+const details = (w: Workshop, eventUrl: string) =>
+  `${w.body}\n\nPrice: ${w.price}\nDetails and booking: ${eventUrl}`;
+
+/** Text value escaping and 75-octet line folding (RFC 5545 §3.3.11, §3.1). */
+const icsText = (v: string) => v.replace(/([\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
+function fold(line: string): string {
+  const bytes = new TextEncoder().encode(line);
+  if (bytes.length <= 75) return line;
+  const parts: string[] = [];
+  let cur = '';
+  let len = 0;
+  for (const ch of line) {
+    const n = new TextEncoder().encode(ch).length;
+    if (len + n > (parts.length ? 74 : 75)) {
+      parts.push(cur);
+      cur = '';
+      len = 0;
+    }
+    cur += ch;
+    len += n;
+  }
+  parts.push(cur);
+  return parts.join('\r\n ');
+}
+
+/** The .ics file for one session. */
+export function sessionIcs(w: Workshop, s: Session, eventUrl: string, now = new Date()): string {
+  const t = sessionTimes(s);
+  const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//The Big Art Calendar//Blog//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${s.slug}@thebigartcalendar.com`,
-    'DTSTAMP:20261201T000000Z',
-    ...when,
-    `SUMMARY:${esc(w.title)}`,
-    `LOCATION:${esc(`${w.venue.name}, ${w.venue.address}`)}`,
-    `URL:${url}`,
+    `DTSTAMP:${stamp}`,
+    t.allDay ? `DTSTART;VALUE=DATE:${t.start}` : `DTSTART:${t.start}`,
+    t.allDay ? `DTEND;VALUE=DATE:${t.end}` : `DTEND:${t.end}`,
+    `SUMMARY:${icsText(w.title)}`,
+    `LOCATION:${icsText(where(w))}`,
+    `DESCRIPTION:${icsText(details(w, eventUrl))}`,
+    `URL:${eventUrl}`,
     'END:VEVENT',
     'END:VCALENDAR',
-  ].join('\r\n');
-  return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
+  ];
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+/** Google Calendar's "create event" link, prefilled. */
+export function googleCalendarUrl(w: Workshop, s: Session, eventUrl: string): string {
+  const t = sessionTimes(s);
+  const q = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: w.title,
+    dates: `${t.start}/${t.end}`,
+    location: where(w),
+    details: details(w, eventUrl),
+  });
+  return `https://calendar.google.com/calendar/render?${q}`;
 }
