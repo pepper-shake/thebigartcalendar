@@ -101,7 +101,7 @@
   background: #dadad7;
   flex-shrink: 0;
 }
-.introPhoto img,
+.introPhoto video,
 .storyPhoto img {
   position: absolute;
   inset: 0;
@@ -280,6 +280,66 @@
   color: #fff;
 }
 
+/* "Add to my calendar" menu: the button is a <summary>; the panel opens
+   under it (in the flow on phones, floating from tablet up). */
+.calendar {
+  position: relative;
+}
+.calendar > summary {
+  display: block;
+  cursor: pointer;
+  list-style: none;
+}
+.calendar > summary::-webkit-details-marker {
+  display: none;
+}
+.calendar[open] > summary {
+  background: var(--ink);
+  color: #fff;
+}
+.calendarPanel {
+  margin-top: 8px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+}
+.calendarPanel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.calendarHint {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.calendarSession {
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.calendarLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.calendarLinks a {
+  padding: 8px 12px;
+  border: 1px solid #d9cfd1;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.calendarLinks a:hover,
+.calendarLinks a:focus-visible {
+  border-color: var(--ink);
+  background: #f6efe9;
+}
+
 /* The event photo zooms out as it scrolls into view (CSS scroll-driven). */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -456,6 +516,14 @@
   .primary,
   .secondary {
     padding: 14px 24px;
+  }
+  .calendarPanel {
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    top: 100%;
+    min-width: 280px;
+    box-shadow: 0 8px 24px rgba(90, 31, 46, 0.12);
   }
   .mapScroll {
     margin: 0;
