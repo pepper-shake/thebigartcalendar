@@ -41,6 +41,8 @@ interface SqsProduct {
   urlId: string;
   assetUrl: string | null;
   body?: string;
+  /** Gallery images (product detail JSON only). */
+  items?: { assetUrl?: string }[];
   variants?: SqsVariant[];
 }
 
@@ -208,7 +210,13 @@ export async function collect(): Promise<{ events: NewEvent[]; skipped: string[]
       skipped.push(p.urlId);
       continue;
     }
-    const body = plain(((await detail.json()) as { item: SqsProduct }).item.body ?? '');
+    const item = ((await detail.json()) as { item: SqsProduct }).item;
+    const body = plain(item.body ?? '');
+    // A product with no thumbnail set still gets an assetUrl: a bare folder URL
+    // (no filename) that redirects to Squarespace's no-image placeholder. Fall
+    // back to the first gallery photo, as Artlier's own page does for og:image.
+    const thumb = p.assetUrl && !p.assetUrl.endsWith('/') ? p.assetUrl : null;
+    const imageUrl = thumb ?? item.items?.find((g) => g.assetUrl && !g.assetUrl.endsWith('/'))?.assetUrl ?? null;
 
     const editions = editionLabels(body)
       .map((label) => parseSession(label, today))
@@ -244,7 +252,7 @@ export async function collect(): Promise<{ events: NewEvent[]; skipped: string[]
           organiserName: 'Artlier',
           organiserUrl: BASE,
           description: course ? `Session ${i + 1} of ${n}. ${course}${description ? `\n\n${description}` : ''}` : description,
-          imageUrl: p.assetUrl,
+          imageUrl,
           ticketsUrl: url,
           price: euro(v),
           tags: topicTags(title).length ? topicTags(title) : topicTags(title, description?.slice(0, 300)),
