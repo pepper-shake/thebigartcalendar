@@ -1,0 +1,519 @@
+/* "10 Christmas workshops in Lisbon" (Figma "Blog wireframe" 3:55, 1440 wide).
+   Mobile first; the Figma desktop values apply from 1024px. Serif is the
+   variable Newsreader (--font-guide-serif, see blog/fonts.ts), sans is Geist. */
+.page {
+  --ink: #5a1f2e;
+  --muted: #aa8c90;
+  --cream: #faf9f3;
+  --serif: var(--font-guide-serif), Georgia, serif;
+  --sans: var(--font-meta), system-ui, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+}
+/* Anchor jumps (list, map pins) clear the sticky site header. */
+.page [id] {
+  scroll-margin-top: 88px;
+}
+.page img {
+  max-width: none;
+}
+
+/* 01 Hero ---------------------------------------------------------------- */
+/* Exactly one screen under the fixed 88px site header, at any window size:
+   the pinned stage sticks just below the header, and the type scales with
+   the viewport's width and height (whichever is tighter). */
+.hero {
+  background: #5a1f2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --hero-h: calc(100svh - 88px);
+}
+.page .heroScene > .hero {
+  height: var(--hero-h);
+  min-height: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page .heroScene > .hero {
+    top: 88px;
+  }
+}
+.heroPhoto {
+  object-fit: cover;
+  transform: scale(calc(1.08 - 0.08 * var(--p)));
+}
+.heroVeil {
+  position: absolute;
+  inset: 0;
+  background: rgba(90, 31, 46, 0.4);
+}
+.heroText {
+  position: relative;
+  max-width: min(1100px, 100%);
+  padding: 0 24px;
+  text-align: center;
+  color: var(--cream);
+  opacity: calc(1 - 0.6 * var(--p));
+  transform: translateY(calc(-40px * var(--p)));
+}
+.heroKicker {
+  /* 28px in the 1440×850 frame. */
+  font-size: clamp(17px, min(5vw, 3.3svh), 28px);
+  font-style: italic;
+  font-weight: 300;
+  margin-bottom: clamp(12px, 3svh, 26px);
+}
+.heroTitle {
+  /* 74/84 in the 1440×850 frame; three lines on desktop, four or five on a phone. */
+  font-size: clamp(32px, min(11vw, 8.7svh), 74px);
+  line-height: 1.135;
+  font-style: italic;
+  font-weight: 400;
+  text-wrap: balance;
+}
+.scrollHint {
+  position: absolute;
+  bottom: clamp(16px, 5svh, 40px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--sans);
+  font-size: 15px;
+  color: var(--cream);
+  opacity: calc(1 - var(--p) * 2);
+}
+
+/* 02 Intro --------------------------------------------------------------- */
+.intro {
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 64px 24px;
+}
+.introPhoto {
+  position: relative;
+  aspect-ratio: 520 / 640;
+  width: 100%;
+  max-width: 520px;
+  overflow: hidden;
+  background: #dadad7;
+  flex-shrink: 0;
+}
+.introPhoto img,
+.storyPhoto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.introCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 600px;
+}
+.introKicker,
+.byline {
+  font-family: var(--sans);
+  font-size: 16px;
+  color: var(--muted);
+}
+.byline {
+  font-size: 14px;
+}
+.introHeading {
+  font-size: 32px;
+  line-height: 40px;
+}
+.introBody,
+.body {
+  font-size: 19px;
+  line-height: 30px;
+}
+
+/* 03 The ten at a glance ------------------------------------------------- */
+.glance {
+  background: #92b8da;
+  padding: 64px 24px;
+}
+.glanceTitle {
+  font-size: 36px;
+  font-style: italic;
+  font-weight: 300;
+  margin-bottom: 32px;
+}
+.glanceList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-auto-flow: row;
+  column-gap: 80px;
+}
+.glanceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid #84a6c4;
+  color: var(--ink);
+  text-decoration: none;
+}
+.glanceRow:hover .glanceName {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.glanceNumber {
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 300;
+  color: #083862;
+}
+.glanceName {
+  flex: 1;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.glanceType {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: #083862;
+  white-space: nowrap;
+}
+
+/* 04 Stories (Figma "Components" 3:2: desktop 3:3 / 3:29, mobile 4:252) --- */
+/* Phones: full-width photo (390×460), then the details. */
+.story {
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+}
+.storyPhoto {
+  position: relative;
+  aspect-ratio: 390 / 460;
+  overflow: hidden;
+  background: #dadad7;
+}
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 32px 24px 56px;
+}
+.number {
+  font-size: 54px;
+  line-height: 54px;
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  color: var(--muted);
+}
+.chip {
+  background: #d3cfa0;
+  color: #514d1b;
+  font-family: var(--sans);
+  font-size: 12px;
+  padding: 5px 10px;
+}
+.storyTitle {
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 400;
+  max-width: 528px;
+}
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--sans);
+  font-size: 14px;
+}
+.meta div {
+  display: flex;
+  gap: 8px;
+}
+.meta dt {
+  color: var(--muted);
+}
+.body {
+  max-width: 528px;
+  /* Geist Regular (Figma 3:23 desktop 19/30, 4:272 mobile 17/27). */
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 27px;
+}
+/* Phones: the buttons stack, full width. */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.primary,
+.secondary {
+  font-family: var(--sans);
+  font-size: 15px;
+  text-align: center;
+  padding: 13px 20px;
+  border: 1px solid var(--ink);
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+.primary {
+  background: var(--ink);
+  color: #fff;
+}
+.primary:hover {
+  background: #451622;
+}
+.secondary {
+  color: var(--ink);
+}
+.secondary:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* The event photo zooms out as it scrolls into view (CSS scroll-driven). */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .storyPhoto img {
+      animation: zoomOut linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+@keyframes zoomOut {
+  from {
+    transform: scale(1.18);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* 05 Map ----------------------------------------------------------------- */
+.mapSection {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 64px 24px;
+}
+.mapTitle {
+  font-size: 36px;
+  font-style: italic;
+  font-weight: 300;
+}
+.mapLead {
+  font-family: var(--sans);
+  font-size: 17px;
+  color: var(--muted);
+}
+/* Phones: the map keeps a readable scale and scrolls sideways. */
+.mapScroll {
+  overflow-x: auto;
+  margin: 0 -24px;
+  padding: 0 24px;
+}
+.map {
+  position: relative;
+  width: 900px;
+  aspect-ratio: 1200 / 520;
+  overflow: hidden;
+  background: #dadad7;
+}
+.mapTile {
+  position: absolute;
+  display: block;
+  filter: saturate(0.4) sepia(0.15);
+}
+.pin {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 6px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.pin::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: var(--ink);
+}
+.pinBelow {
+  transform: translate(-50%, 6px);
+}
+.pinBelow::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--ink);
+}
+.pin:hover,
+.pin:focus-visible {
+  background: #451622;
+}
+.pinNumbers {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 18px;
+}
+.pinVenue {
+  font-size: 11px;
+  line-height: 13px;
+  opacity: 0.85;
+}
+.mapCredit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 2px 6px;
+  background: rgba(250, 249, 243, 0.85);
+  font-family: var(--sans);
+  font-size: 11px;
+  color: #2e2e2e;
+}
+.mapCredit a {
+  color: inherit;
+}
+
+/* Tablet ----------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .heroTitle {
+    font-size: clamp(32px, min(5.6vw, 8.7svh), 74px);
+  }
+  .intro,
+  .glance,
+  .mapSection {
+    padding: 100px 48px;
+  }
+  .glanceList {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(5, auto);
+    grid-auto-flow: column;
+  }
+  /* An inset photo (590×623 in the frame) beside the details. */
+  .story {
+    flex-direction: row;
+    align-items: center;
+    gap: 40px;
+    padding: 48px 24px;
+  }
+  .storyRight {
+    flex-direction: row-reverse;
+  }
+  .storyPhoto {
+    width: 45%;
+    aspect-ratio: 590 / 623;
+    flex-shrink: 0;
+  }
+  .details {
+    flex: 1;
+    min-width: 0;
+    gap: 20px;
+    padding: 0;
+  }
+  .chip {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+  .storyTitle {
+    font-size: 40px;
+    line-height: 46px;
+  }
+  .meta {
+    font-size: 16px;
+  }
+  .body {
+    font-size: 19px;
+    line-height: 30px;
+  }
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: auto;
+  }
+  .primary,
+  .secondary {
+    padding: 14px 24px;
+  }
+  .mapScroll {
+    margin: 0;
+    padding: 0;
+  }
+  .map {
+    width: 100%;
+    max-width: 1200px;
+  }
+}
+
+/* Desktop: the Figma 1440 frame ----------------------------------------- */
+@media (min-width: 1024px) {
+  .intro {
+    flex-direction: row;
+    align-items: center;
+    gap: 96px;
+    padding: 140px 120px;
+  }
+  .introHeading {
+    font-size: 44px;
+    line-height: 52px;
+  }
+  .glance,
+  .mapSection {
+    padding: 100px 120px;
+  }
+  .glance {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .glanceTitle {
+    font-size: 44px;
+    margin: 0;
+  }
+  .glanceName {
+    font-size: 22px;
+  }
+  /* The 1440 frame: 760 tall, 42px gutters, photo 590×623, details 96/80. */
+  .story {
+    gap: 0;
+    min-height: 760px;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 42px;
+  }
+  .storyPhoto {
+    width: 590px;
+  }
+  .details {
+    padding: 80px 96px;
+  }
+  .storyTitle {
+    font-size: 52px;
+    line-height: 60px;
+  }
+  .mapTitle {
+    font-size: 44px;
+  }
+}

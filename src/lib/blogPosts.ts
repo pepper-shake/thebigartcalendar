@@ -35,6 +35,36 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: 'christmas-workshops-lisbon',
+    layout: 'article',
+    kicker: 'Lisbon · Christmas 2026',
+    title: '10 Christmas workshops in Lisbon to boost your festive mood',
+    cardTitle: '10 Christmas workshops in Lisbon to boost your festive mood',
+    metaTitle: 'Christmas Workshops in Lisbon 2026: 10 Festive Classes to Book',
+    description:
+      'Wreaths, tree ornaments, pottery, kintsugi, hand-dipped candles and typewritten letters: 10 Christmas workshops in Lisbon from 12 to 20 December 2026, with dates, venues and prices.',
+    excerpt:
+      'A wreath for the door, ornaments for the tree, a mug off the wheel, a hand-dipped candle, a letter on a real typewriter. Here are 10 Christmas workshops in Lisbon between 12 and 20 December, most of them beginner-friendly and finished in an afternoon.',
+    keywords: [
+      'christmas workshops lisbon',
+      'workshops de Natal Lisboa',
+      'christmas wreath workshop lisbon',
+      'christmas ornament workshop',
+      'pottery workshop lisbon',
+      'roda de oleiro Lisboa',
+      'kintsugi workshop lisboa',
+      'leather journal workshop lisbon',
+      'candle making workshop lisbon',
+      'things to do in Lisbon in December',
+      'Amazonas Christmas market',
+    ],
+    publishedAt: '2026-12-10',
+    image: '/blog/christmas-workshops-lisbon/share.jpg',
+    imageAlt: 'A box of handwritten letters to Santa, with "Dear Santa" in red glitter, under a Christmas tree',
+    cover: '/blog/christmas-workshops-lisbon/card-cover.jpg',
+    coverAlt: 'A box of letters to Santa in front of a Christmas tree and wrapped presents',
+  },
+  {
     slug: 'museu-nacional-de-arte-antiga-reopens-with-free-entry',
     layout: 'article',
     title: "One of Portugal's most important museums reopens, with free entry",

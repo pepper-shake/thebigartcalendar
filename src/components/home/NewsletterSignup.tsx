@@ -12,7 +12,16 @@ const BLUSH = CARD_SCHEMES[0];
 
 /** Newsletter sign-up band (homepage, Where art happens). A plain form posting
  *  to a server action, so it also works before hydration / without JS. */
-export default function NewsletterSignup({ source = 'home' }: { source?: NewsletterSource }) {
+export default function NewsletterSignup({
+  source = 'home',
+  title = 'Sketch. Make. Meet artists. In your city.',
+  lead = 'One email a month with the workshops, life-drawing sessions and creative meetups happening near you',
+}: {
+  source?: NewsletterSource;
+  /** Heading and lead; a page may word them for its own readers. */
+  title?: string;
+  lead?: string;
+}) {
   const [state, action, pending] = useActionState<SignupState, FormData>(subscribeToNewsletter, { status: 'idle' });
 
   // A key event (conversion) in GA4: see docs/references/analytics.md.
@@ -29,11 +38,9 @@ export default function NewsletterSignup({ source = 'home' }: { source?: Newslet
       <div className={s.wrap}>
         <div className={s.newsletterText}>
           <h2 id="newsletter" className={s.newsletterTitle}>
-            Sketch. Make. Meet artists. In your city.
+            {title}
           </h2>
-          <p className={s.newsletterLead}>
-            One email a month with the workshops, life-drawing sessions and creative meetups happening near you
-          </p>
+          <p className={s.newsletterLead}>{lead}</p>
         </div>
 
         {state.status === 'ok' ? (
