@@ -25,10 +25,12 @@ export function absoluteUrl(path = '/'): string {
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-/** Social preview (og:image) for pages without their own picture: the homepage
- *  hero cropped to 1200×630 with the wordmark (public/og-default.jpg). */
+/** Social preview (og:image) for pages without their own picture: a 1200×630
+ *  capture of the homepage hero — wordmark, "Create connections through art",
+ *  intro and photo collage (public/og-default.jpg). Bump `?v=` whenever the file
+ *  changes: LinkedIn, Facebook etc. cache previews by URL. */
 export const DEFAULT_OG_IMAGE = {
-  url: '/og-default.jpg',
+  url: '/og-default.jpg?v=2',
   width: 1200,
   height: 630,
   alt: `${SITE_NAME} — ${SITE_TAGLINE}`,
