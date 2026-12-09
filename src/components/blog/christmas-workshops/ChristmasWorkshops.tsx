@@ -5,13 +5,12 @@ import { guideSerif } from '@/components/blog/fonts';
 import { EventImage } from '@/components/events/EventImage';
 import type { BlogPost } from '@/lib/blogPosts';
 import { absoluteUrl } from '@/lib/site';
+import IntroVideo from './IntroVideo';
 import WorkshopMap from './WorkshopMap';
 import { WORKSHOPS, icsHref, workshopAnchor, workshopNumber, type Workshop } from './workshops';
 import s from './ChristmasWorkshops.module.css';
 
 const A = '/blog/christmas-workshops-lisbon';
-// The intro photo: the wreath workshop's event image.
-const INTRO_PHOTO_EVENT = 'christmas-wreaths-lisbon-c50fd584';
 
 /** Image fallback ladders, keyed by event slug (from the page's event lookup). */
 export type EventImages = Record<string, string[]>;
@@ -53,11 +52,7 @@ export default function ChristmasWorkshops({ post, images }: { post: BlogPost; i
       {/* 02 Intro: covers the hero. */}
       <ScrollScene mode="view" cover stageClassName={s.intro} label="About this list">
         <div className={s.introPhoto}>
-          <EventImage
-            candidates={images[INTRO_PHOTO_EVENT] ?? []}
-            alt="A Christmas wreath workshop at the Amazonas market in Marvila"
-            loading="lazy"
-          />
+          <IntroVideo src={`${A}/intro.mp4`} poster={`${A}/intro-poster.jpg`} />
         </div>
         <div className={s.introCopy}>
           <p className={s.introKicker}>Winter 2026</p>

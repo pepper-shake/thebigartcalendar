@@ -101,7 +101,7 @@
   background: #dadad7;
   flex-shrink: 0;
 }
-.introPhoto img,
+.introPhoto video,
 .storyPhoto img {
   position: absolute;
   inset: 0;
