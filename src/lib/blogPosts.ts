@@ -43,8 +43,9 @@ export const BLOG_POSTS: BlogPost[] = [
     metaTitle: 'Christmas Workshops in Lisbon 2026: 10 Festive Classes to Book',
     description:
       'Wreaths, tree ornaments, pottery, kintsugi, hand-dipped candles and typewritten letters: 10 Christmas workshops in Lisbon from 12 to 20 December 2026, with dates, venues and prices.',
+    // Figma "Blog" 409:2177, with the candles and the 12–20 December range.
     excerpt:
-      'A wreath for the door, ornaments for the tree, a mug off the wheel, a hand-dipped candle, a letter on a real typewriter. Here are 10 Christmas workshops in Lisbon between 12 and 20 December, most of them beginner-friendly and finished in an afternoon.',
+      'Wreath making, tree ornaments, pottery wheel, kintsugi, hand-dipped candles and a leather journal: hands-on Christmas classes in Lisbon from 12 to 20 December, with dates and prices',
     keywords: [
       'christmas workshops lisbon',
       'workshops de Natal Lisboa',
@@ -60,9 +61,9 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
     publishedAt: '2026-12-10',
     image: '/blog/christmas-workshops-lisbon/share.jpg',
-    imageAlt: 'A box of handwritten letters to Santa, with "Dear Santa" in red glitter, under a Christmas tree',
+    imageAlt: '10 Christmas workshops in Lisbon to boost your festive mood, in cream italic type over a box of letters to Santa',
     cover: '/blog/christmas-workshops-lisbon/card-cover.jpg',
-    coverAlt: 'A box of letters to Santa in front of a Christmas tree and wrapped presents',
+    coverAlt: '10 Christmas workshops in Lisbon to boost your festive mood, over a box of letters to Santa by a Christmas tree',
   },
   {
     slug: 'museu-nacional-de-arte-antiga-reopens-with-free-entry',

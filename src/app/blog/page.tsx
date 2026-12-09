@@ -23,11 +23,11 @@ function monthYear(iso: string): string {
   return `${MONTHS[m - 1]} · ${y}`;
 }
 
-// Figma "Blog" (Calendar 409:2165): title + intro on cream, an olive band of
-// post cards (the first one large), then the newsletter and the footer.
+// Figma "Blog" (Calendar 409:2165): title + intro, then the post cards on
+// cream (the newest one large), then the newsletter and the footer.
 export default function BlogPage() {
-  // Oldest first, as in the design: the first post is the large feature.
-  const posts = [...BLOG_POSTS].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
+  // Newest first: the latest post is the large feature.
+  const posts = [...BLOG_POSTS].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   return (
     <div className={`${home.home} ${wah.page} min-h-full flex flex-col`} style={{ backgroundColor: 'var(--page)' }}>
       <main className="flex-1">

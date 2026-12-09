@@ -1,15 +1,16 @@
 /* /blog index (Figma "Calendar" 409:2165). The intro reuses the "Where art
-   happens" title + copy split; this file is the olive band of post cards.
-   Desktop: the first post as a 619px feature on the left, the rest in 310px
+   happens" title + copy split; this file is the post cards, on cream.
+   Desktop: the newest post as a 619px feature on the left, the rest in 310px
    cards two across on the right (x = 42 / 744 / 1088 at 1440px). */
 .intro {
   padding: clamp(16px, 2.1vw, 30px) 0 clamp(48px, 6.9vw, 100px);
+  background: #faf9f3; /* Figma 418:4817: the title band is cream too */
 }
 
 .posts {
   padding: clamp(24px, 2.92vw, 42px) 0 clamp(48px, 3.4vw, 49px);
-  background: #aaa462;
-  color: #fffef9;
+  background: #faf9f3;
+  color: #5a1f2e;
 }
 
 .grid {
@@ -73,7 +74,7 @@
   font-family: var(--font-meta);
   font-size: 16px;
   line-height: 18px;
-  color: #ffe4ad;
+  color: #946e73;
 }
 .title {
   font-family: var(--font-serif);
@@ -83,6 +84,7 @@
   letter-spacing: -0.02em;
 }
 .feature .title {
+  font-style: italic; /* Figma: Newsreader Italic */
   font-size: clamp(28px, 2.64vw, 38px);
   line-height: 1.2105; /* 46px at 38px */
 }
