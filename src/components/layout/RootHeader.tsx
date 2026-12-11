@@ -49,12 +49,12 @@ export default function RootHeader({
   }
 
   // Every other page, the homepage included: the site header (SiteHeader),
-  // the cream bar, then the announcement bar. The calendar skips the bar: it's
+  // the cream bar, with the announcement bar pinned above it. The calendar skips the bar: it's
   // a fixed-height app view, and has its own "This weekend" shortcut.
   return (
     <>
-      <SiteHeader onOpenMenu={() => setIsMenuOpen(true)} pathname={pathname} menu={menu} />
       {pathname !== '/calendar' && <AnnouncementBar items={announcements} />}
+      <SiteHeader onOpenMenu={() => setIsMenuOpen(true)} pathname={pathname} menu={menu} />
       <MenuPanel isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} hiddenHrefs={hiddenHrefs} />
     </>
   );

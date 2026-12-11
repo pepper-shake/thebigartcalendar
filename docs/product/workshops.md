@@ -6,7 +6,7 @@ Code: [WorkshopsPage](../../src/components/workshops/WorkshopsPage.tsx) (server-
 
 ## Layout
 - **Heading row** — "Workshops" on the left; on the right a short description (`WORKSHOPS_DESCRIPTION`). Stacks on phones.
-- **Month strip** — reuses the calendar's [MonthStrip](../../src/components/calendar/MonthStrip.tsx): the rolling next 12 months, months without workshops dimmed. It is `position: sticky` under the fixed site header (88px) and drops its top rule once stuck. Picking a month scrolls to that month; while scrolling, the month whose cards are at the top is marked active.
+- **Month strip** — reuses the calendar's [MonthStrip](../../src/components/calendar/MonthStrip.tsx): the rolling next 12 months, months without workshops dimmed. It is `position: sticky` under the fixed site header (`--header-offset`: 88px, plus 36px for the announcement bar) and drops its top rule once stuck. Picking a month scrolls to that month; while scrolling, the month whose cards are at the top is marked active.
 - **Cards** — the site's list card (`EventCard`), one per row. Grouped by month (an `sr-only` h2 per month, anchor `#month-YYYY-MM`); the strip follows the month in view. A workshop that's already running is listed under the current month.
 - **Newsletter band** — the shared [NewsletterSignup](../../src/components/home/NewsletterSignup.tsx), sign-up `source` = `workshops`. Then the footer.
 

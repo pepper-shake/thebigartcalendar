@@ -23,9 +23,20 @@ body:has([data-calendar-page]),
 body:has([data-light-page]) {
   --page: #FAF9F3;
 }
+/* Height of everything pinned at the top: the 88px header, plus the 36px
+   announcement bar above it on pages that show the bar. Sticky elements and
+   anchor offsets read --header-offset. */
+body {
+  --announce-h: 0px;
+  --header-offset: calc(88px + var(--announce-h));
+}
+body:has(.announce) {
+  --announce-h: 36px;
+}
 .site-header {
   position: fixed;
   inset: 0 0 auto;
+  top: var(--announce-h); /* under the announcement bar when it's shown */
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -248,19 +259,22 @@ a[href="/"] > img {
   line-height: 18px;
 }
 
-/* Holds the fixed header's place in the page flow. */
+/* Holds the fixed header's (and bar's) place in the page flow. */
 .site-header-spacer {
   flex: none;
-  height: 88px;
+  height: var(--header-offset);
 }
 /* Announcement bar (docs/product/announcement-bar.md): a 36px oxblood band
-   under the header, cream Geist 14, one message at a time (the others are
-   stacked in the same grid cell, faded out). */
+   pinned above the header, cream Geist 14, one message at a time (the others
+   are stacked in the same grid cell, faded out). */
 .announce {
-  flex: none;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 31;
   display: grid;
   place-items: center;
-  min-height: 36px;
+  height: 36px;
+  overflow: hidden;
   padding: 0 24px;
   background-color: #5a1f2e;
   color: #f2efe4;

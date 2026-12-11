@@ -14,14 +14,14 @@
 }
 /* Anchor jumps (list, map pins) clear the sticky site header. */
 .page [id] {
-  scroll-margin-top: 88px;
+  scroll-margin-top: var(--header-offset);
 }
 .page img {
   max-width: none;
 }
 
 /* 01 Hero ---------------------------------------------------------------- */
-/* Exactly one screen under the fixed 88px site header, at any window size:
+/* Exactly one screen under the fixed site header (--header-offset), at any window size:
    the pinned stage sticks just below the header, and the type scales with
    the viewport's width and height (whichever is tighter). */
 .hero {
@@ -29,7 +29,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  --hero-h: calc(100svh - 88px);
+  --hero-h: calc(100svh - var(--header-offset));
 }
 .page .heroScene > .hero {
   height: var(--hero-h);
@@ -37,7 +37,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .page .heroScene > .hero {
-    top: 88px;
+    top: var(--header-offset);
   }
 }
 .heroPhoto {

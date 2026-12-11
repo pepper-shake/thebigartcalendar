@@ -69,7 +69,7 @@ export default async function WorkshopsPage() {
             anchor is offset by the header + strip (88 + 84) and some air. */}
         <div className="px-6 md:px-[42px] pt-6 md:pt-[42px] pb-16 md:pb-[90px] flex flex-col gap-4">
           {[...byMonth].map(([key, list]) => (
-            <section key={key} id={`month-${key}`} aria-labelledby={`month-${key}-title`} className="scroll-mt-[188px]">
+            <section key={key} id={`month-${key}`} aria-labelledby={`month-${key}-title`} className="scroll-mt-[calc(var(--header-offset)+100px)]">
               <h2 id={`month-${key}-title`} className="sr-only">
                 {monthLabel(key)}
               </h2>

@@ -253,7 +253,7 @@
    24px down, four equal cards: a 310×240 image, two Geist meta lines and a
    24px serif title. */
 .band {
-  scroll-margin-top: 88px; /* /#this-month links land under the fixed header */
+  scroll-margin-top: var(--header-offset); /* /#this-month links land under the fixed header */
   padding: clamp(40px, 4.3vw, 62px) 0;
   background-color: #f2efe4;
   color: var(--ink);

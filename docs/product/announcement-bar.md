@@ -1,8 +1,8 @@
 # Announcement bar
 
-A thin oxblood band right under the site header, on every page except the calendar and blog landings. It shows one short message at a time, each a link with an arrow. Phase 1 of [exec-plans/active/plan-ahead-and-personal-digest.md](../exec-plans/active/plan-ahead-and-personal-digest.md). Built without a Figma design (2026-12-11).
+A thin oxblood band pinned at the very top of the page, above the site header (moved there 2026-12-11 at the owner's request), on every page except the calendar and blog landings. It shows one short message at a time, each a link with an arrow. Phase 1 of [exec-plans/active/plan-ahead-and-personal-digest.md](../exec-plans/active/plan-ahead-and-personal-digest.md). Built without a Figma design (2026-12-11).
 
-**Code:** [AnnouncementBar.tsx](../../src/components/layout/AnnouncementBar.tsx) (client: the rotation), messages built on the server in [src/lib/announcements.ts](../../src/lib/announcements.ts), wired in the root layout ([layout.tsx](../../src/app/layout.tsx)) and rendered by [RootHeader](../../src/components/layout/RootHeader.tsx) after the header. Styles: `.announce` in `globals.css`.
+**Code:** [AnnouncementBar.tsx](../../src/components/layout/AnnouncementBar.tsx) (client: the rotation), messages built on the server in [src/lib/announcements.ts](../../src/lib/announcements.ts), wired in the root layout ([layout.tsx](../../src/app/layout.tsx)) and rendered by [RootHeader](../../src/components/layout/RootHeader.tsx) before the header. Styles: `.announce` in `globals.css`.
 
 ## Messages, in order
 1. **This weekend:** "This weekend in Lisbon: 43 art events →" to the busiest city's [weekend page](this-weekend.md). Left out on a quiet weekend or if the DB is unreachable.
@@ -16,7 +16,7 @@ To announce something, add an entry to `SEASONAL` (`id`, `text`, `href`, `until`
 - Crossfades (0.4s) to the next message every 5 s. Rotation pauses while the pointer or keyboard focus is on the bar and is off under `prefers-reduced-motion` (the first message stays).
 - All messages are in the HTML as real links (crawlable); the hidden ones are `inert`. `data-nosnippet` keeps Google from quoting it.
 - **Not on the calendar**, a fixed-height app view that has its own "This weekend" button, nor on blog landings, which have no site header.
-- It scrolls away with the page; the header stays fixed above it.
+- It stays fixed at the top with the header right under it. `body:has(.announce)` sets `--announce-h: 36px`, which moves the header down and makes `--header-offset` 124px, so the spacer, sticky strips and anchor offsets all clear both. Pages without the bar keep 88px.
 
 ## Analytics
 `announcement_click` with `id` (`this-weekend`, `waiting-list` or the seasonal id). See [analytics.md](../references/analytics.md).
