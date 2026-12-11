@@ -28,7 +28,7 @@ Spec: [product/this-weekend.md](../../product/this-weekend.md).
 - [x] Linked from the city page ("What's on this weekend →"), the header ("Weekend" in the bar, "This weekend" in the full menu, both to Lisbon) and the footer (Lisbon and Porto).
 - [x] City switcher chips on the page.
 - [x] A "This weekend in Lisbon →" button on the calendar page, before Join (2026-12-11).
-- [x] Linked from the announcement bar and a "This weekend" band on the homepage (2026-12-11, no Figma design).
+- [x] Linked from the announcement bar (no Figma design) and the homepage, where "Art events this weekend" (Figma `523:9895`) replaces Editor's choice whenever anything is on (2026-12-11).
 - [x] Empty state: "Quiet weekend. Here's what's on next week", with events starting in the 7 days after.
 
 ### 3. "Your year in art" public pages (the "this year" scale: plan travel and book early)
@@ -71,6 +71,7 @@ Evergreen explainers as blog posts, linked from event pages of the matching type
 - **Sending provider limits:** stay on Resend Free or upgrade once the list grows?
 
 ## Decision log
+- 2026-12-11: Homepage: the weekend section and Editor's choice merged into one band (Figma `523:9895`). Editor's choice now shows only on a quiet weekend.
 - 2026-12-11: Built the announcement bar, the calendar shortcut and the homepage band without Figma, from the existing colours and type. The bar is under the header, not above it (the header is fixed), and is left off the calendar.
 - 2026-12-11: Started with phase 2 ("This weekend") ahead of the bar. URLs nested under the city (`/cities/lisbon/this-weekend`).
 - 2026-12-11: Plan created from the chani.com review. All six ideas accepted. Pre-ticked consent rejected (GDPR). Personalisation via e-mailed token links, not accounts.

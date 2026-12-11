@@ -33,4 +33,4 @@ Under the subline, one chip per city with events this weekend, busiest first, ea
 - **Announcement bar:** its first message, "This weekend in Lisbon: 43 art events →" ([announcement-bar.md](announcement-bar.md)).
 - **Homepage:** the "Art events this weekend" band under the hero (Figma `523:9895`), with a tab per city and four photo cards; it takes Editor's choice's place whenever anything is on ([homepage.md](homepage.md)).
 
-The calendar button, the bar and the homepage band all point at the **busiest city this weekend** (Lisbon, in practice), from [`getWeekendSummary()`](../../src/lib/weekendSummary.ts). The header and footer links are fixed to Lisbon. All three were built without a Figma design (2026-12-11), from the site's existing colours and type.
+The calendar button and the bar point at the **busiest city this weekend** (Lisbon, in practice), and the homepage band opens on it, from [`getWeekendSummary()`](../../src/lib/weekendSummary.ts). The header and footer links are fixed to Lisbon. The calendar button and the bar were built without a Figma design (2026-12-11), from the site's existing colours and type; the homepage band follows Figma.

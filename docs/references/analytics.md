@@ -54,7 +54,7 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 |---|---|---|
 | `newsletter_signup` | The newsletter form succeeds ([NewsletterSignup](../../src/components/home/NewsletterSignup.tsx)) | `source` = `home`, `calendar`, `event`, `where-art-happens`, `blog`, `workshops` or `places` (the homepage and event pages had no band 2026-12-05 → 2026-12-11; `calendar` since 2026-12-11) |
 | `announcement_click` | A message in the announcement bar is clicked ([AnnouncementBar](../../src/components/layout/AnnouncementBar.tsx), since 2026-12-11) | `id` = `this-weekend`, `waiting-list` or a seasonal id from [announcements.ts](../../src/lib/announcements.ts) |
-| `editor_choice_click` | A card in Editor's choice is clicked | `item` = event slug, `position` 1–5 (1 = large card) |
+| `editor_choice_click` | A card in Editor's choice is clicked (only shown on a quiet weekend since 2026-12-11) | `item` = event slug, `position` 1–5 (1 = large card) |
 | `more_like_this_click` | A card in an event page's "More like this" row is clicked | `item` = event slug, `position` 1–4 |
 | `next_day_click` | A day in the next-days strip is clicked (strip not on the homepage since 2026-11-29) | `date` = YYYY-MM-DD, `position` 1–4 |
 | `full_calendar_click` | Links to the full calendar | `from` = `home_hero` 2026-11-29 → 2026-11-30 only (the "Start exploring →" button, now removed), `home` before |
@@ -67,7 +67,8 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 | `im_going_error` | A submit is refused (since 2026-12-11) | `reason` = `email` (browser: empty/malformed address), `no_consent` (browser: box not ticked), `server` (the action refused or failed) |
 | `im_going_book_click` | "Just book on the organiser's site ↗" in the pop-up (since 2026-12-11) | `stage` = `viewed` / `typed` / `done` |
 | `im_going_close` | The pop-up is closed (✕, Escape, tap outside; since 2026-12-11) | `stage` = `viewed` (left without typing) / `typed` (typed, didn't finish) / `done` (after signing up) |
-| `weekend_shortcut_click` | A link to a "This weekend" page: the calendar header's outline button or the homepage band's button (since 2026-12-11) | `from` = `calendar` \| `home`, `city` = city slug |
+| `weekend_shortcut_click` | A link to a "This weekend" page: the calendar header's outline button or the homepage band's "See what's on this weekend" (since 2026-12-11) | `from` = `calendar` \| `home`, `city` = city slug |
+| `weekend_card_click` | A card in the homepage's "Art events this weekend" band (since 2026-12-11) | `item` = event slug, `position` 1–4, `city` = the selected tab |
 | `whats_new_click` | A card in What's new? is clicked | `kind` = `event` \| `post`, `item` = slug, `position` 1–6 |
 
 **"I'm going" funnel:** `im_going_open` → `im_going_typed` → `waitlist_signup` (`from=event`); the exits are `im_going_close` and `im_going_book_click` (their `stage` says where), and `im_going_error` shows a submit that was blocked. `stage` and `reason` are registered as custom dimensions ("Stage", "Reason", 2026-12-11), so they show in standard reports from that day on.
