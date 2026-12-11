@@ -15,6 +15,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { neon } from '@neondatabase/serverless';
 import { MANUAL_STORIES } from './manual';
 import { bannedPhrases, checkDraft, promptText, type Draft } from './checks';
+import { PORTUGAL_ONLY_MODE, VISIBLE_COUNTRIES } from '../../src/config/feature-flags';
 
 const MODEL = 'claude-opus-5-5';
 /** Below this many characters of description, a page is too thin for a story. */
@@ -228,6 +229,7 @@ async function main() {
            organiser_name, price, source_url, coalesce(description_override, description) AS d
     FROM events
     WHERE status = 'published' AND coalesce(end_date, start_date) >= current_date
+      AND (${!PORTUGAL_ONLY_MODE} OR lower(country) = ANY(${VISIBLE_COUNTRIES.map((c) => c.toLowerCase())}))
     ORDER BY start_date`) as EventRow[];
   const existing = new Map(((await sql`SELECT key, status, model, source_hash, prompt_version FROM event_stories`) as StoryRow[]).map((r) => [r.key, r]));
 
