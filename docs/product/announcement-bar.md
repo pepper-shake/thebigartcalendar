@@ -1,0 +1,22 @@
+# Announcement bar
+
+A thin oxblood band right under the site header, on every page except the calendar and blog landings. It shows one short message at a time, each a link with an arrow. Phase 1 of [exec-plans/active/plan-ahead-and-personal-digest.md](../exec-plans/active/plan-ahead-and-personal-digest.md). Built without a Figma design (2026-12-11).
+
+**Code:** [AnnouncementBar.tsx](../../src/components/layout/AnnouncementBar.tsx) (client: the rotation), messages built on the server in [src/lib/announcements.ts](../../src/lib/announcements.ts), wired in the root layout ([layout.tsx](../../src/app/layout.tsx)) and rendered by [RootHeader](../../src/components/layout/RootHeader.tsx) after the header. Styles: `.announce` in `globals.css`.
+
+## Messages, in order
+1. **This weekend:** "This weekend in Lisbon: 43 art events →" to the busiest city's [weekend page](this-weekend.md). Left out on a quiet weekend or if the DB is unreachable.
+2. **Seasonal ones** from `SEASONAL` in `announcements.ts`, each with an `until` date (inclusive) after which it drops off by itself. Now: "Christmas workshops in Lisbon: make your gifts by hand →" to the Christmas workshops post, until 24 Dec 2026.
+3. **Waiting list:** "Make art with people, not alone. Join the waiting list →" (always there).
+
+To announce something, add an entry to `SEASONAL` (`id`, `text`, `href`, `until`). Keep it short: on a 375px phone about 40 characters fit before the ellipsis.
+
+## Look and behaviour
+- 36px tall, oxblood `#5A1F2E`, cream `#F2EFE4` Geist 400 14/18, centred. A message too long for the width ends in an ellipsis. Underlined on hover or keyboard focus.
+- Crossfades (0.4s) to the next message every 5 s. Rotation pauses while the pointer or keyboard focus is on the bar and is off under `prefers-reduced-motion` (the first message stays).
+- All messages are in the HTML as real links (crawlable); the hidden ones are `inert`. `data-nosnippet` keeps Google from quoting it.
+- **Not on the calendar**, a fixed-height app view that has its own "This weekend" button, nor on blog landings, which have no site header.
+- It scrolls away with the page; the header stays fixed above it.
+
+## Analytics
+`announcement_click` with `id` (`this-weekend`, `waiting-list` or the seasonal id). See [analytics.md](../references/analytics.md).

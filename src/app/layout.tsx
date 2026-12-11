@@ -8,8 +8,10 @@ import JsonLd from "@/components/seo/JsonLd";
 import { websiteJsonLd, organizationJsonLd } from "@/lib/jsonld";
 import { OG_BASE, SITE_NAME, SITE_DESCRIPTION, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { EVENT_TYPES } from "@/lib/eventTypes";
-import { listActiveTypes } from "@/lib/events";
+import { listActiveTypes, todayISO } from "@/lib/events";
 import { getHeaderMenu, EMPTY_MENU, type HeaderMenu } from "@/lib/headerMenu";
+import { getWeekendSummary } from "@/lib/weekendSummary";
+import { buildAnnouncements, type Announcement } from "@/lib/announcements";
 import "./globals.css";
 
 // Menu links to type hubs with no upcoming events (those pages 404). If the DB
@@ -31,6 +33,13 @@ async function headerMenu(): Promise<HeaderMenu> {
   } catch {
     return EMPTY_MENU;
   }
+}
+
+// The announcement bar's messages. An unreachable DB drops only the
+// "This weekend" one (it needs the events); the others still show.
+async function announcements(): Promise<Announcement[]> {
+  const weekend = await getWeekendSummary().catch(() => null);
+  return buildAnnouncements(weekend, todayISO());
 }
 
 const geistSans = Geist({
@@ -76,14 +85,14 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [hiddenHrefs, menu] = await Promise.all([hiddenTypeHrefs(), headerMenu()]);
+  const [hiddenHrefs, menu, bar] = await Promise.all([hiddenTypeHrefs(), headerMenu(), announcements()]);
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="h-full flex flex-col text-ink" style={{ backgroundColor: 'var(--page)' }}>
-        <RootHeader hiddenHrefs={hiddenHrefs} menu={menu} />
+        <RootHeader hiddenHrefs={hiddenHrefs} menu={menu} announcements={bar} />
         <div className="flex-1 min-h-0">
           <PageTransition>{children}</PageTransition>
         </div>

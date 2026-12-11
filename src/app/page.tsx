@@ -7,6 +7,9 @@ import { itemListJsonLd } from '@/lib/jsonld';
 import EditorChoice from '@/components/home/EditorChoice';
 import HomeHero from '@/components/home/HomeHero';
 import HomeTiles from '@/components/home/HomeTiles';
+import WeekendBand from '@/components/home/WeekendBand';
+import { getWeekendSummary } from '@/lib/weekendSummary';
+import { weekendDays } from '@/lib/heroBadges';
 import s from '@/components/home/Home.module.css';
 import JsonLd from '@/components/seo/JsonLd';
 import SiteFooter from '@/components/layout/SiteFooter';
@@ -26,10 +29,11 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const today = todayISO();
-  const [current, activeTypes, shops] = await Promise.all([
+  const [current, activeTypes, shops, weekend] = await Promise.all([
     getCurrentEvents(),
     listActiveTypes(),
     listPlaces({ category: 'shop' }),
+    getWeekendSummary(),
   ]);
   const { events, curated } = selectEditorChoice(current, today);
   const counts = homeTileCounts(current, shops.length);
@@ -38,6 +42,8 @@ export default async function HomePage() {
     <div className={`${s.home} ${s.homePage} min-h-full flex flex-col`}>
       <main className="flex-1">
         <HomeHero workshops={counts.allWorkshops} />
+
+        <WeekendBand weekend={weekend} sat={weekendDays(today).sat} />
 
         <EditorChoice events={events} curated={curated} month={Number(today.slice(5, 7))} activeTypes={activeTypes} />
 

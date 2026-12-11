@@ -53,6 +53,7 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 | Event | When | Params |
 |---|---|---|
 | `newsletter_signup` | The newsletter form succeeds ([NewsletterSignup](../../src/components/home/NewsletterSignup.tsx)) | `source` = `home`, `where-art-happens`, `blog`, `workshops` or `places` (`event` until 2026-12-05, when the event page lost its newsletter band) |
+| `announcement_click` | A message in the announcement bar is clicked ([AnnouncementBar](../../src/components/layout/AnnouncementBar.tsx), since 2026-12-11) | `id` = `this-weekend`, `waiting-list` or a seasonal id from [announcements.ts](../../src/lib/announcements.ts) |
 | `editor_choice_click` | A card in Editor's choice is clicked | `item` = event slug, `position` 1–5 (1 = large card) |
 | `more_like_this_click` | A card in an event page's "More like this" row is clicked | `item` = event slug, `position` 1–4 |
 | `next_day_click` | A day in the next-days strip is clicked (strip not on the homepage since 2026-11-29) | `date` = YYYY-MM-DD, `position` 1–4 |
@@ -62,6 +63,7 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 | `contact_submit` | The /contact form succeeds ([ContactForm](../../src/app/contact/ContactForm.tsx)) | none |
 | `waitlist_signup` | The /waiting-list form succeeds ([WaitlistForm](../../src/app/waiting-list/WaitlistForm.tsx)), or the event page's "I'm going" pop-up ([ImGoingButton](../../src/components/events/ImGoingButton.tsx)) | `from` = `event` for the pop-up; none on /waiting-list |
 | `im_going_open` | The "I'm going" button on an event page opens the waiting-list pop-up | none |
+| `weekend_shortcut_click` | A link to a "This weekend" page: the calendar header's outline button or the homepage band's button (since 2026-12-11) | `from` = `calendar` \| `home`, `city` = city slug |
 | `whats_new_click` | A card in What's new? is clicked | `kind` = `event` \| `post`, `item` = slug, `position` 1–6 |
 
 **Key events** (GA → Admin → Data display → Events → Key events): `waitlist_signup` (marked 2026-12-06). `newsletter_signup` should be one too, but it hasn't been received yet, so GA can't list it; star it under Recent events once it appears. GA lists a new event name only after it has been received once.

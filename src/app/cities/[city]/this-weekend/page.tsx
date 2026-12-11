@@ -8,7 +8,8 @@ import EventCard from '@/components/events/EventCard';
 import JsonLd from '@/components/seo/JsonLd';
 import { getCurrentEvents, getEventsByCitySlug, todayISO } from '@/lib/events';
 import { citySlug } from '@/lib/slug';
-import { nextWeekEvents, weekendCities, weekendFor, type WeekendCity } from '@/lib/weekend';
+import { nextWeekEvents, weekendCities, weekendFor } from '@/lib/weekend';
+import WeekendCityChips from '@/components/weekend/WeekendCityChips';
 import { itemListJsonLd } from '@/lib/jsonld';
 import { OG_BASE, absoluteUrl } from '@/lib/site';
 import type { ArtEvent } from '@/types';
@@ -62,36 +63,6 @@ const linkStyle: React.CSSProperties = {
 // The card shows one date. "Last chance" cards show their closing day and
 // "On all weekend" cards the weekend's first day still to come, so a show that
 // opened in October doesn't read as an October event.
-// City switcher (header and footer link to Lisbon): one chip per city with
-// something on this weekend, the current one filled in oxblood.
-function CityChips({ cities, current }: { cities: WeekendCity[]; current: string }) {
-  if (cities.length < 2) return null;
-  return (
-    <nav aria-label="Other cities this weekend" className="-mt-4 mb-10">
-      <ul className="flex flex-wrap gap-2">
-        {cities.map((c) => {
-          const isCurrent = c.slug === current;
-          return (
-            <li key={c.slug}>
-              <Link
-                href={`/cities/${c.slug}/this-weekend`}
-                aria-current={isCurrent ? 'page' : undefined}
-                className={`inline-flex items-baseline gap-1.5 px-[14px] py-[10px] transition-colors ${
-                  isCurrent ? 'bg-[#5A1F2E] text-[#F2EFE4]' : 'bg-[#E5E1D3] text-[#5A1F2E] hover:bg-[#D9D4C2]'
-                }`}
-                style={{ fontFamily: 'var(--font-meta)', fontWeight: 400, fontSize: 14, lineHeight: '18px' }}
-              >
-                {c.name}
-                <span style={{ opacity: 0.62 }}>{c.count}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
 function Group({
   id,
   title,
@@ -149,7 +120,10 @@ export default async function CityWeekendPage({ params }: Params) {
         ]}
       />
       <PageHeading sub={sub}>Art in {city} this weekend</PageHeading>
-      <CityChips cities={cities} current={slug} />
+      {/* City switcher: the header and footer link to Lisbon. */}
+      {cities.length > 1 && (
+        <WeekendCityChips cities={cities} current={slug} label="Other cities this weekend" className="-mt-4 mb-10" />
+      )}
 
       <div className="flex flex-col gap-10">
         {weekend.groups.map((g) => (

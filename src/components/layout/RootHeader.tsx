@@ -4,10 +4,20 @@ import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import MenuPanel from './MenuPanel';
 import SiteHeader from './SiteHeader';
+import AnnouncementBar from './AnnouncementBar';
+import type { Announcement } from '@/lib/announcements';
 import { isBlogLandingPath } from '@/lib/blogPosts';
 import type { HeaderMenu } from '@/lib/headerMenu';
 
-export default function RootHeader({ hiddenHrefs = [], menu }: { hiddenHrefs?: string[]; menu: HeaderMenu }) {
+export default function RootHeader({
+  hiddenHrefs = [],
+  menu,
+  announcements = [],
+}: {
+  hiddenHrefs?: string[];
+  menu: HeaderMenu;
+  announcements?: Announcement[];
+}) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
 
@@ -39,10 +49,12 @@ export default function RootHeader({ hiddenHrefs = [], menu }: { hiddenHrefs?: s
   }
 
   // Every other page, the homepage included: the site header (SiteHeader),
-  // the cream bar.
+  // the cream bar, then the announcement bar. The calendar skips the bar: it's
+  // a fixed-height app view, and has its own "This weekend" shortcut.
   return (
     <>
       <SiteHeader onOpenMenu={() => setIsMenuOpen(true)} pathname={pathname} menu={menu} />
+      {pathname !== '/calendar' && <AnnouncementBar items={announcements} />}
       <MenuPanel isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} hiddenHrefs={hiddenHrefs} />
     </>
   );

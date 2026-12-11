@@ -648,3 +648,84 @@
     }
   }
 }
+
+/* "This weekend" band (WeekendBand; not in Figma): between the hero and
+   Editor's choice, on the page cream, framed by two hairlines. Phones stack
+   the intro over the picks; from 1024px they sit side by side. */
+.weekend {
+  padding: 0 var(--site-gap) clamp(40px, 4.3vw, 62px);
+  color: var(--oxblood);
+}
+.weekendInner {
+  display: grid;
+  gap: 28px;
+  padding: 32px 0;
+  border-top: 1px solid rgb(90 31 46 / 0.18);
+  border-bottom: 1px solid rgb(90 31 46 / 0.18);
+}
+@media (min-width: 1024px) {
+  .weekendInner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 64px;
+  }
+}
+.weekendIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.weekendEyebrow {
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 18px;
+  color: #999355; /* the hero eyebrow's olive */
+}
+.weekendTitle {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: var(--font-size-l);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.weekendTitle a:hover {
+  opacity: 0.7;
+}
+.weekendList {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+.weekendList ul {
+  width: 100%;
+}
+.weekendList li + li {
+  border-top: 1px solid rgb(90 31 46 / 0.18);
+}
+.weekendPick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 0;
+}
+.weekendPick:hover .weekendPickTitle {
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 3px;
+}
+.weekendPickTitle {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+.weekendMeta {
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 18px;
+  color: #977279;
+}

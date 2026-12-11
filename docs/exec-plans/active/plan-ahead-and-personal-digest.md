@@ -15,10 +15,11 @@
 
 ### 1. Announcement bar (quick win)
 A thin band at the top of the site, cycling through 2–3 short links, e.g. "This weekend in Lisbon →", "Your 2027 in art →", "Christmas workshops →".
-- [ ] Figma frame for the bar (mobile first: one message at a time, swipe or fade; desktop: marquee or fade).
-- [ ] `AnnouncementBar` server component in `src/components/layout/`. The messages live in `src/lib/announcements.ts` (text, href, optional start and end dates so seasonal ones expire). Every message is in the HTML (crawlable links), and CSS or a small client island handles the rotation. Respect `prefers-reduced-motion`.
-- [ ] GA event `announcement_click` with the message id.
-- [ ] Doc: section in [design/style.md](../../design/style.md) plus a short product note.
+Spec: [product/announcement-bar.md](../../product/announcement-bar.md).
+- [x] Built without a Figma frame (2026-12-11), from the site's colours and type: oxblood band, one message at a time, crossfading.
+- [x] `AnnouncementBar` client component in `src/components/layout/`, messages from `src/lib/announcements.ts` (seasonal ones with an `until` date). Every message is in the HTML. Rotation pauses on hover or focus and is off for reduced motion.
+- [x] GA event `announcement_click` with the message id.
+- [x] Docs: [design/style.md](../../design/style.md) and the product note.
 
 ### 2. "This weekend" pages (the "today" scale: a reason to return weekly)
 Spec: [product/this-weekend.md](../../product/this-weekend.md).
@@ -26,8 +27,8 @@ Spec: [product/this-weekend.md](../../product/this-weekend.md).
 - [x] `ItemList` JSON-LD, canonical URL, sitemap and `llms.txt` entries. Title: "Art in Lisbon this weekend".
 - [x] Linked from the city page ("What's on this weekend →"), the header ("Weekend" in the bar, "This weekend" in the full menu, both to Lisbon) and the footer (Lisbon and Porto).
 - [x] City switcher chips on the page.
-- [ ] A "This weekend" shortcut on the calendar page, by the filters (design first).
-- [ ] Linked from the announcement bar (phase 1) and the homepage (no slot yet; the unused `weekendBadge` could come back as a tile).
+- [x] A "This weekend in Lisbon →" button on the calendar page, before Join (2026-12-11).
+- [x] Linked from the announcement bar and a "This weekend" band on the homepage (2026-12-11, no Figma design).
 - [x] Empty state: "Quiet weekend. Here's what's on next week", with events starting in the 7 days after.
 
 ### 3. "Your year in art" public pages (the "this year" scale: plan travel and book early)
@@ -70,5 +71,6 @@ Evergreen explainers as blog posts, linked from event pages of the matching type
 - **Sending provider limits:** stay on Resend Free or upgrade once the list grows?
 
 ## Decision log
+- 2026-12-11: Built the announcement bar, the calendar shortcut and the homepage band without Figma, from the existing colours and type. The bar is under the header, not above it (the header is fixed), and is left off the calendar.
 - 2026-12-11: Started with phase 2 ("This weekend") ahead of the bar. URLs nested under the city (`/cities/lisbon/this-weekend`).
 - 2026-12-11: Plan created from the chani.com review. All six ideas accepted. Pre-ticked consent rejected (GDPR). Personalisation via e-mailed token links, not accounts.

@@ -99,12 +99,12 @@ export interface WeekendCity {
 }
 
 /** Cities with something on this weekend, busiest first, for the page's city
- *  switcher. The current city is always included, even on a quiet weekend. */
+ *  switcher. The current city, if given, is always included, even on a quiet weekend. */
 export function weekendCities(
   events: ArtEvent[],
   today: string,
   slugOf: (city: string) => string,
-  current: { name: string; slug: string },
+  current?: { name: string; slug: string },
 ): WeekendCity[] {
   const { sat, sun } = weekendDays(today);
   const map = new Map<string, WeekendCity>();
@@ -115,6 +115,6 @@ export function weekendCities(
     if (c) c.count++;
     else map.set(slug, { name: e.city, slug, count: 1 });
   }
-  if (!map.has(current.slug)) map.set(current.slug, { ...current, count: 0 });
+  if (current && !map.has(current.slug)) map.set(current.slug, { ...current, count: 0 });
   return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
