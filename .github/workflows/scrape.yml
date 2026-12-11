@@ -35,6 +35,16 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 
+      # Editorial stories for new organiser pages (docs/product/event-stories.md).
+      # Runs even when a scraper failed; never turns the run red.
+      - name: Write event stories
+        if: success() || failure()
+        continue-on-error: true
+        run: npx tsx scripts/stories/generate.ts
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
       - name: Save this run's failures
         if: always()
         uses: actions/cache/save@v4

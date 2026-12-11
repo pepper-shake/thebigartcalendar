@@ -1,4 +1,4 @@
-import { pgTable, text, date, timestamp, doublePrecision, jsonb, serial } from 'drizzle-orm/pg-core';
+import { pgTable, text, date, timestamp, doublePrecision, jsonb, serial, index } from 'drizzle-orm/pg-core';
 
 export const events = pgTable('events', {
   id: text('id').primaryKey(), // hash(sourceUrl + title + startDate)
@@ -127,3 +127,27 @@ export const waitlistSignups = pgTable('waitlist_signups', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
+
+// Editorial "Why it's worth going" stories for event pages, written by
+// scripts/stories/generate.ts (or by hand) — see docs/product/event-stories.md.
+// One row per organiser page (`source_url`), so every session of a workshop
+// shares a story; `title` is set only when one page lists different events.
+// Pages are shown while status is 'draft' or 'approved'. The generator never
+// touches 'approved'/'hidden' rows or rows with model = 'manual'.
+// Added by hand (CREATE TABLE IF NOT EXISTS), like contact_messages.
+export const eventStories = pgTable('event_stories', {
+  key: text('key').primaryKey(),                 // source_url, or source_url + '#' + lower(title)
+  sourceUrl: text('source_url').notNull(),
+  title: text('title'),                          // only when the source URL is shared
+  angle: text('angle'),
+  body: text('body'),                            // null when skipped
+  forYouIf: text('for_you_if'),
+  status: text('status').notNull().default('draft'), // 'draft' | 'approved' | 'hidden' | 'skipped'
+  note: text('note'),                            // why it was skipped / failed checks
+  sourceHash: text('source_hash'),               // hash of the source text it was written from
+  promptVersion: text('prompt_version'),         // hash of scripts/stories/prompt.md
+  model: text('model'),                          // Claude model id, or 'manual'
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+}, (t) => [index('event_stories_source_url_idx').on(t.sourceUrl)]);

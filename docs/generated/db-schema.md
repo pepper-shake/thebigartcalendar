@@ -83,3 +83,22 @@ Sign-ups from `/waiting-list` (personal data, see [SECURITY.md](../SECURITY.md))
 | `created_at` | timestamptz NOT NULL DEFAULT now() | |
 | `updated_at` | timestamptz NOT NULL DEFAULT now() | last sign-up with this e-mail |
 
+
+## `event_stories`
+"Why it's worth going" stories on event pages, one per organiser page. Created by hand with [scripts/stories/create-table.sql](../../scripts/stories/create-table.sql) (`CREATE TABLE IF NOT EXISTS`), not `db:push`. Flow: [product/event-stories.md](../product/event-stories.md).
+
+| Column | Type | Notes |
+|---|---|---|
+| `key` | text PK | `source_url`, or `source_url#<lower title>` when one page lists different events |
+| `source_url` | text NOT NULL | matches `events.source_url`; indexed |
+| `title` | text | only for shared source URLs |
+| `angle` | text | the angle the story takes (review aid) |
+| `body` | text | the story; null when skipped |
+| `for_you_if` | text | finishes "For you if …" |
+| `status` | text NOT NULL DEFAULT `'draft'` | `draft` (shown, unreviewed) · `approved` (shown) · `hidden` · `skipped` (thin source / failed checks) |
+| `note` | text | why it was skipped |
+| `source_hash` | text | hash of the content it was written from; a change triggers a rewrite of drafts |
+| `prompt_version` | text | hash of `scripts/stories/prompt.md` |
+| `model` | text | Claude model id, `manual` (hand-written, never rewritten) or `none` |
+| `created_at` / `updated_at` | timestamptz NOT NULL DEFAULT now() | |
+| `reviewed_at` | timestamptz | set when you review it |

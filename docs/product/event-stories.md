@@ -1,23 +1,41 @@
 # Event stories
 
-A short editorial paragraph on an event page, written for creative people. It sits in its own full-width band, "Why it's worth going", between the event panel and "More like this". Idea taken from Object & Archive's print pages (2026-12-10): one story per piece, specific rather than promotional.
+A short editorial paragraph on an event page, written for creative people, in its own full-width band, "Why it's worth going", between the event panel and "More like this". Idea taken from Object & Archive's print pages (2026-12-10): one story per piece, specific rather than promotional. Claude writes them automatically every day; the owner reviews when there's time.
 
-## Where it lives
-- **Data:** [src/data/event-stories.ts](../../src/data/event-stories.ts): `EVENT_STORIES`, one entry per story. No DB column yet.
-- **Matching:** by the event's `sourceUrl`, so every session of a recurring workshop (each Artlier date, each OPAR day) gets the same story. When one source URL lists different events (Absent's Luma link), `title` narrows the match, case-insensitive because the site re-cases titles for display.
-- **Render:** [events/[slug]/page.tsx](../../src/app/events/[slug]/page.tsx), Figma "Point of view" `551:3990`. A cream `#F2EFE4` band, 42px under the panel, built with `Band` ([Band.tsx](../../src/components/layout/Band.tsx)) using its `split` layout. From 1024px the heading "Why it's worth going" (Newsreader 300 42/48, −0.84px) is on the left, and the story (Geist 300 24/32, −0.24px, oxblood) is in a 568px column on the right, 66px from the edge so it lines up with the event image above. Padding is 50px top and bottom. Below 1024px the band stacks (heading 28/32, story 20/28). The story ends with "*For you if* …" as its own paragraph. That line isn't in the Figma frame, which shows only one placeholder paragraph. Events without a story get no band. Server-rendered, so it's indexable.
-- **Meta description:** when an event has a story, the page's meta description is the story (cut at a word boundary near 155 characters), not the organiser's text ([events/[slug]/page.tsx](../../src/app/events/[slug]/page.tsx)).
+## How it works
+1. **Daily, after the scrape** (`Write event stories` step in [scrape.yml](../../.github/workflows/scrape.yml); `continue-on-error`, so it never turns the run red): [scripts/stories/generate.ts](../../scripts/stories/generate.ts) groups upcoming published events by **organiser page** (`source_url`). Every session of a workshop shares one story. When one page lists different events (Absent's Luma link), each title gets its own.
+2. **Thin pages are skipped without a Claude call:** under 200 characters of description → `status='skipped'`, note "thin source".
+3. **Claude writes** (`claude-opus-5-5`, effort medium, JSON output: angle, body, forYouIf, or skip). Its instructions are the whole of [scripts/stories/prompt.md](../../scripts/stories/prompt.md), and the page's text (title, organiser, venue, price, session times, description; no dates) is the only allowed source of facts.
+4. **Checks before saving:**
+   - in code ([checks.ts](../../scripts/stories/checks.ts)): 45–130 words, no exclamation marks, none of the phrases under "## Banned" in prompt.md, and every number must appear in the source;
+   - then a **fact check by Claude** (effort low): every claim about the event must be supported by the source. Translation, paraphrase and a one-line general definition of a technique are allowed.
+   - If a check fails, Claude rewrites once with the problems as feedback. If it fails again, the page is saved as `skipped` with the problems in `note`.
+5. **Saved as `draft`** in `event_stories` ([schema](../generated/db-schema.md#event_stories)). Drafts show on the site straight away: the owner chose to publish first and review later.
+6. **Shown** by [events/[slug]/page.tsx](../../src/app/events/[slug]/page.tsx) via `getStory()` in [queries.ts](../../src/db/queries.ts): all `draft`/`approved` stories in one query, kept in the hourly data cache, so event pages add no DB load. A new story appears within about an hour. The story is also the page's meta description (cut at a word boundary near 155 characters).
 
-## Writing rules
-- **Facts only from the event's own source text** (scraped description and fields). Nothing invented, in line with the manual-events rule in [event-curation.md](event-curation.md). Interpretation goes only in the "For you if" line.
-- **One angle** per story: the craft, the idea, the place, the person, the object, or what you leave with.
-- **60–110 words**, in three steps: a sharp concrete detail, then context, then what you'll leave with. Practical facts (what to bring, who it's not for) count as content.
-- **Banned:** *immerse yourself, vibrant, don't miss, unique opportunity, journey, nestled, a must-see, explore the world of*.
-- When the source contradicts itself (OPAR says both "hour-long" and "90 min"), leave that fact out.
-- Skip events with too little source text. No story is better than filler.
+**Max 40 new stories per run** (`--limit`). Pages are retried only when the organiser's text changes (`source_hash`): new session dates don't count.
 
-## Review
-`reviewed: false` marks a story Claude wrote that is live but not yet checked. The first 10 (2026-12-11) all went live unreviewed at the owner's request. To review: edit `body` / `forYouIf` and set `reviewed: true`. Delete an entry to remove its story. Reviewed stories become the few-shot examples when generation is automated.
+## Changing the style
+Edit [scripts/stories/prompt.md](../../scripts/stories/prompt.md): who it's for, what to write, the fact rules, voice, when to skip, the banned list and the examples. It's plain markdown, and HTML comments are stripped before it's sent. Then rewrite the unreviewed drafts in the new style:
+```bash
+npm run stories:generate -- --redo --limit 300
+```
+`--redo` rewrites only `draft` rows written with an older prompt (`prompt_version`). `approved`, `hidden` and hand-written (`model='manual'`) rows are never touched. Try a change first without saving: `npm run stories:generate -- --dry --limit 5`, or `--only <source_url>` for one page.
 
-## Next
-LLM generation (Haiku, from the source text plus this file's rules and the reviewed examples), stored in the DB with an override column and a review queue in Retool, like the other [curation](event-curation.md) columns. Not built yet.
+## Reviewing
+In the database (Retool or `db:studio`), table `event_stories`:
+- **Approve:** edit `body` / `for_you_if` if needed, set `status='approved'` and `reviewed_at=now()`. Approved stories are never rewritten.
+- **Remove from the site:** `status='hidden'`.
+- **Write one by hand:** add it to [scripts/stories/manual.ts](../../scripts/stories/manual.ts). The next run inserts it once (`model='manual'`) and never overwrites it. The first 10 stories (2026-12-11) are there.
+- Skipped pages and their reasons are rows with `status='skipped'`.
+
+Approved stories you like are good candidates for the examples in prompt.md.
+
+## Display (Figma "Point of view" `551:3990`)
+A cream `#F2EFE4` band, 42px under the panel, built with `Band` ([Band.tsx](../../src/components/layout/Band.tsx)) using its `split` layout. From 1024px the heading "Why it's worth going" (Newsreader 300 42/48, −0.84px) is on the left, and the story (Geist 300 24/32, −0.24px, oxblood) is in a 568px column on the right, 66px from the edge, lining up with the event image above. Padding is 50px top and bottom. It stacks below 1024px (heading 28/32, story 20/28). "*For you if* …" is its own paragraph; that line isn't in the Figma frame, which shows one placeholder paragraph. Events without a story get no band.
+
+## Cost
+Each written story is 2–3 Claude calls. The run log ends with the tokens used and an estimate in dollars at Opus 5.5 prices ($4 / $20 per million tokens). Most days only a handful of new pages appear.
+
+## Tests
+`npx tsx --test scripts/stories/checks.test.ts`

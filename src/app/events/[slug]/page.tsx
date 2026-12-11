@@ -14,7 +14,7 @@ import { eventJsonLd } from '@/lib/jsonld';
 import { typeMeta } from '@/lib/eventTypes';
 import { OG_BASE, absoluteUrl, REGION } from '@/lib/site';
 import { formatDateRange } from '@/lib/format';
-import { storyFor } from '@/data/event-stories';
+import { getStory } from '@/db/queries';
 
 export const revalidate = 3600;
 
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   // An editorial story (docs/product/event-stories.md) makes the better
   // search snippet; else the organiser's text.
-  const text = storyFor(event)?.body ?? event.description;
+  const text = (await getStory(event))?.body ?? event.description;
   const description = text
     ? snippet(text)
     : `${typeMeta(event.type).label} in ${event.city || REGION} — ${formatDateRange(event)}.`;
@@ -66,7 +66,7 @@ export default async function EventPage({ params }: Params) {
 
   const meta = typeMeta(event.type);
   const related = moreLikeThis(event, await getCurrentEvents());
-  const story = storyFor(event);
+  const story = await getStory(event);
 
   // Figma "Event — Upcoming · logged out" (516:8586), on the lighter cream
   // #FAF9F3: a breadcrumb trail (Calendar / type / city) 8px under the

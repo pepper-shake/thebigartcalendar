@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { and, asc, eq, inArray, sql, type Column } from 'drizzle-orm';
 import { db } from './index';
-import { events, organiserDefaults, places, type Event, type Place } from './schema';
+import { eventStories, events, organiserDefaults, places, type Event, type Place } from './schema';
 import { PORTUGAL_ONLY_MODE, VISIBLE_COUNTRIES } from '@/config/feature-flags';
 
 // Geographic feature flag, applied once here so every page (calendar, filters,
@@ -107,4 +107,36 @@ export async function getAllPlaces(): Promise<Place[]> {
     createdAt: toDate(p.createdAt),
     updatedAt: toDate(p.updatedAt),
   }));
+}
+
+// --- Event stories (docs/product/event-stories.md) --------------------------
+
+export type VisibleStory = { sourceUrl: string; title: string | null; body: string; forYouIf: string };
+
+async function queryVisibleStories(): Promise<VisibleStory[]> {
+  try {
+    const rows = await db
+      .select({ sourceUrl: eventStories.sourceUrl, title: eventStories.title, body: eventStories.body, forYouIf: eventStories.forYouIf })
+      .from(eventStories)
+      .where(inArray(eventStories.status, ['draft', 'approved']));
+    return rows.filter((r): r is VisibleStory => !!r.body && !!r.forYouIf);
+  } catch {
+    // A database without the table yet (e.g. a fresh local copy): no stories.
+    return [];
+  }
+}
+
+// All visible stories in one cached query, so event pages add no DB load.
+const cachedStories = unstable_cache(queryVisibleStories, ['event-stories'], {
+  revalidate: DB_CACHE_SECONDS,
+  tags: ['event-stories'],
+});
+
+/** The story for an event: matched on its source page, and on its title when
+ *  the page lists different events (case-insensitive: titles are re-cased). */
+export async function getStory(event: { sourceUrl?: string; title: string }): Promise<VisibleStory | null> {
+  if (!event.sourceUrl) return null;
+  const title = event.title.toLowerCase();
+  const candidates = (await cachedStories()).filter((s) => s.sourceUrl === event.sourceUrl);
+  return candidates.find((s) => s.title?.toLowerCase() === title) ?? candidates.find((s) => !s.title) ?? null;
 }
