@@ -55,6 +55,8 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 | `newsletter_signup` | The newsletter form succeeds ([NewsletterSignup](../../src/components/home/NewsletterSignup.tsx)) | `source` = `home`, `calendar`, `event`, `where-art-happens`, `blog`, `workshops` or `places` (the homepage and event pages had no band 2026-12-05 → 2026-12-11; `calendar` since 2026-12-11) |
 | `editor_choice_click` | A card in Editor's choice is clicked | `item` = event slug, `position` 1–5 (1 = large card) |
 | `more_like_this_click` | A card in an event page's "More like this" row is clicked | `item` = event slug, `position` 1–4 |
+| `place_event_click` | A card in a place page's "Upcoming here" grid is clicked | `place` = place slug, `item` = event slug, `position` |
+| `follow_place_click` | "Follow this place" on a place page is clicked (goes to `/waiting-list`) | `place` = place slug |
 | `next_day_click` | A day in the next-days strip is clicked (strip not on the homepage since 2026-11-29) | `date` = YYYY-MM-DD, `position` 1–4 |
 | `full_calendar_click` | Links to the full calendar | `from` = `home_hero` 2026-11-29 → 2026-11-30 only (the "Start exploring →" button, now removed), `home` before |
 | `home_hero_card_click` | One of the three homepage tiles is clicked (below Editor's choice since 2026-12-05; the name is kept) | `card` = `workshops` / `drawing` / `shops`, `position` 1–3 (since 2026-11-30; before: `weekend` / `workshops` / `places`) |

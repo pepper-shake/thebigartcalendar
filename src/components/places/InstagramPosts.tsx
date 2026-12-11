@@ -66,12 +66,12 @@ function Embed({ post, index }: { post: InstagramPost; index: number }) {
   );
 }
 
-// Three across on desktop (Figma "Place page" 310:1933). Figma frames each post
+// Four across on desktop (Figma "Place — Logged out" 531:12866; three before). Figma frames each post
 // in a cream card with 24px padding; dropped (operator's call, 2026-10-25) so
 // the photos sit edge to edge on the band.
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-[85%] shrink-0 snap-start sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-32px)/3)]">
+    <div className="w-[85%] shrink-0 snap-start sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-48px)/4)]">
       {children}
     </div>
   );
