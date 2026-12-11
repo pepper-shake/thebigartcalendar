@@ -5,6 +5,7 @@ import ImGoingButton from '@/components/events/ImGoingButton';
 import { MONTH_NAMES } from '@/lib/calendarUtils';
 import { typeMeta } from '@/lib/eventTypes';
 import { eventSlug } from '@/lib/slug';
+import { storyFor } from '@/data/event-stories';
 import s from './EventDetail.module.css';
 
 // Server-rendered event panel (Figma "Event — Upcoming · logged out" 516:8586,
@@ -92,6 +93,7 @@ export default function EventDetail({ event }: { event: ArtEvent }) {
       </span>
     );
   const organiserName = event.organiserName ?? event.organiserPlace?.name;
+  const story = storyFor(event);
 
   // Booking happens on the organiser's own page: the ticket link, else the
   // page the event was scraped from.
@@ -115,7 +117,24 @@ export default function EventDetail({ event }: { event: ArtEvent }) {
           {where && <p className={s.address}>{where}</p>}
         </div>
 
-        {event.description && <p className={s.description}>{event.description}</p>}
+        {/* Editorial story (docs/product/event-stories.md) above the
+            organiser's own text, which then gets a small "From the organiser"
+            label so the two voices are told apart. */}
+        {story && (
+          <section className={s.story} aria-label="Why go">
+            <p>{story.body}</p>
+            <p className={s.forYou}>
+              <em>For you if</em> {story.forYouIf}
+            </p>
+          </section>
+        )}
+
+        {event.description && (
+          <div className={s.organiserText}>
+            {story && <p className={s.label}>From the organiser</p>}
+            <p className={s.description}>{event.description}</p>
+          </div>
+        )}
 
         {(organiserName || event.venue) && (
           <div className={s.chips}>

@@ -39,6 +39,7 @@ See [README.md](README.md) for the product intro and [docs/README.md](docs/READM
 | Visual style (fonts, colours, card schemes) | [docs/design/style.md](docs/design/style.md) |
 | Roadmap & in-flight work | [docs/exec-plans/](docs/exec-plans/) |
 | Event editing / curation | [docs/product/event-curation.md](docs/product/event-curation.md) |
+| Event stories (editorial blurb on event pages) | [docs/product/event-stories.md](docs/product/event-stories.md) |
 | Portugal-only mode (feature flag) | [docs/product/portugal-only-mode.md](docs/product/portugal-only-mode.md) |
 | Places directory (add/edit places) | [docs/product/places.md](docs/product/places.md) |
 | Homepage + monthly editor's choice | [docs/product/homepage.md](docs/product/homepage.md) |

@@ -14,6 +14,7 @@ import { eventJsonLd } from '@/lib/jsonld';
 import { typeMeta } from '@/lib/eventTypes';
 import { OG_BASE, absoluteUrl, REGION } from '@/lib/site';
 import { formatDateRange } from '@/lib/format';
+import { storyFor } from '@/data/event-stories';
 
 export const revalidate = 3600;
 
@@ -31,8 +32,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const event = await getEventBySlug(slug);
   if (!event) return { title: 'Event not found' };
 
-  const description = event.description
-    ? event.description.replace(/\s+/g, ' ').trim().slice(0, 155)
+  // An editorial story (docs/product/event-stories.md) makes the better
+  // search snippet; else the organiser's text.
+  const text = storyFor(event)?.body ?? event.description;
+  const description = text
+    ? snippet(text)
     : `${typeMeta(event.type).label} in ${event.city || REGION} — ${formatDateRange(event)}.`;
   const url = absoluteUrl(`/events/${slug}`);
   // No " — The Big Art Calendar" suffix: the name + city + date already run
@@ -134,4 +138,11 @@ function moreLikeThis(event: ArtEvent, current: ArtEvent[]): ArtEvent[] {
     if (out.length === 4) break;
   }
   return out;
+}
+
+/** Text cut to ~155 characters at a word boundary for the meta description. */
+function snippet(text: string): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= 155) return t;
+  return t.slice(0, 154).replace(/\s+\S*$/, '') + '…';
 }
