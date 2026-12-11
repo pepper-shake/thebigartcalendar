@@ -68,8 +68,8 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 | `im_going_close` | The pop-up is closed (✕, Escape, tap outside; since 2026-12-11) | `stage` = `viewed` (left without typing) / `typed` (typed, didn't finish) / `done` (after signing up) |
 | `whats_new_click` | A card in What's new? is clicked | `kind` = `event` \| `post`, `item` = slug, `position` 1–6 |
 
-**"I'm going" funnel:** `im_going_open` → `im_going_typed` → `waitlist_signup` (`from=event`); the exits are `im_going_close` and `im_going_book_click` (their `stage` says where), and `im_going_error` shows a submit that was blocked. `stage` and `reason` aren't registered as custom dimensions yet (Explore/DebugView only) — register them to see them in standard reports.
+**"I'm going" funnel:** `im_going_open` → `im_going_typed` → `waitlist_signup` (`from=event`); the exits are `im_going_close` and `im_going_book_click` (their `stage` says where), and `im_going_error` shows a submit that was blocked. `stage` and `reason` are registered as custom dimensions ("Stage", "Reason", 2026-12-11), so they show in standard reports from that day on.
 
 **Key events** (GA → Admin → Data display → Events → Key events): `waitlist_signup` (marked 2026-12-06). `newsletter_signup` should be one too, but it hasn't been received yet, so GA can't list it; star it under Recent events once it appears. GA lists a new event name only after it has been received once.
 
-**Custom dimensions** (Admin → Custom definitions, event-scoped): `card` = "Hero card" (2026-11-29), `from` = "From" (2026-12-06; e.g. `waitlist_signup` from the event pop-up vs /waiting-list). `item`/`position`/`kind` aren't registered, so they're visible in Explore and DebugView only.
+**Custom dimensions** (Admin → Custom definitions, event-scoped): `card` = "Hero card" (2026-11-29), `from` = "From" (2026-12-06; e.g. `waitlist_signup` from the event pop-up vs /waiting-list), `stage` = "Stage" and `reason` = "Reason" (2026-12-11; the "I'm going" pop-up's drop-off). `item`/`position`/`kind` aren't registered, so they're visible in Explore and DebugView only.
