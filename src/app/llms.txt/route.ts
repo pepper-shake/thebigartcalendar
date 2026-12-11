@@ -44,7 +44,10 @@ export async function GET() {
       (t) => `- [${t.plural}](${absoluteUrl(`/${t.slug}`)}): ${t.blurb}`,
     ),
     `- [Cities](${absoluteUrl('/cities')}): events by city`,
-    ...cities.map((c) => `  - [${c.name}](${absoluteUrl(`/cities/${c.slug}`)}): ${c.count} upcoming event(s)`),
+    ...cities.flatMap((c) => [
+      `  - [${c.name}](${absoluteUrl(`/cities/${c.slug}`)}): ${c.count} upcoming event(s)`,
+      `  - [${c.name} this weekend](${absoluteUrl(`/cities/${c.slug}/this-weekend`)}): what's on this Saturday and Sunday`,
+    ]),
     `- [Places](${absoluteUrl('/places')}): galleries, studios and workshop spaces`,
     '',
     '## Places',

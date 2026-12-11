@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { Minus } from 'lucide-react';
+import { WEEKEND_HREF } from '@/lib/weekend';
 
 interface Props {
   isOpen: boolean;
@@ -14,6 +15,7 @@ interface Props {
 const NAV_LINKS = [
   { label: 'Home',         href: '/' },
   { label: 'Calendar',     href: '/calendar' },
+  { label: 'This weekend', href: WEEKEND_HREF },
   { label: 'Exhibitions',  href: '/exhibitions' },
   { label: 'Art fairs',    href: '/art-fairs' },
   { label: 'Workshops',    href: '/workshops' },

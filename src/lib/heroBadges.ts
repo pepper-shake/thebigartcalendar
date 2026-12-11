@@ -18,12 +18,18 @@ function addDays(iso: string, n: number): string {
   return t.toISOString().slice(0, 10);
 }
 
+/** This weekend's Saturday and Sunday (YYYY-MM-DD): the coming one, or the
+ *  current one when today is Saturday or Sunday. */
+export function weekendDays(today: string): { sat: string; sun: string } {
+  const { dow } = parts(today);
+  const sat = dow === 6 ? today : dow === 0 ? addDays(today, -1) : addDays(today, 6 - dow);
+  return { sat, sun: addDays(sat, 1) };
+}
+
 /** This weekend: the coming Saturday–Sunday, or the current one when today is
  *  Saturday or Sunday. Links to the first day of it that isn't past. */
 export function weekendBadge(today: string): HeroBadge {
-  const { dow } = parts(today);
-  const sat = dow === 6 ? today : dow === 0 ? addDays(today, -1) : addDays(today, 6 - dow);
-  const sun = addDays(sat, 1);
+  const { sat, sun } = weekendDays(today);
   return {
     month: MONTH_ABBR[parts(sat).m],
     day: `${parts(sat).d}–${parts(sun).d}`,

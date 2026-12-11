@@ -48,7 +48,9 @@ const COLUMNS: FooterLinkItem[][] = [
   [
     { href: '/calendar', label: 'Calendar' },
     { href: '/cities/lisbon', label: 'Art events in Lisbon' },
+    { href: '/cities/lisbon/this-weekend', label: 'This weekend in Lisbon' },
     { href: '/cities/porto', label: 'Art events in Porto' },
+    { href: '/cities/porto/this-weekend', label: 'This weekend in Porto' },
     { href: '/places', label: 'Art places' },
   ],
   [
