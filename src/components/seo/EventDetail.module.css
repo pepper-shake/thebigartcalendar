@@ -106,35 +106,6 @@
   white-space: pre-line;
 }
 
-/* Editorial story: Newsreader 400 20/30, the "For you if" line in italic
-   oxblood-muted; 14px apart. Hierarchy from size and italics (site rule). */
-.story {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: 20px;
-  line-height: 30px;
-}
-.forYou {
-  color: var(--ev-muted);
-}
-
-/* The organiser's own text, labelled when a story sits above it. */
-.organiserText {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.label {
-  font-family: var(--font-meta);
-  font-weight: 400;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--ev-muted);
-}
-
 /* Square outlined chips, Geist 400 14, 14×7 padding, 16px apart. */
 .chips {
   display: flex;

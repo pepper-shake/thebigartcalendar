@@ -1,11 +1,11 @@
 # Event stories
 
-A short editorial paragraph on an event page, written for creative people. It sits above the organiser's own description, which then gets a small "From the organiser" label. Idea taken from Object & Archive's print pages (2026-12-10): one story per piece, specific rather than promotional.
+A short editorial paragraph on an event page, written for creative people. It sits in its own full-width band, "Why it's worth going", between the event panel and "More like this". Idea taken from Object & Archive's print pages (2026-12-10): one story per piece, specific rather than promotional.
 
 ## Where it lives
 - **Data:** [src/data/event-stories.ts](../../src/data/event-stories.ts): `EVENT_STORIES`, one entry per story. No DB column yet.
 - **Matching:** by the event's `sourceUrl`, so every session of a recurring workshop (each Artlier date, each OPAR day) gets the same story. When one source URL lists different events (Absent's Luma link), `title` narrows the match, case-insensitive because the site re-cases titles for display.
-- **Render:** [EventDetail.tsx](../../src/components/seo/EventDetail.tsx), between the date/address lines and the description. Newsreader 400 20/30. The closing line is "*For you if* …" in muted oxblood. Server-rendered, so it's indexable.
+- **Render:** [events/[slug]/page.tsx](../../src/app/events/[slug]/page.tsx), Figma "Point of view" `551:3990`. A cream `#F2EFE4` band, 42px under the panel, built with `Band` ([Band.tsx](../../src/components/layout/Band.tsx)) using its `split` layout. From 1024px the heading "Why it's worth going" (Newsreader 300 42/48, −0.84px) is on the left, and the story (Geist 300 24/32, −0.24px, oxblood) is in a 568px column on the right, 66px from the edge so it lines up with the event image above. Padding is 50px top and bottom. Below 1024px the band stacks (heading 28/32, story 20/28). The story ends with "*For you if* …" as its own paragraph. That line isn't in the Figma frame, which shows only one placeholder paragraph. Events without a story get no band. Server-rendered, so it's indexable.
 - **Meta description:** when an event has a story, the page's meta description is the story (cut at a word boundary near 155 characters), not the organiser's text ([events/[slug]/page.tsx](../../src/app/events/[slug]/page.tsx)).
 
 ## Writing rules
