@@ -163,8 +163,11 @@ export function cleanTitle(title: string): string {
   return /^(de|especial)\b/i.test(ws[1]) ? `Workshop ${ws[1]}` : `Workshop de ${ws[1]}`;
 }
 
-function plain(html: string): string {
+export function plain(html: string): string {
   return html
+    // Squarespace text blocks carry a <script type="application/json"> of
+    // highlight settings; drop script/style elements whole, not just their tags.
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
     .replace(/<\/(p|div|li|h\d)>|<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, ' ')
