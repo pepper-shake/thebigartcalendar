@@ -18,10 +18,18 @@ import { formatDateRange } from '@/lib/format';
 export const revalidate = 3600;
 
 // Without generateStaticParams a dynamic segment renders on every request,
-// whatever `revalidate` says. An empty list builds no pages up front but lets
-// each event page be cached (ISR) on its first visit and served from cache after.
-export function generateStaticParams() {
-  return [];
+// whatever `revalidate` says. Every upcoming event is built at deploy time, so
+// a click on a card is served from cache instead of waiting ~0.5–1.5 s for a
+// first render (a few seconds of build for ~1,000 pages, one shared data-cache
+// read). Past events and ones scraped after the deploy are still built on their
+// first visit and cached (ISR).
+export async function generateStaticParams() {
+  try {
+    return (await getCurrentEvents()).map((e) => ({ slug: eventSlug(e) }));
+  } catch {
+    // DB unreachable at build: fall back to building every page on first visit.
+    return [];
+  }
 }
 
 type Params = { params: Promise<{ slug: string }> };

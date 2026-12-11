@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import PageTransition from "@/components/layout/PageTransition";
+import NavProgress from "@/components/layout/NavProgress";
 import RootHeader from "@/components/layout/RootHeader";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import Consent from "@/components/analytics/Consent";
@@ -83,6 +84,7 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="h-full flex flex-col text-ink" style={{ backgroundColor: 'var(--page)' }}>
+        <NavProgress />
         <RootHeader hiddenHrefs={hiddenHrefs} menu={menu} />
         <div className="flex-1 min-h-0">
           <PageTransition>{children}</PageTransition>

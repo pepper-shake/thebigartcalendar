@@ -417,7 +417,7 @@ a[href="/"] > img {
   animation: none;
 }
 ::view-transition-new(.page-in) {
-  animation: page-wipe-up 0.5s cubic-bezier(0.27, 0, 0.51, 1) both;
+  animation: page-wipe-up 0.3s cubic-bezier(0.27, 0, 0.51, 1) both;
   mask-image: linear-gradient(transparent 0%, transparent 33.333%, #000 66.667%, #000 100%);
   mask-size: 100% 300%;
   mask-repeat: no-repeat;
