@@ -12,7 +12,9 @@ import type { Announcement } from '@/lib/announcements';
 // off for reduced motion.
 const INTERVAL = 5000;
 
-export default function AnnouncementBar({ items }: { items: Announcement[] }) {
+/** `inFlow`: sits at the top of the page and scrolls away with it instead of
+ *  being pinned (blog landings, whose scroll scenes pin to the very top). */
+export default function AnnouncementBar({ items, inFlow = false }: { items: Announcement[]; inFlow?: boolean }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -27,7 +29,7 @@ export default function AnnouncementBar({ items }: { items: Announcement[] }) {
 
   return (
     <div
-      className="announce"
+      className={inFlow ? 'announce announce-in-flow' : 'announce'}
       role="region"
       aria-label="Announcements"
       onMouseEnter={() => setPaused(true)}

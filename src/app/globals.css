@@ -33,6 +33,11 @@ body {
 body:has(.announce) {
   --announce-h: 36px;
 }
+/* Blog landings: no site header, and the bar scrolls away (see below), so
+   nothing is pinned at the top. The menu button still sits under the bar. */
+body:has(.announce-in-flow) {
+  --header-offset: 0px;
+}
 .site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -282,6 +287,10 @@ a[href="/"] > img {
   font-weight: 400;
   font-size: 14px;
   line-height: 18px;
+}
+.announce.announce-in-flow {
+  position: relative;
+  flex: none;
 }
 .announce > a {
   grid-area: 1 / 1;

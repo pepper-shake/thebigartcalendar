@@ -72,6 +72,6 @@ Evergreen explainers as blog posts, linked from event pages of the matching type
 
 ## Decision log
 - 2026-12-11: Homepage: the weekend section and Editor's choice merged into one band (Figma `523:9895`). Editor's choice now shows only on a quiet weekend.
-- 2026-12-11: Built the announcement bar, the calendar shortcut and the homepage band without Figma, from the existing colours and type. The bar is left off the calendar. Later that day it moved above the header at the owner's request: both are fixed, and `--header-offset` (88px + 36px) keeps sticky strips and anchors clear of them.
+- 2026-12-11: Built the announcement bar, the calendar shortcut and the homepage band without Figma, from the existing colours and type. The bar is left off the calendar. Later that day it moved above the header at the owner's request: both are fixed, and `--header-offset` (88px + 36px) keeps sticky strips and anchors clear of them. Then onto every page, the calendar and blog landings included (owner: "in all pages").
 - 2026-12-11: Started with phase 2 ("This weekend") ahead of the bar. URLs nested under the city (`/cities/lisbon/this-weekend`).
 - 2026-12-11: Plan created from the chani.com review. All six ideas accepted. Pre-ticked consent rejected (GDPR). Personalisation via e-mailed token links, not accounts.
