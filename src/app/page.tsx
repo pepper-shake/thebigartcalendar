@@ -7,6 +7,8 @@ import { itemListJsonLd } from '@/lib/jsonld';
 import EditorChoice from '@/components/home/EditorChoice';
 import HomeHero from '@/components/home/HomeHero';
 import HomeTiles from '@/components/home/HomeTiles';
+import WeekendBand from '@/components/home/WeekendBand';
+import { getWeekendSummary } from '@/lib/weekendSummary';
 import NewsletterSignup from '@/components/home/NewsletterSignup';
 import s from '@/components/home/Home.module.css';
 import JsonLd from '@/components/seo/JsonLd';
@@ -27,12 +29,16 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const today = todayISO();
-  const [current, activeTypes, shops] = await Promise.all([
+  const [current, activeTypes, shops, weekend] = await Promise.all([
     getCurrentEvents(),
     listActiveTypes(),
     listPlaces({ category: 'shop' }),
+    getWeekendSummary(),
   ]);
   const { events, curated } = selectEditorChoice(current, today);
+  // The ItemList lists the cards in the band that's shown: every city's
+  // weekend cards, or Editor's choice.
+  const listed = weekend.top ? weekend.cities.flatMap((c) => weekend.cards[c.slug] ?? []) : events;
   const counts = homeTileCounts(current, shops.length);
 
   return (
@@ -40,7 +46,13 @@ export default async function HomePage() {
       <main className="flex-1">
         <HomeHero workshops={counts.allWorkshops} />
 
-        <EditorChoice events={events} curated={curated} month={Number(today.slice(5, 7))} activeTypes={activeTypes} />
+        {/* "Art events this weekend" (Figma 523:9895) when anything is on;
+            Editor's choice / Coming up on a quiet weekend. */}
+        {weekend.top ? (
+          <WeekendBand weekend={weekend} />
+        ) : (
+          <EditorChoice events={events} curated={curated} month={Number(today.slice(5, 7))} activeTypes={activeTypes} />
+        )}
 
         <HomeTiles counts={counts} />
 
@@ -48,7 +60,7 @@ export default async function HomePage() {
         <NewsletterSignup source="home" />
       </main>
       <SiteFooter flush />
-      {events.length > 0 && <JsonLd data={itemListJsonLd(events)} />}
+      {listed.length > 0 && <JsonLd data={itemListJsonLd(listed)} />}
     </div>
   );
 }

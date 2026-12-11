@@ -1,0 +1,159 @@
+/* "This weekend" page (Figma "Art events this weekend in Lisbon" 551:5191)
+   and the homepage band's city tabs (523:9895). */
+
+/* City tabs, 2px apart: Geist 14/14, 12×14px padding. Selected: oxblood
+   with a cream name and a blush count. Others: no fill, #9F8080, oxblood on
+   hover. The row scrolls sideways when it doesn't fit. */
+.tabs {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tab {
+  flex: none;
+  padding: 12px 14px;
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 14px;
+  color: #9f8080;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.tab:hover {
+  color: #5a1f2e;
+}
+.tab[aria-selected='true'],
+.tab[aria-current='page'] {
+  background-color: #5a1f2e;
+  color: #f2efe4;
+}
+.tab[aria-selected='true'] .count,
+.tab[aria-current='page'] .count {
+  color: #e4b6d1;
+}
+
+/* City bar (551:5233): a full-width #F2EFE4 band, 16px tall padding, the
+   tabs on the left and "43 events on" (Geist 14, oxblood) on the right. */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  background-color: #f2efe4;
+}
+.total {
+  display: none; /* phones: the selected tab already says "(43)" */
+  flex: none;
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 14px;
+  color: #5a1f2e;
+  white-space: nowrap;
+}
+
+/* Day strip (551:5228): grey #B1B1B1 hairlines above and below, 24px
+   padding, 40px gaps: the month (Newsreader SemiBold italic 22/22), then the
+   weekend's days (Newsreader Light 18/18; the selected one SemiBold italic).
+   Phones: 18px month, 16px days, 20px gaps, so both days fit at 375px. */
+.days {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  border-top: 1px solid #b1b1b1;
+  border-bottom: 1px solid #b1b1b1;
+  color: #5a1f2e;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.days::-webkit-scrollbar {
+  display: none;
+}
+.month {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-style: italic;
+  font-size: 18px;
+  line-height: 22px;
+}
+.day {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.day:hover {
+  opacity: 0.7;
+}
+.day[aria-selected='true'] {
+  font-weight: 600;
+  font-style: italic;
+  opacity: 1;
+}
+
+/* Cards (551:5192): medium Card type, 16px apart, three a row from 1024px,
+   two from 640px, one on phones; 42px above and below. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 32px 24px 42px;
+}
+@media (min-width: 640px) {
+  .total {
+    display: block;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) {
+  .bar,
+  .days {
+    padding-left: 42px;
+    padding-right: 42px;
+  }
+  .days {
+    gap: 40px;
+  }
+  .month {
+    font-size: 22px;
+  }
+  .day {
+    font-size: 18px;
+  }
+  .grid {
+    padding: 42px;
+  }
+}
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.note {
+  padding: 32px 24px 0;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-style: italic;
+  font-size: 18px;
+  line-height: 26px;
+  color: rgb(90 31 46 / 0.62);
+}
+@media (min-width: 768px) {
+  .note {
+    padding: 42px 42px 0;
+  }
+}

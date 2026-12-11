@@ -253,7 +253,7 @@
    24px down, four equal cards: a 310×240 image, two Geist meta lines and a
    24px serif title. */
 .band {
-  scroll-margin-top: 88px; /* /#this-month links land under the fixed header */
+  scroll-margin-top: var(--header-offset); /* /#this-month links land under the fixed header */
   padding: clamp(40px, 4.3vw, 62px) 0;
   background-color: #f2efe4;
   color: var(--ink);
@@ -648,3 +648,51 @@
     }
   }
 }
+
+/* "Art events this weekend" (WeekendBand + WeekendTabs, Figma "Home page"
+   523:9895, 2026-12-11): the Editor's-choice band (.band, .grid, .item) with
+   a new head. The head is a 16px-gap column: dates (Geist 14/18, −0.28px)
+   over the title (Newsreader Light 32/50, −0.64px), "See what's on this
+   weekend" (Geist SemiBold 16/18) on the right; then the city tabs, 2px
+   apart. 24px from the head to the cards. Phones: the link drops under the
+   title, the tabs scroll sideways. */
+.weekendHead {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+  color: var(--oxblood);
+}
+.weekendTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+.weekendDates {
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: -0.28px;
+}
+.weekendTitle {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 32px;
+  line-height: 50px;
+  letter-spacing: -0.64px;
+}
+.weekendMore {
+  font-family: var(--font-meta);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 18px;
+}
+.weekendMore:hover,
+.weekendMore:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The city tabs: .tabs/.tab in components/weekend/Weekend.module.css. */

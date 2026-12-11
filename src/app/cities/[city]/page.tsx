@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageShell from '@/components/seo/PageShell';
 import PageHeading from '@/components/seo/PageHeading';
@@ -54,6 +55,11 @@ export default async function CityPage({ params }: Params) {
         ]}
       />
       <PageHeading sub={`Upcoming art events in ${city}.`}>Art events in {city}</PageHeading>
+      <p className="-mt-6 mb-10" style={{ fontFamily: 'var(--font-serif)', fontWeight: 300, fontSize: 18, lineHeight: '28px' }}>
+        <Link href={`/cities/${slug}/this-weekend`} className="text-ink underline underline-offset-4 hover:text-ink/70">
+          What&apos;s on this weekend →
+        </Link>
+      </p>
       <EventList events={events} />
       {events.length > 0 && <JsonLd data={itemListJsonLd(events)} />}
     </PageShell>

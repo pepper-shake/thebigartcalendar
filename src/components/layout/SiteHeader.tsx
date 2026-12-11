@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { EventImage } from '@/components/events/EventImage';
 import { REGION } from '@/lib/site';
+import { WEEKEND_HREF } from '@/lib/weekend';
 import type { HeaderMenu, MenuCard } from '@/lib/headerMenu';
 
 // The site header on every page except blog landings (Figma "Site header"
@@ -20,6 +21,8 @@ type PanelKey = keyof HeaderMenu;
 
 const LINKS: { label: string; href: string; panel?: PanelKey }[] = [
   { label: 'Calendar', href: '/calendar', panel: 'calendar' },
+  // "Weekend", not "This weekend": five links must fit left of the logo at 1024px.
+  { label: 'Weekend', href: WEEKEND_HREF },
   // Spaces and shops together: /places lists both.
   { label: 'Places', href: '/places', panel: 'places' },
   { label: 'Blog', href: '/blog' },
@@ -112,7 +115,7 @@ export default function SiteHeader({
                 ))}
               </ul>
             </nav>
-            {/* Below lg the four links don't fit beside the centred logo, so
+            {/* Below lg the links don't fit beside the centred logo, so
                 "Menu" opens the full menu. */}
             <button onClick={onOpenMenu} className="site-header-menu lg:hidden">
               Menu

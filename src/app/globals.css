@@ -23,9 +23,25 @@ body:has([data-calendar-page]),
 body:has([data-light-page]) {
   --page: #FAF9F3;
 }
+/* Height of everything pinned at the top: the 88px header, plus the 36px
+   announcement bar above it on pages that show the bar. Sticky elements and
+   anchor offsets read --header-offset. */
+body {
+  --announce-h: 0px;
+  --header-offset: calc(88px + var(--announce-h));
+}
+body:has(.announce) {
+  --announce-h: 36px;
+}
+/* Blog landings: no site header, and the bar scrolls away (see below), so
+   nothing is pinned at the top. The menu button still sits under the bar. */
+body:has(.announce-in-flow) {
+  --header-offset: 0px;
+}
 .site-header {
   position: fixed;
   inset: 0 0 auto;
+  top: var(--announce-h); /* under the announcement bar when it's shown */
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -113,6 +129,25 @@ a[href="/"] > img {
 .site-header-cta:focus-visible,
 .cta-blush:hover,
 .cta-blush:focus-visible {
+  background-color: #5a1f2e;
+  color: #e4b6d1;
+}
+/* The same size with a 1px oxblood outline and no fill, for a second action
+   beside .cta-blush (the calendar's "This weekend in Lisbon →"); fills
+   oxblood on hover. */
+.cta-outline {
+  padding: 15px 17px;
+  border: 1px solid #5a1f2e;
+  color: #5a1f2e;
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 18px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.cta-outline:hover,
+.cta-outline:focus-visible {
   background-color: #5a1f2e;
   color: #e4b6d1;
 }
@@ -229,10 +264,56 @@ a[href="/"] > img {
   line-height: 18px;
 }
 
-/* Holds the fixed header's place in the page flow. */
+/* Holds the fixed header's (and bar's) place in the page flow. */
 .site-header-spacer {
   flex: none;
-  height: 88px;
+  height: var(--header-offset);
+}
+/* Announcement bar (docs/product/announcement-bar.md): a 36px oxblood band
+   pinned above the header, cream Geist 14, one message at a time (the others
+   are stacked in the same grid cell, faded out). */
+.announce {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 31;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  overflow: hidden;
+  padding: 0 24px;
+  background-color: #5a1f2e;
+  color: #f2efe4;
+  font-family: var(--font-meta);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 18px;
+}
+.announce.announce-in-flow {
+  position: relative;
+  flex: none;
+}
+.announce > a {
+  grid-area: 1 / 1;
+  max-width: 100%;
+  padding: 9px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.announce > a[data-active] {
+  opacity: 1;
+}
+.announce > a:hover,
+.announce > a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .announce > a {
+    transition: none;
+  }
 }
 @media (min-width: 768px) {
   .site-header {

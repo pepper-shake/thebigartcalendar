@@ -45,12 +45,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const cityPages: MetadataRoute.Sitemap = cities.map((c) => ({
-    url: absoluteUrl(`/cities/${c.slug}`),
-    lastModified: now,
-    changeFrequency: 'daily',
-    priority: 0.6,
-  }));
+  const cityPages: MetadataRoute.Sitemap = cities.flatMap((c) => [
+    { url: absoluteUrl(`/cities/${c.slug}`), lastModified: now, changeFrequency: 'daily' as const, priority: 0.6 },
+    // "This weekend" page: its list changes every week (docs/product/this-weekend.md).
+    { url: absoluteUrl(`/cities/${c.slug}/this-weekend`), lastModified: now, changeFrequency: 'daily' as const, priority: 0.6 },
+  ]);
 
   const eventPages: MetadataRoute.Sitemap = events.map((e) => ({
     url: absoluteUrl(`/events/${eventSlug(e)}`),
