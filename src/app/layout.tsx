@@ -7,26 +7,14 @@ import Consent from "@/components/analytics/Consent";
 import JsonLd from "@/components/seo/JsonLd";
 import { websiteJsonLd, organizationJsonLd } from "@/lib/jsonld";
 import { OG_BASE, SITE_NAME, SITE_DESCRIPTION, SITE_TAGLINE, SITE_URL } from "@/lib/site";
-import { EVENT_TYPES } from "@/lib/eventTypes";
-import { listActiveTypes, todayISO } from "@/lib/events";
+import { todayISO } from "@/lib/events";
 import { getHeaderMenu, EMPTY_MENU, type HeaderMenu } from "@/lib/headerMenu";
 import { getWeekendSummary } from "@/lib/weekendSummary";
 import { buildAnnouncements, type Announcement } from "@/lib/announcements";
 import "./globals.css";
 
-// Menu links to type hubs with no upcoming events (those pages 404). If the DB
-// is unreachable, hide nothing rather than break every page's header.
-async function hiddenTypeHrefs(): Promise<string[]> {
-  try {
-    const active = await listActiveTypes();
-    return EVENT_TYPES.filter((t) => !active.includes(t.type)).map((t) => `/${t.slug}`);
-  } catch {
-    return [];
-  }
-}
-
-// The header's drop-down panels. Like the hidden menu links above, an
-// unreachable DB leaves them empty rather than breaking every page.
+// The header's drop-down panels. An unreachable DB leaves them empty rather
+// than breaking every page's header.
 async function headerMenu(): Promise<HeaderMenu> {
   try {
     return await getHeaderMenu();
@@ -85,14 +73,14 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [hiddenHrefs, menu, bar] = await Promise.all([hiddenTypeHrefs(), headerMenu(), announcements()]);
+  const [menu, bar] = await Promise.all([headerMenu(), announcements()]);
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="h-full flex flex-col text-ink" style={{ backgroundColor: 'var(--page)' }}>
-        <RootHeader hiddenHrefs={hiddenHrefs} menu={menu} announcements={bar} />
+        <RootHeader menu={menu} announcements={bar} />
         <div className="flex-1 min-h-0">
           <PageTransition>{children}</PageTransition>
         </div>

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { EventImage } from '@/components/events/EventImage';
 import { REGION } from '@/lib/site';
-import { WEEKEND_HREF } from '@/lib/weekend';
+import { JOIN_LINK, NAV_LINKS } from './navLinks';
 import type { HeaderMenu, MenuCard } from '@/lib/headerMenu';
 
 // The site header on every page except blog landings (Figma "Site header"
@@ -19,15 +19,6 @@ import type { HeaderMenu, MenuCard } from '@/lib/headerMenu';
 
 type PanelKey = keyof HeaderMenu;
 
-const LINKS: { label: string; href: string; panel?: PanelKey }[] = [
-  { label: 'Calendar', href: '/calendar', panel: 'calendar' },
-  // "Weekend", not "This weekend": five links must fit left of the logo at 1024px.
-  { label: 'Weekend', href: WEEKEND_HREF },
-  // Spaces and shops together: /places lists both.
-  { label: 'Places', href: '/places', panel: 'places' },
-  { label: 'Blog', href: '/blog' },
-  { label: 'About', href: '/about' },
-];
 
 const PANELS: Record<PanelKey, { label: string; blurb: string; more: string; moreHref: string }> = {
   calendar: {
@@ -100,7 +91,7 @@ export default function SiteHeader({
           <div className="site-header-left">
             <nav aria-label="Main" className="site-header-nav hidden lg:block">
               <ul>
-                {LINKS.map((l) => (
+                {NAV_LINKS.map((l) => (
                   <li key={l.label} onMouseEnter={() => show(l.panel)}>
                     <Link
                       href={l.href}
@@ -109,7 +100,7 @@ export default function SiteHeader({
                       aria-controls={l.panel ? `header-panel-${l.panel}` : undefined}
                       aria-expanded={l.panel ? l.panel === active : undefined}
                     >
-                      {l.label}
+                      {l.short ?? l.label}
                     </Link>
                   </li>
                 ))}
@@ -133,11 +124,11 @@ export default function SiteHeader({
 
           <div className="site-header-right" onMouseEnter={() => show()}>
             <Link
-              href="/waiting-list"
-              aria-current={pathname === '/waiting-list' ? 'page' : undefined}
+              href={JOIN_LINK.href}
+              aria-current={pathname === JOIN_LINK.href ? 'page' : undefined}
               className="site-header-cta"
             >
-              Join
+              {JOIN_LINK.label}
             </Link>
           </div>
         </div>

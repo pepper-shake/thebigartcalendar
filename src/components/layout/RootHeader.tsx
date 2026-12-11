@@ -10,11 +10,9 @@ import { isBlogLandingPath } from '@/lib/blogPosts';
 import type { HeaderMenu } from '@/lib/headerMenu';
 
 export default function RootHeader({
-  hiddenHrefs = [],
   menu,
   announcements = [],
 }: {
-  hiddenHrefs?: string[];
   menu: HeaderMenu;
   announcements?: Announcement[];
 }) {
@@ -45,7 +43,7 @@ export default function RootHeader({
         >
           Menu
         </button>
-        <MenuPanel isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} hiddenHrefs={hiddenHrefs} />
+        <MenuPanel isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       </>
     );
   }
@@ -56,7 +54,7 @@ export default function RootHeader({
     <>
       <AnnouncementBar items={announcements} />
       <SiteHeader onOpenMenu={() => setIsMenuOpen(true)} pathname={pathname} menu={menu} />
-      <MenuPanel isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} hiddenHrefs={hiddenHrefs} />
+      <MenuPanel isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
     </>
   );
 }
