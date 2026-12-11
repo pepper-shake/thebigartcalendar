@@ -26,7 +26,7 @@ On the lighter cream `#FAF9F3` (`data-light-page`, like the calendar and event p
 - In `sitemap.xml` (daily) and `llms.txt` next to each city page. An unknown city 404s, and Portugal-only mode applies through `getEventsByCitySlug()`.
 
 ## Links in
-- **Header:** "Weekend" in the desktop bar after Calendar (shortened so the five links clear the logo at 1024px), "This weekend" in the full menu after Calendar. Both go to Lisbon (`WEEKEND_HREF` in [src/lib/weekend.ts](../../src/lib/weekend.ts)).
+- **Header:** "Weekend" in the desktop bar after Calendar (shortened so the five links clear the logo at 1024px), "This weekend" in the menu drawer after Calendar (both from [navLinks.ts](../../src/components/layout/navLinks.ts)). Both go to Lisbon (`WEEKEND_HREF` in [src/lib/weekend.ts](../../src/lib/weekend.ts)).
 - **Footer:** "This weekend in Lisbon" and "This weekend in Porto", each under its city's link.
 - **City page:** "What's on this weekend →" under its heading.
 - **Calendar page:** "This weekend in Lisbon →", an oxblood outline button before "Join as a founding member" in the page header.

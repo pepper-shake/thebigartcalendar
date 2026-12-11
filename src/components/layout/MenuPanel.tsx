@@ -3,31 +3,15 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { Minus } from 'lucide-react';
-import { WEEKEND_HREF } from '@/lib/weekend';
+import { JOIN_LINK, NAV_LINKS } from './navLinks';
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  /** Links to hide, e.g. type hubs with no upcoming events ("/auctions"). */
-  hiddenHrefs?: string[];
 }
 
-const NAV_LINKS = [
-  { label: 'Home',         href: '/' },
-  { label: 'Calendar',     href: '/calendar' },
-  { label: 'This weekend', href: WEEKEND_HREF },
-  { label: 'Exhibitions',  href: '/exhibitions' },
-  { label: 'Art fairs',    href: '/art-fairs' },
-  { label: 'Workshops',    href: '/workshops' },
-  { label: 'Performances', href: '/performances' },
-  { label: 'Auctions',     href: '/auctions' },
-  { label: 'Cities',       href: '/cities' },
-  { label: 'Places',       href: '/places' },
-  { label: 'About',        href: '/about' },
-  { label: 'Blog',         href: '/blog' },
-  { label: 'Contact',      href: '/contact' },
-];
-
+// The drawer lists the same links as the desktop bar (navLinks.ts), in full
+// ("This weekend", not "Weekend"), then the bar's blush Join button.
 const linkStyle = {
   fontFamily: 'var(--font-serif)',
   fontWeight: 300,
@@ -36,7 +20,7 @@ const linkStyle = {
   letterSpacing: '-0.64px',
 } as const;
 
-export default function MenuPanel({ isOpen, onClose, hiddenHrefs = [] }: Props) {
+export default function MenuPanel({ isOpen, onClose }: Props) {
   // Close on Escape
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -91,7 +75,7 @@ export default function MenuPanel({ isOpen, onClose, hiddenHrefs = [] }: Props) 
         className="flex flex-col items-end mt-8 w-full flex-1 min-h-0 overflow-y-auto"
         style={{ gap: 17 }}
       >
-        {NAV_LINKS.filter(({ href }) => !hiddenHrefs.includes(href)).map(({ label, href }) => (
+        {NAV_LINKS.map(({ label, href }) => (
           <Link
             key={label}
             href={href}
@@ -103,6 +87,14 @@ export default function MenuPanel({ isOpen, onClose, hiddenHrefs = [] }: Props) 
             {label}
           </Link>
         ))}
+        <Link
+          href={JOIN_LINK.href}
+          onClick={onClose}
+          tabIndex={isOpen ? undefined : -1}
+          className="site-header-cta mt-4"
+        >
+          {JOIN_LINK.label}
+        </Link>
       </div>
     </nav>
     </>
