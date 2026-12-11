@@ -30,8 +30,10 @@ export default function WeekendTabs({
         <div className={s.weekendTitleRow}>
           <div>
             <p className={s.weekendDates}>{label}</p>
+            {/* The selected city's name. The server renders the busiest city
+                (Lisbon), so that's the version search engines read. */}
             <h2 id="this-weekend" className={s.weekendTitle}>
-              Art events this weekend
+              {`Art events this weekend in ${city.name}`}
             </h2>
           </div>
           <TrackedLink
