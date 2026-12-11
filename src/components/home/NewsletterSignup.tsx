@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useId } from 'react';
 import { trackEvent } from '@/lib/analytics';
 import { subscribeToNewsletter, type SignupState } from '@/app/actions/newsletter';
 import { CARD_SCHEMES } from '@/lib/eventColor';
@@ -23,6 +23,8 @@ export default function NewsletterSignup({
   lead?: string;
 }) {
   const [state, action, pending] = useActionState<SignupState, FormData>(subscribeToNewsletter, { status: 'idle' });
+  // Unique ids: a page can render the band twice (the calendar's desktop and mobile layouts).
+  const id = useId();
 
   // A key event (conversion) in GA4: see docs/references/analytics.md.
   useEffect(() => {
@@ -31,13 +33,13 @@ export default function NewsletterSignup({
 
   return (
     <section
-      aria-labelledby="newsletter"
+      aria-labelledby={`${id}-title`}
       className={`${s.home} ${s.newsletter}`}
       style={{ backgroundColor: BLUSH.bg, color: BLUSH.fg, ['--fg' as string]: BLUSH.fg, ['--bg' as string]: BLUSH.bg }}
     >
       <div className={s.wrap}>
         <div className={s.newsletterText}>
-          <h2 id="newsletter" className={s.newsletterTitle}>
+          <h2 id={`${id}-title`} className={s.newsletterTitle}>
             {title}
           </h2>
           <p className={s.newsletterLead}>{lead}</p>
@@ -49,11 +51,11 @@ export default function NewsletterSignup({
           </p>
         ) : (
           <form action={action} className={s.newsletterForm}>
-            <label htmlFor="newsletter-email" className="sr-only">
+            <label htmlFor={`${id}-email`} className="sr-only">
               E-mail address
             </label>
             <input
-              id="newsletter-email"
+              id={`${id}-email`}
               name="email"
               type="email"
               required
@@ -61,13 +63,13 @@ export default function NewsletterSignup({
               autoComplete="email"
               placeholder="Enter your e-mail address"
               aria-invalid={state.status === 'error' || undefined}
-              aria-describedby={state.status === 'error' ? 'newsletter-error' : undefined}
+              aria-describedby={state.status === 'error' ? `${id}-error` : undefined}
             />
             <input type="hidden" name="source" value={source} />
             {/* Honeypot: hidden from people and screen readers. */}
             <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
             {state.status === 'error' && (
-              <p id="newsletter-error" className={s.newsletterError} role="alert">
+              <p id={`${id}-error`} className={s.newsletterError} role="alert">
                 {state.message}
               </p>
             )}

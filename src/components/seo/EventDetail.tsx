@@ -3,6 +3,7 @@ import { ArtEvent } from '@/types';
 import { EventImage } from '@/components/events/EventImage';
 import ImGoingButton from '@/components/events/ImGoingButton';
 import { MONTH_NAMES } from '@/lib/calendarUtils';
+import { typeMeta } from '@/lib/eventTypes';
 import { eventSlug } from '@/lib/slug';
 import s from './EventDetail.module.css';
 
@@ -31,6 +32,14 @@ function dayLabel(iso: string, thisYear: number): string {
   if (!y || !m || !d) return iso;
   const weekday = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
   return `${weekday} ${d} ${MONTH_NAMES[m - 1]}${y === thisYear ? '' : ` ${y}`}`;
+}
+
+/** The "I'm going" pop-up's short date: "Sat 5 Dec", "Sat 5 Dec – Sun 6 Dec",
+ *  or "Until Mon 29 Mar 2027" once a multi-day event has started. */
+function popupDate(start: string, end: string | undefined, today: string, thisYear: number): string {
+  const short = (iso: string) => dayLabel(iso, thisYear).replace(/^(\w+ \d+ \w{3})\w*/, '$1');
+  if (!end || end === start) return short(start);
+  return start < today ? `Until ${short(end)}` : `${short(start)} – ${short(end)}`;
 }
 
 export default function EventDetail({ event }: { event: ArtEvent }) {
@@ -144,7 +153,8 @@ export default function EventDetail({ event }: { event: ArtEvent }) {
               <ImGoingButton
                 className={s.secondary}
                 eventSlug={eventSlug(event)}
-                label={`${event.title} · ${dayLabel(event.date, year).replace(/^(\w+ \d+ \w{3})\w*/, '$1')}`}
+                label={`${event.title} · ${popupDate(event.date, event.endDate, todayStr, year)}`}
+                noun={typeMeta(event.type).label.toLowerCase()}
                 city={waitlistCity(event.city)}
                 bookingUrl={bookingUrl || undefined}
               />

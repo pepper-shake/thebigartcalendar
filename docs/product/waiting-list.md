@@ -32,7 +32,7 @@ The three sections below are hidden (`.main:has(.success)`), so the footer follo
 Figma **"Waiting list — 'I'm going' pop-up"** (`529:12172`). The event page's "I'm going" button ([`ImGoingButton.tsx`](../../src/components/events/ImGoingButton.tsx), rendered by `EventDetail`) opens a modal that signs you up for **that event**. Before hydration, or without JS, the button is a plain link to `/waiting-list`.
 - **Layout:** a Base UI `Dialog` over an oxblood 45% backdrop. The card is cream `#F2EFE4`, 560px wide (full width minus 16px a side on phones), 8px corners, 36px padding (24px on phones), 18px between rows.
 - **Rows:**
-  - The event and its short date ("Wheel-throwing for beginners · Sat 5 Dec", Geist 13 muted) and a ✕ close button.
+  - The event and its short date ("Wheel-throwing for beginners · Sat 5 Dec", Geist 13 muted) and a ✕ close button. Multi-day events show "Sat 5 Dec – Sun 6 Dec", or "Until Mon 29 Mar 2027" once they've started (`popupDate` in `EventDetail`). The body text says "who's going to this <type>" (workshop, exhibition, art fair…) rather than always "workshop".
   - "Going with others is almost here" (Newsreader 400 40/46; 32/38 on phones) and the Geist 16/25 muted text.
   - The Email field: a Geist Medium 14 label over a white field with a hairline border, oxblood on focus. Focus lands here when the pop-up opens.
   - The consent checkbox, "Email me when it opens. Unsubscribe anytime." (required, unticked).
@@ -40,7 +40,7 @@ Figma **"Waiting list — 'I'm going' pop-up"** (`529:12172`). The event page's 
   - "Just book on the organiser's site ↗" (the same booking URL as the panel's primary button; hidden when there is none).
 - **Thank-you (not in Figma):** after a sign-up the pop-up shows "You're on the list" in the heading style, then "We'll e-mail you when it opens and tell you who's going to this workshop." and the booking link. Reopening the pop-up starts a fresh form.
 - **What's stored:** the same `joinWaitlist` action, with two hidden fields. `event` is the event's slug and `city` comes from the event's city (Lisbon / Porto, else `elsewhere`). The slug is added to `event_slugs`. A new row gets the event's city, no interests and the pop-up's consent wording (`WAITLIST_EVENT_CONSENT`). An existing row only gains the slug, so the city and interests chosen on `/waiting-list` are kept.
-- **Analytics:** `im_going_open` when the pop-up opens, then `waitlist_signup` with `from=event` on success.
+- **Analytics:** `im_going_open` when the pop-up opens, `im_going_typed` on the first keystroke, then `waitlist_signup` with `from=event` on success. Drop-off (since 2026-12-11): `im_going_close` and `im_going_book_click` with the `stage` reached, and `im_going_error` for a blocked submit. See [analytics.md](../references/analytics.md).
 
 To read the list, query the table in Retool or `npm run db:studio`.
 
