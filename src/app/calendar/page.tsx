@@ -5,6 +5,7 @@ import CalendarClient from '@/components/calendar/CalendarClient';
 import SiteFooter from '@/components/layout/SiteFooter';
 import PageHeader from '@/components/layout/PageHeader';
 import TrackedLink from '@/components/analytics/TrackedLink';
+import NewsletterSignup from '@/components/home/NewsletterSignup';
 import { OG_BASE, REGION, SITE_NAME, absoluteUrl } from '@/lib/site';
 
 // Re-rendered at most hourly; the DB reads come from the shared data cache
@@ -48,7 +49,12 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             </div>
           </PageHeader>
         }
-        footer={<SiteFooter />}
+        footer={
+          <>
+            <NewsletterSignup source="calendar" />
+            <SiteFooter flush />
+          </>
+        }
         initialDate={initialDate}
         // ?medium=ceramics,printmaking (homepage tiles) starts with those chips on.
         initialMediums={parseMediumParam(medium)}

@@ -7,6 +7,7 @@ import { itemListJsonLd } from '@/lib/jsonld';
 import EditorChoice from '@/components/home/EditorChoice';
 import HomeHero from '@/components/home/HomeHero';
 import HomeTiles from '@/components/home/HomeTiles';
+import NewsletterSignup from '@/components/home/NewsletterSignup';
 import s from '@/components/home/Home.module.css';
 import JsonLd from '@/components/seo/JsonLd';
 import SiteFooter from '@/components/layout/SiteFooter';
@@ -42,6 +43,9 @@ export default async function HomePage() {
         <EditorChoice events={events} curated={curated} month={Number(today.slice(5, 7))} activeTypes={activeTypes} />
 
         <HomeTiles counts={counts} />
+
+        {/* Back since 2026-12-11: without it the newsletter only showed on low-traffic pages. */}
+        <NewsletterSignup source="home" />
       </main>
       <SiteFooter flush />
       {events.length > 0 && <JsonLd data={itemListJsonLd(events)} />}

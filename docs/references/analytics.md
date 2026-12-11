@@ -52,7 +52,7 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 
 | Event | When | Params |
 |---|---|---|
-| `newsletter_signup` | The newsletter form succeeds ([NewsletterSignup](../../src/components/home/NewsletterSignup.tsx)) | `source` = `home`, `where-art-happens`, `blog`, `workshops` or `places` (`event` until 2026-12-05, when the event page lost its newsletter band) |
+| `newsletter_signup` | The newsletter form succeeds ([NewsletterSignup](../../src/components/home/NewsletterSignup.tsx)) | `source` = `home`, `calendar`, `event`, `where-art-happens`, `blog`, `workshops` or `places` (the homepage and event pages had no band 2026-12-05 → 2026-12-11; `calendar` since 2026-12-11) |
 | `editor_choice_click` | A card in Editor's choice is clicked | `item` = event slug, `position` 1–5 (1 = large card) |
 | `more_like_this_click` | A card in an event page's "More like this" row is clicked | `item` = event slug, `position` 1–4 |
 | `next_day_click` | A day in the next-days strip is clicked (strip not on the homepage since 2026-11-29) | `date` = YYYY-MM-DD, `position` 1–4 |
@@ -62,7 +62,13 @@ Sent with `trackEvent` like the blog funnel. Clicks use [TrackedLink](../../src/
 | `contact_submit` | The /contact form succeeds ([ContactForm](../../src/app/contact/ContactForm.tsx)) | none |
 | `waitlist_signup` | The /waiting-list form succeeds ([WaitlistForm](../../src/app/waiting-list/WaitlistForm.tsx)), or the event page's "I'm going" pop-up ([ImGoingButton](../../src/components/events/ImGoingButton.tsx)) | `from` = `event` for the pop-up; none on /waiting-list |
 | `im_going_open` | The "I'm going" button on an event page opens the waiting-list pop-up | none |
+| `im_going_typed` | First keystroke in the pop-up's e-mail field (once per opening; since 2026-12-11) | none |
+| `im_going_error` | A submit is refused (since 2026-12-11) | `reason` = `email` (browser: empty/malformed address), `no_consent` (browser: box not ticked), `server` (the action refused or failed) |
+| `im_going_book_click` | "Just book on the organiser's site ↗" in the pop-up (since 2026-12-11) | `stage` = `viewed` / `typed` / `done` |
+| `im_going_close` | The pop-up is closed (✕, Escape, tap outside; since 2026-12-11) | `stage` = `viewed` (left without typing) / `typed` (typed, didn't finish) / `done` (after signing up) |
 | `whats_new_click` | A card in What's new? is clicked | `kind` = `event` \| `post`, `item` = slug, `position` 1–6 |
+
+**"I'm going" funnel:** `im_going_open` → `im_going_typed` → `waitlist_signup` (`from=event`); the exits are `im_going_close` and `im_going_book_click` (their `stage` says where), and `im_going_error` shows a submit that was blocked. `stage` and `reason` aren't registered as custom dimensions yet (Explore/DebugView only) — register them to see them in standard reports.
 
 **Key events** (GA → Admin → Data display → Events → Key events): `waitlist_signup` (marked 2026-12-06). `newsletter_signup` should be one too, but it hasn't been received yet, so GA can't list it; star it under Recent events once it appears. GA lists a new event name only after it has been received once.
 

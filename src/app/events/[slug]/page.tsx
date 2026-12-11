@@ -68,7 +68,7 @@ export default async function EventPage({ params }: Params) {
   // header, the cream event panel, then "More like this" with four small
   // cards, then the footer.
   return (
-    <PageShell size="bleed">
+    <PageShell size="bleed" newsletter="event">
       <span data-light-page hidden />
       <div className={`${PAGE_INNER} pt-2 pb-16 lg:pb-[120px] flex flex-col gap-[42px]`}>
         <div className="flex flex-col gap-[26px]">
