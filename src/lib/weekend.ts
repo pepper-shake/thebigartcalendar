@@ -118,3 +118,14 @@ export function weekendCities(
   if (current && !map.has(current.slug)) map.set(current.slug, { ...current, count: 0 });
   return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
+
+/** The events on one day (YYYY-MM-DD): ones that start that day first, by
+ *  start time (untimed last), then ones that are running through it, in
+ *  start-date order. */
+export function eventsOnDay(events: ArtEvent[], day: string): ArtEvent[] {
+  const on = events.filter((e) => e.date <= day && (e.endDate ?? e.date) >= day);
+  const starting = on
+    .filter((e) => e.date === day)
+    .sort((a, b) => (a.startTime ?? '99').localeCompare(b.startTime ?? '99'));
+  return [...starting, ...on.filter((e) => e.date !== day)];
+}

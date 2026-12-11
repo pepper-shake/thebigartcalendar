@@ -4,6 +4,7 @@ import { Children, useState } from 'react';
 import TrackedLink from '@/components/analytics/TrackedLink';
 import type { WeekendCity } from '@/lib/weekend';
 import s from './Home.module.css';
+import w from '@/components/weekend/Weekend.module.css';
 
 // The interactive part of the homepage's "Art events this weekend" band
 // (WeekendBand): the city tabs switch which city's cards show, and "See
@@ -47,7 +48,7 @@ export default function WeekendTabs({
         </div>
 
         {cities.length > 1 && (
-          <div role="tablist" aria-label="City" className={s.weekendTabs}>
+          <div role="tablist" aria-label="City" className={w.tabs}>
             {cities.map((c, i) => (
               <button
                 key={c.slug}
@@ -57,7 +58,7 @@ export default function WeekendTabs({
                 aria-selected={i === active}
                 aria-controls={`weekend-panel-${c.slug}`}
                 tabIndex={i === active ? 0 : -1}
-                className={s.weekendTab}
+                className={w.tab}
                 onClick={() => setActive(i)}
                 onKeyDown={(e) => {
                   const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -68,7 +69,7 @@ export default function WeekendTabs({
                   document.getElementById(`weekend-tab-${cities[next].slug}`)?.focus();
                 }}
               >
-                {c.name} <span className={s.weekendTabCount}>({c.count})</span>
+                {c.name} <span className={w.count}>({c.count})</span>
               </button>
             ))}
           </div>

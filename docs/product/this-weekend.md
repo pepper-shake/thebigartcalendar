@@ -1,29 +1,29 @@
 # "This weekend" city pages
 
-`/cities/[city]/this-weekend`, e.g. `/cities/lisbon/this-weekend`: "Art in Lisbon this weekend". It lists the city's events that are on this Saturday or Sunday. It's a reason to come back every week and a page that can rank for "art in Lisbon this weekend". Phase 2 of [exec-plans/active/plan-ahead-and-personal-digest.md](../exec-plans/active/plan-ahead-and-personal-digest.md).
+`/cities/[city]/this-weekend`, e.g. `/cities/lisbon/this-weekend`: "Art events this weekend in Lisbon". It lists the city's events that are on this Saturday or Sunday. It's a reason to come back every week and a page that can rank for "art events in Lisbon this weekend". Phase 2 of [exec-plans/active/plan-ahead-and-personal-digest.md](../exec-plans/active/plan-ahead-and-personal-digest.md).
 
-**Code:** [page.tsx](../../src/app/cities/[city]/this-weekend/page.tsx), grouping in [src/lib/weekend.ts](../../src/lib/weekend.ts), weekend dates from `weekendDays()` in [src/lib/heroBadges.ts](../../src/lib/heroBadges.ts) (the same as the homepage hero's "This weekend" badge).
+**Design:** Figma "Art events this weekend in Lisbon" `551:5191` (2026-12-11).
+**Code:** [page.tsx](../../src/app/cities/[city]/this-weekend/page.tsx); the city bar [WeekendCityBar](../../src/components/weekend/WeekendCityBar.tsx), the day strip [WeekendDays](../../src/components/weekend/WeekendDays.tsx) (client) and their styles in [Weekend.module.css](../../src/components/weekend/Weekend.module.css) (the city tabs there are shared with the homepage band); dates and grouping in [src/lib/weekend.ts](../../src/lib/weekend.ts), weekend days from `weekendDays()` in [src/lib/heroBadges.ts](../../src/lib/heroBadges.ts).
 
 ## Which weekend
 The coming Saturday–Sunday, or the current one on a Saturday or Sunday. Dates are the server's (UTC on Vercel), like everywhere else on the site. The page is cached for at most an hour (`revalidate = 3600`, the same ISR set-up as the city page), so it rolls over to the next weekend within an hour of Sunday midnight.
 
-## What's listed
-The city's current events (published, not finished: `getEventsByCitySlug()`) that overlap the weekend, in these groups, each under an `<h2>` and in start order (date, then time). Empty groups are hidden:
-- **Saturday 12 Dec** / **Sunday 13 Dec:** starts and ends within the weekend (workshops, performances, one-day markets), under the day it starts. On a Sunday, Saturday's group is gone (those events have finished).
-- **Opening this weekend:** starts this weekend and runs on after it.
-- **Last chance:** started before and ends this weekend. The card shows its closing day.
-- **On all weekend:** started before and runs on after it. The card shows the weekend's first day still to come, so a show that opened in October doesn't read as an October event.
+## Layout (top to bottom)
+On the lighter cream `#FAF9F3` (`data-light-page`, like the calendar and event pages).
+1. **Breadcrumbs** "Calendar / Cities / Lisbon / This weekend" (Geist 14, muted oxblood, the current page in oxblood), 8px under the header.
+2. **Page header** (the calendar's [`PageHeader`](../../src/components/layout/PageHeader.tsx)): the `<h1>` "Art events this weekend in Lisbon" (Newsreader 400 52/52), the italic subline "Workshops, exhibitions and creative meetups, Sat 12 – Sun 13 Dec" (Figma repeats the calendar's subline; the dates were added so they stay on the page), and the CTA row: blush "Join as a founding member" (GA `home_founding_member_click`, `from=weekend_header`) and the muted "See who's going…" line.
+3. **City bar** (`551:5233`): a full-width `#F2EFE4` band, 16px padding: a tab per city with something on this weekend, busiest first, as links to each city's weekend page ("Lisbon (43)"; the current city oxblood with a cream name and a blush count, the others unfilled `#9F8080`, `aria-current="page"`). The current city is listed even on a quiet weekend. "43 events on" (Geist 14) on the right, hidden on phones (the selected tab has the count). The tabs scroll sideways when they don't fit.
+4. **Day strip** (`551:5228`): `#B1B1B1` hairlines above and below, 24px padding, 40px gaps: "December 2026" (Newsreader SemiBold italic 22) then "12 Saturday", "13 Sunday" (Newsreader Light 18; the selected one SemiBold italic). Only days still to come are listed (on a Sunday, just Sunday). Phones: 18px month, 16px days, 20px gaps so both fit at 375px. Picking a day shows that day's cards. Arrow keys move between days. Figma's strip shows other dates too ("1 Friday", "20 Wednesday"); this page has only the weekend.
+5. **Cards** (`551:5192`): the medium Card type ([`CardType`](../../src/components/events/CardType.tsx) `variant="medium"`: sand block, image, kind chip, date · time, 32px title, venue, oxblood "I'm going" → waiting list), 16px apart, three a row from 1024px, two from 640px, one on phones, 42px padding. A day's events (`eventsOnDay()`): those starting that day first, by time, then ones running through it. Both days' cards are in the HTML; the other day's are `hidden`. Card clicks send `weekend_card_click` (`from` = `sat` / `sun` / `next-week`, `city`). A day with nothing on says "Nothing listed for this day yet. Try the other day." A card shows the event's start date, so a show that opened in November reads "Nov 9".
+6. **Newsletter band** ([`NewsletterSignup`](../../src/components/home/NewsletterSignup.tsx), source `weekend`), then the footer.
 
-Cards are the site's `EventCard`. The subline reads "Sat 13 – Sun 14 Dec · 9 events on".
+**Quiet weekend:** with nothing on in the city, the day strip is left out and the page shows "Quiet weekend. Here's what's on next week." with up to 6 cards starting in the 7 days after the Sunday, or a short note if there are none.
 
-**Quiet weekend:** with nothing on, the page shows "Quiet weekend. Here's what's on next week" with up to 6 events starting in the 7 days after the Sunday. If there are none either, a short note. A link to the full city page ("All upcoming art events in {city} →") closes the page either way.
+**Not built from the frame:** the olive "December challenge" strip at the top (a site-wide element, as on the waiting list; the announcement bar fills that spot) and the header's "Log in" (no accounts).
 
 ## SEO
-- Title "Art in {city} this weekend", a description with the count and dates, a canonical URL, `ItemList` JSON-LD of the weekend's events, and breadcrumbs Calendar › Cities › {city} › This weekend.
+- Title "Art events this weekend in {city}", a description with the count and dates, a canonical URL, `ItemList` JSON-LD of the weekend's events, and breadcrumbs (with `BreadcrumbList` JSON-LD).
 - In `sitemap.xml` (daily) and `llms.txt` next to each city page. An unknown city 404s, and Portugal-only mode applies through `getEventsByCitySlug()`.
-
-## City switcher
-Under the subline, one chip per city with events this weekend, busiest first, each with its count ("Lisbon 43"). The current city is filled oxblood with cream text (`aria-current="page"`) and is listed even on a quiet weekend; the others are sand `#E5E1D3`. Geist 14, 10×14px padding, wrapping on phones. Hidden when only one city is listed. The header and footer link to Lisbon, so this is how visitors reach the other cities.
 
 ## Links in
 - **Header:** "Weekend" in the desktop bar after Calendar (shortened so the five links clear the logo at 1024px), "This weekend" in the full menu after Calendar. Both go to Lisbon (`WEEKEND_HREF` in [src/lib/weekend.ts](../../src/lib/weekend.ts)).

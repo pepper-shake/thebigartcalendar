@@ -695,37 +695,4 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.weekendTabs {
-  display: flex;
-  gap: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.weekendTabs::-webkit-scrollbar {
-  display: none;
-}
-/* Tab: Geist 14/14, 12×14px padding. Selected: oxblood with a cream name and
-   a blush count. Others: no fill, #9F8080, oxblood on hover. */
-.weekendTab {
-  flex: none;
-  padding: 12px 14px;
-  font-family: var(--font-meta);
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 14px;
-  color: #9f8080;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-.weekendTab:hover {
-  color: var(--oxblood);
-}
-.weekendTab[aria-selected='true'] {
-  background-color: var(--oxblood);
-  color: #f2efe4;
-}
-.weekendTab[aria-selected='true'] .weekendTabCount {
-  color: #e4b6d1;
-}
-
+/* The city tabs: .tabs/.tab in components/weekend/Weekend.module.css. */
