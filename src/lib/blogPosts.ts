@@ -56,9 +56,9 @@ export const BLOG_POSTS: BlogPost[] = [
     publishedAt: '2026-12-12',
     image: '/blog/guggenheim-abu-dhabi-opens-frank-gehry/share.jpg',
     imageAlt: 'The Guggenheim Abu Dhabi: sand-coloured blocks and huge leaning cones of dark steel mesh by a turquoise sea',
-    // Card cover: the Guggenheim New York rotunda (Anna's pick, 2026-12-12); the share image stays Abu Dhabi.
-    cover: '/blog/guggenheim-abu-dhabi-opens-frank-gehry/card-cover.jpg',
-    coverAlt: 'The white spiral ramps of the Guggenheim New York, with visitors walking past artworks on each level',
+    // Card cover: the Louvre Abu Dhabi next door (Anna's pick, 2026-12-12; photo @nahid_uae, credited in the post).
+    cover: '/blog/guggenheim-abu-dhabi-opens-frank-gehry/card-cover-louvre.jpg',
+    coverAlt: "Under the Louvre Abu Dhabi's lattice dome: white cube buildings and steps around a still pool, dappled with spots of light",
   },
   {
     slug: 'christmas-workshops-lisbon',
