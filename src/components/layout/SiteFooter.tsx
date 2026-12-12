@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ConsentSettingsLink } from '@/components/analytics/Consent';
+import { INSTAGRAM_URL } from '@/lib/site';
 
 // Server-rendered footer (Figma "Calendar" node 529:12197 "Footer" for desktop;
 // phones keep the earlier "Mob" 424:5152 stacking). Its real <a> links give
@@ -18,7 +19,8 @@ const meta: React.CSSProperties = {
   lineHeight: '26px',
 };
 
-type FooterLinkItem = { href: string; label: string };
+/** `external`: opens in a new tab as a plain <a> (e.g. Instagram). */
+type FooterLinkItem = { href: string; label: string; external?: boolean };
 
 /** Anna's portrait: the photo cropped to Figma's 82px circle mask. */
 function Portrait() {
@@ -58,6 +60,7 @@ const COLUMNS: FooterLinkItem[][] = [
     { href: '/blog', label: 'Blog' },
     { href: '/about', label: 'About' },
     { href: '/contact', label: 'Contact' },
+    { href: INSTAGRAM_URL, label: 'Instagram', external: true },
   ],
 ];
 
@@ -96,9 +99,20 @@ export default function SiteFooter({ flush = false }: { flush?: boolean } = {}) 
                 >
                   {links.map((l) => (
                     <li key={l.label} className="leading-[24px]">
-                      <Link href={l.href} className="transition-opacity hover:opacity-70">
-                        {l.label}
-                      </Link>
+                      {l.external ? (
+                        <a
+                          href={l.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="transition-opacity hover:opacity-70"
+                        >
+                          {l.label}
+                        </a>
+                      ) : (
+                        <Link href={l.href} className="transition-opacity hover:opacity-70">
+                          {l.label}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>
