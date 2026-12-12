@@ -4,6 +4,8 @@ import type { BlogPost } from '@/lib/blogPosts';
 
 export const GUGGENHEIM_AD_URL = 'https://guggenheimabudhabi.ae';
 const A = '/blog/guggenheim-abu-dhabi-opens-frank-gehry';
+// The Louvre Abu Dhabi photo is from this Instagram post (credited in its caption).
+const LOUVRE_PHOTO_URL = 'https://www.instagram.com/p/CUiO9dih3D3/';
 
 // The reports this post is based on (opening-day coverage, plus The National on the collection).
 const SOURCES = [
@@ -98,13 +100,6 @@ export default function GuggenheimAbuDhabi({ post }: { post: BlogPost }) {
         Inside there are 28 galleries, but don&apos;t expect any dull, rigid wayfinding: no long corridors, no
         numbered route from the first room to the last.
       </p>
-      <Figure
-        src={`${A}/new-york-rotunda.jpg`}
-        alt="The white spiral ramps of the Guggenheim New York, with visitors walking past artworks on each level"
-        width={2000}
-        height={1176}
-        caption="The opposite idea: Frank Lloyd Wright's Guggenheim in New York takes you along one spiral ramp, from top to bottom"
-      />
       <p>
         The museum is laid out like an Eastern city, with inner courtyards and footbridges. Narrow passages open
         suddenly into wide, shaded courtyards, just as lanes do in an old town, and glass bridges cross the central
@@ -135,6 +130,20 @@ export default function GuggenheimAbuDhabi({ post }: { post: BlogPost }) {
         Now, on a single island in Abu Dhabi, you&apos;ll find both the Louvre, designed by Jean Nouvel, and the
         Guggenheim, designed by Frank Gehry.
       </p>
+      <Figure
+        src={`${A}/louvre-abu-dhabi.jpg`}
+        alt="Under the Louvre Abu Dhabi's lattice dome: white cube buildings and steps around a still pool, dappled with spots of light"
+        width={1440}
+        height={1440}
+        caption={
+          <>
+            Next door: Jean Nouvel&apos;s Louvre Abu Dhabi and its &ldquo;rain of light&rdquo; dome · Photo:{' '}
+            <a href={LOUVRE_PHOTO_URL} target="_blank" rel="noopener">
+              @nahid_uae on Instagram
+            </a>
+          </>
+        }
+      />
 
       <KeyInfo title="Plan your visit">
         <InfoRow label="Opened">Friday 11 December 2026</InfoRow>
