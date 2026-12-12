@@ -5,15 +5,20 @@ import styles from './Article.module.css';
 
 // The plain article layout for `layout: 'article'` posts (news, short reads):
 // breadcrumbs, kicker, title, lead, a hero photo, then the post's own body.
-// Everything is server-rendered; no Figma frame, built to docs/design/style.md.
+// Everything is server-rendered; built to docs/design/style.md.
+// `variant="wide"` is the Figma "Blog post — Guggenheim Abu Dhabi" layout
+// (561:3910): breadcrumbs on the page gutter, a centred head, a 1030px body in
+// Geist Light with full-width cropped photos, on the lighter cream.
 export default function Article({
   post,
   kicker,
   lead,
   hero,
+  variant = 'standard',
   children,
 }: {
   post: BlogPost;
+  variant?: 'standard' | 'wide';
   /** Small Geist line above the title, e.g. "News · Lisbon". */
   kicker?: string;
   lead: React.ReactNode;
@@ -21,15 +26,26 @@ export default function Article({
   children: React.ReactNode;
 }) {
   const date = new Date(`${post.publishedAt}T12:00:00Z`);
+  const wide = variant === 'wide';
+  const crumbs = (
+    <Breadcrumbs
+      items={[
+        { name: 'Calendar', href: '/calendar' },
+        { name: 'Blog', href: '/blog' },
+        { name: post.title, href: blogPostPath(post.slug) },
+      ]}
+      {...(wide && {
+        className: styles.wideCrumbs,
+        colors: { trail: 'rgb(90 31 46 / 0.62)', current: 'rgb(90 31 46 / 0.62)' },
+        textStyle: { fontFamily: 'var(--font-meta)', fontWeight: 400, fontSize: 14, lineHeight: 'normal' },
+      })}
+    />
+  );
   return (
-    <article className={styles.article}>
-      <Breadcrumbs
-        items={[
-          { name: 'Calendar', href: '/calendar' },
-          { name: 'Blog', href: '/blog' },
-          { name: post.title, href: blogPostPath(post.slug) },
-        ]}
-      />
+    <>
+    {wide && crumbs}
+    <article className={wide ? `${styles.article} ${styles.wide}` : styles.article}>
+      {!wide && crumbs}
       <header className={styles.head}>
         <p className={styles.kicker}>
           {kicker && <>{kicker} · </>}
@@ -55,6 +71,7 @@ export default function Article({
       )}
       <div className={styles.body}>{children}</div>
     </article>
+    </>
   );
 }
 
@@ -80,4 +97,44 @@ export function InfoRow({ label, children }: { label: string; children: React.Re
 /** A muted aside for caveats ("Please note: …"). */
 export function Note({ children }: { children: React.ReactNode }) {
   return <p className={styles.note}>{children}</p>;
+}
+
+/** A photo inside the body, full column width, with an optional caption and credit. */
+export function Figure({
+  src,
+  alt,
+  width,
+  height,
+  caption,
+  credit,
+  priority,
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption?: React.ReactNode;
+  credit?: string;
+  /** The first photo of a post with no hero: load it eagerly (it is the LCP image). */
+  priority?: boolean;
+}) {
+  return (
+    <figure className={styles.figure}>
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        sizes="(min-width: 1114px) 1030px, (min-width: 768px) calc(100vw - 84px), 100vw"
+        priority={priority}
+      />
+      {(caption || credit) && (
+        <figcaption>
+          {caption}
+          {caption && credit && ' · '}
+          {credit && <span className={styles.credit}>{credit}</span>}
+        </figcaption>
+      )}
+    </figure>
+  );
 }

@@ -88,6 +88,13 @@
 .body li {
   padding: 10px 0;
   border-top: 1px solid var(--rule);
+  /* Figma "Article / List item": Geist Light; the italic opening stays serif. */
+  font-family: var(--font-meta);
+  font-weight: 300;
+}
+
+.body li em {
+  font-family: var(--font-serif);
 }
 
 .body li:last-child {
@@ -131,8 +138,35 @@
 }
 
 .info dd {
+  /* Figma "Article / Info row" value: Geist Light. */
+  font-family: var(--font-meta);
+  font-weight: 300;
   font-size: 20px;
   line-height: 28px;
+}
+
+/* A photo inside the body: full column width, caption in Geist under it. */
+.body .figure {
+  margin-top: 36px;
+  margin-bottom: 16px;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.figure figcaption {
+  font-family: var(--font-meta);
+  font-size: 14px;
+  line-height: 20px;
+  margin-top: 10px;
+  opacity: 0.75;
+}
+
+.figure .credit {
+  opacity: 0.75;
 }
 
 .note {
@@ -155,5 +189,93 @@
   .info dl {
     grid-template-columns: 1fr 1fr;
     gap: 20px 32px;
+  }
+}
+
+/* ---- variant="wide": Figma "Blog post — Guggenheim Abu Dhabi" (561:3910) ---- */
+
+/* Breadcrumbs on the page gutter, Geist 14 in muted oxblood, 8px above and below. */
+.wideCrumbs {
+  padding: 8px 24px;
+}
+
+.wide {
+  max-width: none;
+  padding: 24px 24px 72px;
+}
+
+.wide .head {
+  max-width: 1030px;
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.wide .kicker {
+  margin-bottom: 20px;
+}
+
+.wide .title {
+  margin-bottom: 20px;
+}
+
+.wide .lead {
+  max-width: 688px;
+  margin: 0 auto;
+}
+
+/* Body: 1030px, Geist Light 19/30, 20px apart. */
+.wide .body {
+  max-width: 1030px;
+  font-family: var(--font-meta);
+}
+
+.wide .body h2 {
+  max-width: 720px;
+  font-weight: 500;
+  margin-top: 48px;
+}
+
+/* Bold serif lead-ins: the list openings and "Gehry took that idea…". */
+.wide .body strong {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+
+/* Photos span the body: a 4:3 crop on phones (the frame's ratio would be a
+   152px strip), the frame's 1030×480 from 768px up. */
+.wide .body .figure {
+  margin-top: 36px;
+  margin-bottom: 0;
+}
+
+.wide .body > .figure:first-child {
+  margin-top: 16px;
+}
+
+.wide .figure img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* The visit panel's text is cream here, not sage. */
+.wide .info {
+  color: #faf9f3;
+}
+
+@media (min-width: 768px) {
+  .wideCrumbs {
+    padding: 8px 42px;
+  }
+
+  .wide {
+    padding: 42px 42px 96px;
+  }
+
+  .wide .head {
+    padding-top: 24px;
+  }
+
+  .wide .figure img {
+    aspect-ratio: 1030 / 480;
   }
 }
