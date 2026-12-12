@@ -579,6 +579,27 @@ export const PLACES: NewPlace[] = [
     instagramUrl: 'https://www.instagram.com/oparperfumes/',
   },
   {
+    id: 'niamh-lisbon',
+    slug: 'niamh-lisbon',
+    name: 'Niamh Lisbon',
+    aliases: ['Niamh', 'niamh_lisbon', 'niamhlisbon'],
+    kind: 'both',
+    category: 'studio',
+    description:
+      'Soy candle studio and shop in Graça, Lisbon: hand-poured candles and wax melts, and 90-minute candle making workshops (in English) where you pour, scent and label your own candle.',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0996/6377/4021/files/Shop_Floor.jpg?v=1771248542',
+    address: 'Rua da Senhora do Monte 5C, 1170-358 Lisboa',
+    city: 'Lisbon',
+    country: 'Portugal',
+    lat: 38.7193851, // Nominatim: 5C, Rua da Senhora do Monte
+    lng: -9.1304619,
+    websiteUrl: 'https://www.niamhlisbon.com/products/soy-candle-making-workshop',
+    instagramUrl: 'https://www.instagram.com/niamh_lisbon/',
+    openingHours: {
+      wed: '12:00-18:00', thu: '12:00-18:00', fri: '12:00-18:00', sat: '11:00-16:00',
+    },
+  },
+  {
     id: 'kitulu',
     slug: 'kitulu',
     name: 'Kitulu',
