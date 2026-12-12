@@ -35,6 +35,31 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: 'guggenheim-abu-dhabi-opens-frank-gehry',
+    layout: 'article',
+    title: "Guggenheim Abu Dhabi opens: how Frank Gehry's cones cool a museum",
+    metaTitle: "Guggenheim Abu Dhabi opens: Frank Gehry's wind-tower cones explained",
+    description:
+      "The Guggenheim Abu Dhabi opened on 11 December 2026 after 20 years. How Frank Gehry hid the Gulf's ancient wind-tower cooling in its giant cones, and why it has no set route.",
+    excerpt:
+      'Twenty years in the making and Frank Gehry\'s last building: how its giant cones borrow the Gulf\'s ancient wind towers to cool the museum, and why there is no set route through its galleries',
+    keywords: [
+      'Guggenheim Abu Dhabi',
+      'Guggenheim Abu Dhabi opening',
+      'Frank Gehry last building',
+      'Guggenheim Abu Dhabi cones',
+      'barjeel wind tower',
+      'passive cooling architecture',
+      'Saadiyat Cultural District',
+      'Guggenheim Abu Dhabi tickets',
+    ],
+    publishedAt: '2026-12-12',
+    image: '/blog/guggenheim-abu-dhabi-opens-frank-gehry/share.jpg',
+    imageAlt: 'The Guggenheim Abu Dhabi: sand-coloured blocks and huge leaning cones of dark steel mesh by a turquoise sea',
+    cover: '/blog/guggenheim-abu-dhabi-opens-frank-gehry/card-cover.jpg',
+    coverAlt: 'The Guggenheim Abu Dhabi: sand-coloured blocks and huge leaning cones of dark steel mesh by a turquoise sea',
+  },
+  {
     slug: 'christmas-workshops-lisbon',
     layout: 'article',
     kicker: 'Lisbon · Christmas 2026',
