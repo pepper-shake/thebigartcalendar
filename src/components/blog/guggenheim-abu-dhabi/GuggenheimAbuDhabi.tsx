@@ -6,6 +6,8 @@ export const GUGGENHEIM_AD_URL = 'https://guggenheimabudhabi.ae';
 const A = '/blog/guggenheim-abu-dhabi-opens-frank-gehry';
 // The Louvre Abu Dhabi photo is from this Instagram post (credited in its caption).
 const LOUVRE_PHOTO_URL = 'https://www.instagram.com/p/CUiO9dih3D3/';
+// The cone-interior photo is from ARTnews's review (its own credit line couldn't be read).
+const CONE_PHOTO_URL = 'https://www.artnews.com/art-news/reviews/guggenheim-abu-dhabi-review-frank-gehry-1234810348/';
 
 // The reports this post is based on (opening-day coverage, plus The National on the collection).
 const SOURCES = [
@@ -94,6 +96,20 @@ export default function GuggenheimAbuDhabi({ post }: { post: BlogPost }) {
           indoor.
         </li>
       </ul>
+      <Figure
+        src={`${A}/cone-interior.jpg`}
+        alt="Looking straight up inside one of the cones: curved steel mesh panels on a lattice of beams, rising to a round opening of blue sky"
+        width={2000}
+        height={1125}
+        caption={
+          <>
+            Looking up inside one of the cones: steel mesh over a lattice frame, open to the sky · Photo:{' '}
+            <a href={CONE_PHOTO_URL} target="_blank" rel="noopener">
+              via ARTnews
+            </a>
+          </>
+        }
+      />
 
       <h2>Why there are no conventional pathways</h2>
       <p>
@@ -106,23 +122,19 @@ export default function GuggenheimAbuDhabi({ post }: { post: BlogPost }) {
         atrium. You simply wander through, choosing your own path as you go. Even the curators followed the idea:
         the collection is hung by theme rather than by date, so you can dip in and out wherever you like.
       </p>
+      <Figure
+        src={`${A}/atrium-glass-stairs.jpg`}
+        alt="Frosted-glass stairs and bridges crossing the museum's tall atrium, under a warm-lit timber lattice that rises to a skylight"
+        width={1333}
+        height={2000}
+        caption="Inside: glass stairs and bridges cross the atrium, with no set route · Photo: courtesy of Guggenheim Abu Dhabi"
+      />
 
       <h2>What&apos;s there to see</h2>
       <p>
         Beyond the walls and the architecture? The collection has been in the making since 2009, with works by
         artists from Andy Warhol and Mark Rothko to a 7-metre-tall sculpture by Takashi Murakami.
       </p>
-      <Figure
-        src={`${A}/kapoor-my-red-homeland.jpg`}
-        alt="A wide circle of red wax with a steel arm and block, in a bare concrete gallery with a glowing ceiling"
-        width={2000}
-        height={1333}
-        caption={
-          <>
-            Anish Kapoor, My Red Homeland (2003), photographed in an earlier installation
-          </>
-        }
-      />
       <p>
         There is also a dedicated exhibition, Frank Gehry and Guggenheim Abu Dhabi: To Build a Museum, showing the original models and sketches made by Gehry himself.
       </p>
