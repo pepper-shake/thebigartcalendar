@@ -2,10 +2,10 @@ import type { ArtEvent } from '@/types';
 import { eventTypeColors } from '@/components/calendar/EventTypeBadge';
 import { mediumLabel, mediumOf } from '@/lib/medium';
 
-/** "Workshop · Ceramics · €35": type, medium, price (whichever are known). */
+/** "Workshop · Ceramics": type and medium (when known). The olive tag's text; no price there. */
 export function eventKindLine(event: ArtEvent): string {
   const typeLabel = eventTypeColors[event.type]?.label ?? event.type;
-  return [typeLabel, mediumLabel(mediumOf(event)), event.price].filter(Boolean).join(' · ');
+  return [typeLabel, mediumLabel(mediumOf(event))].filter(Boolean).join(' · ');
 }
 
 /** "Studio Barro, Lisbon", or "Lisbon, Portugal" when there's no venue. */
