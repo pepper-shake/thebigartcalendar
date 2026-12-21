@@ -99,7 +99,7 @@ function CardBody({ event, hideImage, isPast, day }: { event: ArtEvent; hideImag
             className="text-[18px] md:text-[22px]"
             style={{ fontFamily: 'var(--font-meta)', fontWeight: 400, lineHeight: 1.2, color: scheme.kind }}
           >
-            {eventKindLine(event)}
+            {[eventKindLine(event), event.price].filter(Boolean).join(' · ')}
           </p>
           <h3
             className="line-clamp-3 text-[28px] leading-[32px] md:text-[34px] md:leading-[36px]"
