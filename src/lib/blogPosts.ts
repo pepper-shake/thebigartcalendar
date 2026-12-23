@@ -35,6 +35,29 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: 'oldest-art-supply-stores-europe',
+    layout: 'article',
+    title: 'The oldest art supply stores in Europe, ranked',
+    description:
+      'Meet the oldest art supply stores and stationery shops in Europe, from Paris pastels to London pigments, plus what to buy in each one.',
+    keywords: [
+      'oldest art supply stores in Europe',
+      'oldest stationery shops in Europe',
+      'historic art shops',
+      'best art shops in London',
+      'Paris art supply store',
+      'Florence stationery shop',
+      'marbled paper Florence',
+      'handmade pastels Paris',
+    ],
+    publishedAt: '2026-12-23',
+    // Both cropped from the Cornelissen photo (Gryffindor, CC BY-SA 3.0; credited in the post).
+    image: '/blog/oldest-art-supply-stores-europe/share.jpg',
+    imageAlt: 'Green shopfront of L. Cornelissen & Son art shop in London',
+    cover: '/blog/oldest-art-supply-stores-europe/card-cover.jpg',
+    coverAlt: 'Green shopfront of L. Cornelissen & Son art shop in London',
+  },
+  {
     slug: 'guggenheim-abu-dhabi-opens-frank-gehry',
     layout: 'article',
     title: "Guggenheim Abu Dhabi opens: how Frank Gehry's cones cool a museum",
