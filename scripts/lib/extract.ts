@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { NewEvent } from '../../src/db/schema';
+import { READER_MODEL, replyText } from './claude';
 import { makeId } from './upsert';
 
 export interface SiteContext {
@@ -111,25 +112,31 @@ export async function extractEventsFromHtml(
 ): Promise<NewEvent[]> {
   const anthropic = new Anthropic();
   const today = new Date().toISOString().split('T')[0];
+  const weekday = new Date().toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
   const text = stripHtml(html).slice(0, maxChars);
 
   const response = await anthropic.messages.create({
-    model: 'claude-haiku-4-5-20251001',
+    model: READER_MODEL,
+    output_config: { effort: 'medium' },
     // 4096 was too small for sources with many events — a full JSON array of
     // ~12+ events overflowed it and the truncated response failed to parse.
-    // Haiku 4.5 allows up to 64K; 8192 is plenty of headroom here.
-    max_tokens: 8192,
+    // Thinking counts towards the limit too, so leave plenty of headroom.
+    max_tokens: 16000,
     system: `You are an event data extractor for an art calendar. Extract upcoming art events from website text and return a JSON array.
 
-Today is ${today}. Only include events whose end date (or start date if no end date) is on or after today. Skip past events entirely.
+Today is ${weekday}, ${today}. Only include events whose end date (or start date if no end date) is on or after today. Skip past events entirely.
 
-Important: if the same event title appears on multiple dates (e.g. a festival listed day-by-day), merge them into ONE entry — use the earliest date as startDate and the latest date as endDate.
+Important: if the same event title appears on multiple dates (e.g. a festival listed day-by-day), merge them into ONE entry — use the earliest date as startDate and the latest date as endDate. Only merge dates listed on the same page: when the text has several "[URL: …]" sections, each section is its own event, even if another section has the same title.
+
+Dates without a year: work out the year before deciding whether the event is past. If a weekday is given ("Thursday, May 21"), it must be the year in which that date falls on that weekday; never move a past event to a later year. Without a weekday, if the section has a "Page published" date, it is the first time the date comes round after the page was published. Otherwise use other clues on the page, else the next time that date comes round. If only a month and year are given ("May 2027"), include the event with the first day of that month as startDate.
+
+Check every "[URL: …]" section before answering, so that no upcoming event is left out. Sold-out events count as events.
 
 For each event return an object with these fields:
-- title: string (required)
+- title: string, exactly as written on the page (required)
 - type: one of "gallery" | "fair" | "workshop" | "performance" | "auction"
 - startDate: "YYYY-MM-DD" (required)
-- endDate: "YYYY-MM-DD" or null
+- endDate: "YYYY-MM-DD", or null when it is the same day as startDate
 - startTime: "HH:MM" 24-hour or null
 - endTime: "HH:MM" 24-hour or null
 - venue: venue name or null
@@ -139,7 +146,7 @@ For each event return an object with these fields:
 - description: 1–2 sentence description or null
 - imageUrl: absolute image URL or null (only if clearly an event image, not a logo)
 - ticketsUrl: booking/tickets URL or null
-- price: price string e.g. "€40", "Free", "from £15" or null
+- price: price string e.g. "€40", "Free", "from £15" or null. "Free" only if the text says so in words; a price of 0 without that means the price isn't shown, so null
 - tags: 1–4 lowercase topic tags describing THIS event's medium, craft or audience (e.g. "ceramics", "embroidery", "printmaking", "writing", "kids"), taken from the event's own title and description — not from what the organiser or venue usually does. Never the city or the event type ("lisbon", "workshop", "exhibition"). null if nothing fits
 - sourceUrl: URL of the specific event page (or the listing page URL if no individual page exists)
 
@@ -158,7 +165,7 @@ Return ONLY valid JSON — a single array, no markdown, no explanation. Return [
     ],
   });
 
-  const raw = response.content[0].type === 'text' ? response.content[0].text.trim() : '[]';
+  const raw = replyText(response);
 
   // Strip any accidental markdown code fences
   const json = raw.replace(/^```(?:json)?\n?/i, '').replace(/\n?```$/, '');
