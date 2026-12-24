@@ -1,6 +1,6 @@
 import { ArtEvent } from '@/types';
 import { type Place } from '@/db/schema';
-import { absoluteUrl, SITE_NAME, SITE_URL } from '@/lib/site';
+import { absoluteUrl, INSTAGRAM_URL, SITE_NAME, SITE_URL } from '@/lib/site';
 import { eventSlug } from '@/lib/slug';
 import { blogPostMetaTitle, blogPostPath, type BlogPost } from '@/lib/blogPosts';
 import { eventTimeZone, isoWithOffset } from '@/lib/timezone';
@@ -171,6 +171,7 @@ export function organizationJsonLd(): Record<string, unknown> {
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
+    sameAs: [INSTAGRAM_URL],
   };
 }
 
