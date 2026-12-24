@@ -1,7 +1,23 @@
+import Link from 'next/link';
 import Article, { Figure } from '@/components/blog/article/Article';
 import type { BlogPost } from '@/lib/blogPosts';
 
 const A = '/blog/oldest-art-supply-stores-europe';
+
+/** The shops in the text below, for the route's ItemList JSON-LD. Keep the two in step. */
+export const SHOPS = [
+  { name: 'La Maison du Pastel', city: 'Paris', country: 'FR', founded: '1720' },
+  { name: 'Cartolibreria Lotti', city: 'Fabriano', country: 'IT', founded: '1735' },
+  { name: 'Russell & Chapple', city: 'London', country: 'GB', founded: '1770' },
+  { name: 'Pineider', city: 'Florence', country: 'IT', founded: '1774' },
+  { name: 'Prantl', city: 'Munich', country: 'DE', founded: '1797' },
+  { name: 'Poggi', city: 'Rome', country: 'IT', founded: '1825' },
+  { name: 'Araújo & Sobrinho', city: 'Porto', country: 'PT', founded: '1829' },
+  { name: 'L. Cornelissen & Son', city: 'London', country: 'GB', founded: '1855' },
+  { name: 'Papelería Ferrer', city: 'Seville', country: 'ES', founded: '1856' },
+  { name: 'Giulio Giannini e Figlio', city: 'Florence', country: 'IT', founded: '1856' },
+  { name: 'Sennelier', city: 'Paris', country: 'FR', founded: '1887' },
+];
 
 /** Shown in the article and emitted as FAQPage JSON-LD by the route. */
 export const FAQ = [
@@ -277,6 +293,11 @@ export default function OldestArtSupplyStores({ post }: { post: BlogPost }) {
       </ul>
       <p>
         Bring a tote bag. Check opening hours the day before. Set a budget, then make peace with ignoring it.
+      </p>
+      <p>
+        Going to Porto for Araújo &amp; Sobrinho? See the <Link href="/cities/porto">art events in Porto</Link> while
+        you’re there. And once the new supplies are home, <Link href="/workshops">find an art workshop</Link> to use
+        them in.
       </p>
 
       <h2>FAQ</h2>
