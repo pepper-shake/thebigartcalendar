@@ -20,6 +20,8 @@ Posts come in two layouts (`layout` in `blogPosts.ts`):
 
 The `/blog` index keeps the normal header.
 
+**Links and freshness (2026-12-24):** every `Article.tsx` post ends with "More from the blog", the three newest other posts. Set `updatedAt` in `blogPosts.ts` when a post's content really changes: it feeds `dateModified`, `article:modified_time` and the sitemap's `lastmod`. `/llms.txt` lists every post.
+
 ## Scroll scenes (the etsyedit.com pattern)
 `<ScrollScene length={n}>` is `n` screens tall. Its stage sticks to the viewport while you scroll through it, and the scene's `--p` CSS variable runs from 0 to 1 over that distance. JS writes `--p` (and `--h`, see `hold`) once per animation frame, and everything else is CSS. Both come from the scene's scrolled distance, which is eased: each frame it moves 20% of the remaining way, which smooths out wheel steps. Each scene derives its phases from it, e.g. `--a: clamp(0, (var(--p) - 0.1) / 0.6, 1)`, eased as smoothstep. Text stays server-rendered and in the DOM, so SEO is unaffected.
 
@@ -47,7 +49,7 @@ Weights and styles come from Figma per text layer. Check each one: "Light Italic
 
 ## Posts
 ### The oldest art supply stores in Europe, ranked (2026-12-23)
-An `article` (`variant="wide"`) at `/blog/oldest-art-supply-stores-europe`, Anna's text as written, in [`OldestArtSupplyStores.tsx`](../../src/components/blog/oldest-art-supply-stores/OldestArtSupplyStores.tsx). Eleven shops: a ranked top five (an `h3` each, with "What to buy" / "Find it" as a ruled list), six more in a list split around its photos, a trip plan and a FAQ. The `FAQ` array feeds both the page and the route's `FAQPage` JSON-LD. No Figma frame: the `h3` (Newsreader Medium 24/30) was added to the wide layout for this post.
+An `article` (`variant="wide"`) at `/blog/oldest-art-supply-stores-europe`, Anna's text as written, in [`OldestArtSupplyStores.tsx`](../../src/components/blog/oldest-art-supply-stores/OldestArtSupplyStores.tsx). Eleven shops: a ranked top five (an `h3` each, with "What to buy" / "Find it" as a ruled list), six more in a list split around its photos, a trip plan and a FAQ. The `FAQ` array feeds both the page and the route's `FAQPage` JSON-LD; `SHOPS` feeds an `ItemList` of the eleven shops (keep it in step with the text). The page also asks for large image previews (`max-image-preview`) and links to Porto's events and `/workshops`. No Figma frame: the `h3` (Newsreader Medium 24/30) was added to the wide layout for this post.
 
 **Photos** are from Wikimedia Commons under CC BY / CC BY-SA, so the caption's author, source link, licence link and "cropped" must stay: `cornelissen.jpg` (Gryffindor), `prantl.jpg` (Mattes), `araujo-sobrinho.jpg` (Silvia Santos), `papeleria-ferrer.jpg` (CarlosVdeHabsburgo). `share.jpg` and `card-cover.jpg` are crops of the Cornelissen photo.
 

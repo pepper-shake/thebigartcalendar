@@ -19,6 +19,8 @@ export type BlogPost = {
   keywords?: string[];
   /** ISO date (YYYY-MM-DD). */
   publishedAt: string;
+  /** ISO date of the last real content change (JSON-LD, Open Graph, sitemap lastmod). */
+  updatedAt?: string;
   /** Site-relative share image, 1200×630 (Open Graph, X card, JSON-LD, sitemap). */
   image: string;
   imageAlt: string;
@@ -51,6 +53,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'handmade pastels Paris',
     ],
     publishedAt: '2026-12-23',
+    updatedAt: '2026-12-24',
     // Both cropped from the Cornelissen photo (Gryffindor, CC BY-SA 3.0; credited in the post).
     image: '/blog/oldest-art-supply-stores-europe/share.jpg',
     imageAlt: 'Green shopfront of L. Cornelissen & Son art shop in London',

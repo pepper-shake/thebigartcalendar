@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import OldestArtSupplyStores, { FAQ } from '@/components/blog/oldest-art-supply-stores/OldestArtSupplyStores';
+import OldestArtSupplyStores, { FAQ, SHOPS } from '@/components/blog/oldest-art-supply-stores/OldestArtSupplyStores';
 import SiteFooter from '@/components/layout/SiteFooter';
 import JsonLd from '@/components/seo/JsonLd';
 import BlogReadTracker from '@/components/analytics/BlogReadTracker';
@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description: post.description,
   keywords: post.keywords,
+  // Lets Google show the shopfront large in search and Discover.
+  robots: { index: true, follow: true, 'max-image-preview': 'large' },
   alternates: { canonical: absoluteUrl(blogPostPath(post.slug)) },
   openGraph: {
     type: 'article',
@@ -23,6 +25,7 @@ export const metadata: Metadata = {
     description: post.description,
     url: absoluteUrl(blogPostPath(post.slug)),
     publishedTime: post.publishedAt,
+    modifiedTime: post.updatedAt,
     images: [image],
   },
   twitter: { card: 'summary_large_image', title, description: post.description, images: [image] },
@@ -38,6 +41,25 @@ const faqJsonLd = {
   })),
 };
 
+// The eleven shops, in the article's order (oldest first).
+const shopsJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: post.title,
+  itemListOrder: 'https://schema.org/ItemListOrderAscending',
+  numberOfItems: SHOPS.length,
+  itemListElement: SHOPS.map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Store',
+      name: s.name,
+      foundingDate: s.founded,
+      address: { '@type': 'PostalAddress', addressLocality: s.city, addressCountry: s.country },
+    },
+  })),
+};
+
 // A plain article (`layout: 'article'`): the normal site header stays.
 export default function OldestArtSupplyStoresPage() {
   return (
@@ -50,6 +72,7 @@ export default function OldestArtSupplyStoresPage() {
       <SiteFooter />
       <JsonLd data={blogPostJsonLd(post)} />
       <JsonLd data={faqJsonLd} />
+      <JsonLd data={shopsJsonLd} />
       <BlogReadTracker slug={post.slug} />
     </div>
   );

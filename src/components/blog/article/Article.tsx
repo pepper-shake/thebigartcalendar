@@ -1,6 +1,7 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
-import { blogPostPath, type BlogPost } from '@/lib/blogPosts';
+import { BLOG_POSTS, blogPostCardTitle, blogPostPath, type BlogPost } from '@/lib/blogPosts';
 import styles from './Article.module.css';
 
 // The plain article layout for `layout: 'article'` posts (news, short reads):
@@ -26,6 +27,10 @@ export default function Article({
   children: React.ReactNode;
 }) {
   const date = new Date(`${post.publishedAt}T12:00:00Z`);
+  // The newest other posts, so every article links to the rest of the blog.
+  const more = BLOG_POSTS.filter((p) => p.slug !== post.slug)
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    .slice(0, 3);
   const wide = variant === 'wide';
   const crumbs = (
     <Breadcrumbs
@@ -70,6 +75,16 @@ export default function Article({
         </figure>
       )}
       <div className={styles.body}>{children}</div>
+      <nav className={`${styles.body} ${styles.more}`} aria-labelledby="more-posts">
+        <h2 id="more-posts">More from the blog</h2>
+        <ul>
+          {more.map((p) => (
+            <li key={p.slug}>
+              <Link href={blogPostPath(p.slug)}>{blogPostCardTitle(p)}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </article>
     </>
   );

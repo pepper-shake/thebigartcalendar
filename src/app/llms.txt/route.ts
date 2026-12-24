@@ -3,6 +3,7 @@ import { listPlaces, categoryLabel } from '@/lib/places';
 import { EVENT_TYPES } from '@/lib/eventTypes';
 import { eventSlug } from '@/lib/slug';
 import { formatDateRange } from '@/lib/format';
+import { BLOG_POSTS, blogPostMetaTitle, blogPostPath } from '@/lib/blogPosts';
 import { absoluteUrl, REGION, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
 // /llms.txt — a plain-Markdown map of the site for AI assistants and LLM
@@ -56,6 +57,9 @@ export async function GET() {
       const count = upcomingCount ? `, ${upcomingCount} upcoming event(s)` : '';
       return `- [${place.name}](${absoluteUrl(`/places/${place.slug}`)}): ${categoryLabel(place.category)}, ${where}${count}`;
     }),
+    '',
+    '## Blog',
+    ...BLOG_POSTS.map((p) => `- [${blogPostMetaTitle(p)}](${absoluteUrl(blogPostPath(p.slug))}): ${p.description}`),
     '',
     '## Upcoming events',
     ...upcoming.slice(0, MAX_EVENTS).map(({ e, more }) => {

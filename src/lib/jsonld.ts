@@ -234,6 +234,7 @@ export function blogPostJsonLd(post: BlogPost): Record<string, unknown> {
     ...(post.keywords?.length ? { keywords: post.keywords.join(', ') } : {}),
     image: [absoluteUrl(post.image)],
     datePublished: post.publishedAt,
+    dateModified: post.updatedAt ?? post.publishedAt,
     url,
     mainEntityOfPage: url,
     author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
