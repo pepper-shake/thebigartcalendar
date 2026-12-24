@@ -84,6 +84,19 @@ Sign-ups from `/waiting-list` (personal data, see [SECURITY.md](../SECURITY.md))
 | `updated_at` | timestamptz NOT NULL DEFAULT now() | last sign-up with this e-mail |
 
 
+## `description_translations`
+English versions of descriptions written in another language, one per distinct text. Created by hand with [scripts/translations/create-table.sql](../../scripts/translations/create-table.sql) (`CREATE TABLE IF NOT EXISTS`), not `db:push`. Flow: [product/description-translations.md](../product/description-translations.md).
+
+| Column | Type | Notes |
+|---|---|---|
+| `source_hash` | text PK | hash of the organiser's text, without our "Session x of y" line |
+| `source_text` | text NOT NULL | the original |
+| `language` | text | of the original, e.g. `pt` |
+| `english` | text | shown on the site; null = show the original |
+| `note` | text | why `english` is null (already English, failed checks) |
+| `model` | text | Claude model id |
+| `created_at` | timestamptz NOT NULL DEFAULT now() | |
+
 ## `event_stories`
 "Why it's worth going" stories on event pages, one per organiser page. Created by hand with [scripts/stories/create-table.sql](../../scripts/stories/create-table.sql) (`CREATE TABLE IF NOT EXISTS`), not `db:push`. Flow: [product/event-stories.md](../product/event-stories.md).
 

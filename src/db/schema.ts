@@ -151,3 +151,19 @@ export const eventStories = pgTable('event_stories', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
 }, (t) => [index('event_stories_source_url_idx').on(t.sourceUrl)]);
+
+// English versions of event descriptions the organiser wrote in another
+// language, by scripts/translations/translate.ts (docs/product/description-translations.md).
+// Kept apart from `events` because the daily scrape rewrites `events.description`.
+// One row per distinct text; `english` is null when there is nothing to show
+// (already English, or failed the checks: see `note`).
+// Added by hand (CREATE TABLE IF NOT EXISTS), like event_stories.
+export const descriptionTranslations = pgTable('description_translations', {
+  sourceHash: text('source_hash').primaryKey(),  // translationKey() of source_text
+  sourceText: text('source_text').notNull(),
+  language: text('language'),                    // of the original, e.g. 'pt'
+  english: text('english'),
+  note: text('note'),
+  model: text('model'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});

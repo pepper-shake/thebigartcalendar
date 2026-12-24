@@ -1,8 +1,9 @@
 import { unstable_cache } from 'next/cache';
-import { and, asc, eq, inArray, sql, type Column } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, sql, type Column } from 'drizzle-orm';
 import { db } from './index';
-import { eventStories, events, organiserDefaults, places, type Event, type Place } from './schema';
+import { descriptionTranslations, eventStories, events, organiserDefaults, places, type Event, type Place } from './schema';
 import { PORTUGAL_ONLY_MODE, VISIBLE_COUNTRIES } from '@/config/feature-flags';
+import { englishDescription } from '@/lib/description-translation';
 
 // Geographic feature flag, applied once here so every page (calendar, filters,
 // hubs, event/place pages, sitemap) sees the same restricted dataset. Returns
@@ -59,6 +60,20 @@ const toDate = <T extends Date | null>(v: T | string): T => (typeof v === 'strin
 /** An event row plus its organiser's default image (null if none set). */
 export type EventWithDefault = Event & { organiserDefaultImage: string | null };
 
+/** Source-text key → English description (docs/product/description-translations.md). */
+async function queryTranslations(): Promise<Map<string, string>> {
+  try {
+    const rows = await db
+      .select({ key: descriptionTranslations.sourceHash, english: descriptionTranslations.english })
+      .from(descriptionTranslations)
+      .where(isNotNull(descriptionTranslations.english));
+    return new Map(rows.map((r) => [r.key, r.english!]));
+  } catch {
+    // A database without the table yet: show descriptions as scraped.
+    return new Map();
+  }
+}
+
 async function queryAllEvents(): Promise<EventWithDefault[]> {
   const rows = await db
     .select({ event: events, organiserDefaultImage: organiserDefaults.imageUrl })
@@ -67,8 +82,13 @@ async function queryAllEvents(): Promise<EventWithDefault[]> {
     .where(and(eq(events.status, 'published'), visibleCountry(events.country)))
     .orderBy(asc(events.startDate));
 
+  const translations = await queryTranslations();
   return capPerSourceMonth(
-    rows.map((r) => ({ ...r.event, organiserDefaultImage: r.organiserDefaultImage })),
+    rows.map((r) => ({
+      ...r.event,
+      description: englishDescription(r.event.description, translations),
+      organiserDefaultImage: r.organiserDefaultImage,
+    })),
   );
 }
 
@@ -80,7 +100,7 @@ async function queryAllPlaces(): Promise<Place[]> {
     .orderBy(asc(places.name));
 }
 
-const cachedEvents = unstable_cache(queryAllEvents, ['all-events'], {
+const cachedEvents = unstable_cache(queryAllEvents, ['all-events', 'english-descriptions'], {
   revalidate: DB_CACHE_SECONDS,
   tags: ['events'],
 });
