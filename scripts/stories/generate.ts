@@ -5,7 +5,7 @@
 //   npm run stories:generate -- --limit 300  # first run / backfill
 //   npm run stories:generate -- --redo       # also rewrite drafts written with an older prompt.md
 //   npm run stories:generate -- --dry        # print, don't save
-//   npm run stories:generate -- --only <source_url>
+//   npm run stories:generate -- --only <source_url>   # (re)write one page, even if it has a draft
 //
 // Needs DATABASE_URL and ANTHROPIC_API_KEY. Runs daily after the scrape
 // (.github/workflows/scrape.yml); a failure there never turns the run red.
@@ -14,6 +14,7 @@ import { readFileSync } from 'fs';
 import Anthropic from '@anthropic-ai/sdk';
 import { neon } from '@neondatabase/serverless';
 import { MANUAL_STORIES } from './manual';
+import { CLAUDE_READ_SOURCES, wants, type StoryRow } from './wants';
 import { bannedPhrases, checkDraft, promptText, type Draft } from './checks';
 import { PORTUGAL_ONLY_MODE, VISIBLE_COUNTRIES } from '../../src/config/feature-flags';
 
@@ -57,9 +58,9 @@ type EventRow = {
   organiser_name: string | null;
   price: string | null;
   source_url: string;
+  source_name: string | null;
   d: string | null;
 };
-type StoryRow = { key: string; status: string; model: string | null; source_hash: string | null; prompt_version: string | null };
 
 /** One story per organiser page; per title when a page lists different events. */
 type Page = { key: string; sourceUrl: string; title: string | null; events: EventRow[] };
@@ -214,19 +215,20 @@ async function seedManual() {
   }
 }
 
-/** Should this page get a (new) story this run? */
-function wants(p: Page, row: StoryRow | undefined, sourceHash: string): boolean {
-  if (!row) return true;
-  if (row.model === 'manual' || row.status === 'approved' || row.status === 'hidden') return false;
-  if (row.source_hash !== sourceHash) return true; // the organiser changed the text
-  return REDO && row.status === 'draft' && row.prompt_version !== PROMPT_VERSION;
+/** A rewrite that came to nothing: keep the story on the site, and remember the
+ *  text it was tried with so the next run doesn't pay for it again. */
+async function keepOld(p: Page, sourceHash: string, note: string) {
+  if (DRY) return;
+  await sql`
+    UPDATE event_stories SET source_hash = ${sourceHash}, note = ${`kept the earlier story; ${note}`}
+    WHERE key = ${p.key} AND status = 'draft' AND coalesce(model, '') <> 'manual'`;
 }
 
 async function main() {
   await seedManual();
   const rows = (await sql`
     SELECT coalesce(title_override, title) AS title, type, start_date::text, start_time, end_time, venue, city, address,
-           organiser_name, price, source_url, coalesce(description_override, description) AS d
+           organiser_name, price, source_url, source_name, coalesce(description_override, description) AS d
     FROM events
     WHERE status = 'published' AND coalesce(end_date, start_date) >= current_date
       AND (${!PORTUGAL_ONLY_MODE} OR lower(country) = ANY(${VISIBLE_COUNTRIES.map((c) => c.toLowerCase())}))
@@ -237,13 +239,25 @@ async function main() {
     .filter((p) => !ONLY || p.sourceUrl === ONLY)
     .map((p) => ({ p, src: sourceOf(p) }))
     .map((x) => ({ ...x, sourceHash: x.src.hash }))
-    .filter((x) => wants(x.p, existing.get(x.p.key), x.sourceHash));
+    .filter((x) =>
+      wants(existing.get(x.p.key), x.sourceHash, {
+        claudeRead: x.p.events.some((e) => CLAUDE_READ_SOURCES.has(e.source_name ?? '')),
+        promptVersion: PROMPT_VERSION,
+        redo: REDO,
+        force: Boolean(ONLY),
+      }),
+    );
+  const hasDraft = (p: Page) => existing.get(p.key)?.status === 'draft';
 
   const thin = todo.filter((x) => x.src.description.length < MIN_SOURCE_CHARS);
   const rich = todo.filter((x) => x.src.description.length >= MIN_SOURCE_CHARS).slice(0, LIMIT);
   console.log(`[stories] prompt ${PROMPT_VERSION}; ${todo.length} pages need a story: ${thin.length} too thin, writing ${rich.length} (limit ${LIMIT})${DRY ? ' — dry run' : ''}`);
 
-  for (const x of thin) await save(x.p, { status: 'skipped', note: `thin source (${x.src.description.length} chars)`, sourceHash: x.sourceHash, model: 'none' });
+  for (const x of thin) {
+    const note = `thin source (${x.src.description.length} chars)`;
+    if (hasDraft(x.p)) await keepOld(x.p, x.sourceHash, note);
+    else await save(x.p, { status: 'skipped', note, sourceHash: x.sourceHash, model: 'none' });
+  }
 
   const tally = { written: 0, skipped: 0, errors: 0 };
   let next = 0;
@@ -258,7 +272,8 @@ async function main() {
             tally.written++;
             console.log(`\n✓ ${x.p.key}\n  [${r.story.angle}] ${r.story.body}\n  For you if ${r.story.forYouIf}`);
           } else {
-            await save(x.p, { status: 'skipped', note: r.skipped, sourceHash: x.sourceHash, model: MODEL });
+            if (hasDraft(x.p)) await keepOld(x.p, x.sourceHash, r.skipped ?? '');
+            else await save(x.p, { status: 'skipped', note: r.skipped, sourceHash: x.sourceHash, model: MODEL });
             tally.skipped++;
             console.log(`\n– ${x.p.key}\n  ${r.skipped}`);
           }
