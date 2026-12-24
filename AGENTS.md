@@ -15,6 +15,7 @@ See [README.md](README.md) for the product intro and [docs/README.md](docs/READM
 - `npm run places:sync` — upsert `scripts/places/places.ts` into the `places` table
 - `npm run events:manual` — upsert hand-entered events from `scripts/manual/events.ts` (venues with no scraper)
 - `npm run stories:generate` — write "Why it's worth going" stories for new event pages (Claude; also runs daily after the scrape). Style lives in `scripts/stories/prompt.md`; see [docs/product/event-stories.md](docs/product/event-stories.md)
+- `npm run descriptions:translate` — translate new non-English event descriptions (Claude Haiku; also runs daily after the scrape). See [docs/product/description-translations.md](docs/product/description-translations.md)
 - `npm run db:push` — apply schema to Neon · `npm run db:studio` — browse data
 
 ## What counts as done
@@ -41,6 +42,7 @@ See [README.md](README.md) for the product intro and [docs/README.md](docs/READM
 | Roadmap & in-flight work | [docs/exec-plans/](docs/exec-plans/) |
 | Event editing / curation | [docs/product/event-curation.md](docs/product/event-curation.md) |
 | Event stories (auto-written "Why it's worth going"; editable prompt) | [docs/product/event-stories.md](docs/product/event-stories.md) |
+| English descriptions (auto-translated from Portuguese) | [docs/product/description-translations.md](docs/product/description-translations.md) |
 | Portugal-only mode (feature flag) | [docs/product/portugal-only-mode.md](docs/product/portugal-only-mode.md) |
 | Places directory (add/edit places) | [docs/product/places.md](docs/product/places.md) |
 | Homepage + monthly editor's choice | [docs/product/homepage.md](docs/product/homepage.md) |
