@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { READER_MODEL, replyText } from '../lib/claude';
 import { makeId, upsertEvents } from '../lib/upsert';
 import type { NewEvent } from '../../src/db/schema';
 
@@ -165,8 +166,9 @@ async function readPoster(getClient: () => Anthropic, url: string): Promise<Post
   const client = getClient();
 
   const response = await client.messages.create({
-    model: 'claude-haiku-4-5',
-    max_tokens: 512,
+    model: READER_MODEL,
+    output_config: { effort: 'medium' },
+    max_tokens: 8000,
     messages: [
       {
         role: 'user',
@@ -185,7 +187,7 @@ Return a single JSON object, no markdown:
       },
     ],
   });
-  const text = response.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
+  const text = replyText(response);
   const json = text.match(/\{[\s\S]*\}/)?.[0];
   if (!json) return null;
   try {

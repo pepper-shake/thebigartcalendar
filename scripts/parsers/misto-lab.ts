@@ -19,6 +19,7 @@ interface ShopifyProduct {
   handle: string;
   title: string;
   body_html: string | null;
+  published_at: string | null;
   images: { src: string }[];
   variants: { title: string; price: string; available: boolean }[];
 }
@@ -45,6 +46,8 @@ export async function collect(): Promise<NewEvent[]> {
     imageUrl: p.images[0]?.src.split('?')[0] ?? null,
     text: [
       `Title: ${p.title}`,
+      // Settles the year of dates written without one.
+      p.published_at ? `Page published: ${p.published_at.slice(0, 10)}` : '',
       `Price: €${p.variants[0]?.price}`,
       p.variants.some((v) => v.available) ? '' : 'Status: sold out',
       stripHtml(p.body_html ?? ''),
