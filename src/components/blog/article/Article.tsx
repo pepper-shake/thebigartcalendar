@@ -108,15 +108,21 @@ export function Figure({
   caption,
   credit,
   priority,
+  position,
+  phoneRatio,
 }: {
   src: string;
   alt: string;
   width: number;
   height: number;
   caption?: React.ReactNode;
-  credit?: string;
+  credit?: React.ReactNode;
   /** The first photo of a post with no hero: load it eagerly (it is the LCP image). */
   priority?: boolean;
+  /** `variant="wide"` crops: which part of the photo to keep (CSS object-position). */
+  position?: string;
+  /** `variant="wide"`: the crop on phones, when 4 / 3 would cut the subject. */
+  phoneRatio?: string;
 }) {
   return (
     <figure className={styles.figure}>
@@ -127,6 +133,7 @@ export function Figure({
         height={height}
         sizes="(min-width: 1114px) 1030px, (min-width: 768px) calc(100vw - 84px), 100vw"
         priority={priority}
+        style={{ objectPosition: position, '--phone-ratio': phoneRatio } as React.CSSProperties}
       />
       {(caption || credit) && (
         <figcaption>
