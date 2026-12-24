@@ -186,6 +186,12 @@ const DAY_NAMES: Record<string, string> = {
   fri: 'Friday', sat: 'Saturday', sun: 'Sunday',
 };
 
+// Googlebot reads only the first 2 MB of a page's HTML. Listing all of Artlier's
+// 475 sessions here made the JSON-LD over 1 MB and Google cut it off mid-block
+// ("Unparsable structured data"). Every event has full JSON-LD on its own page.
+const MAX_PLACE_JSONLD_EVENTS = 20;
+
+/** `events` must be soonest first: only the first 20 are listed. */
 export function placeJsonLd(place: Place, events: ArtEvent[]): Record<string, unknown> {
   const url = absoluteUrl(`/places/${place.slug}`);
   const isOrgOnly = place.kind === 'organiser';
@@ -220,7 +226,7 @@ export function placeJsonLd(place: Place, events: ArtEvent[]): Record<string, un
       });
     if (specs.length) data.openingHoursSpecification = specs;
   }
-  if (events.length) data.event = events.map((e) => eventJsonLd(e));
+  if (events.length) data.event = events.slice(0, MAX_PLACE_JSONLD_EVENTS).map((e) => eventJsonLd(e));
   return data;
 }
 
