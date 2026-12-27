@@ -1,29 +1,21 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { READER_MODEL, replyText } from '../lib/claude';
 import { makeId, upsertEvents } from '../lib/upsert';
 import type { NewEvent } from '../../src/db/schema';
 
 const BASE = 'https://oficinamescla.com';
 const AGENDA = `${BASE}/en/agenda-workshops/`;
-const COURSES = `${BASE}/en/cursos-e-workshops/`;
 
 // Oficina Mescla is a printmaking studio in Porto (screenprinting, etching,
-// lithography, linocut, bookbinding). Its calendar page has NO dates in text —
-// each month (OUTUBRO, NOVEMBRO, …) shows one poster image per course/workshop,
-// named by month: /uploads/2026/07/OUT_seri.png, /2026/09/NOV_lito.png. The
-// dates ("06—27.10", "10.10") exist only inside the poster art, so Claude reads
-// each poster (vision) for its title and dates. Everything else — price,
-// schedule, description — comes from the fixed catalogue below, written from
-// /cursos-e-workshops/ (courses run 4 weekly 3-hour evening sessions; one-off
-// workshops are held "at varying times", so they get no start time).
+// lithography, linocut, bookbinding). Its calendar page lists months (JANEIRO,
+// …) with one poster image per course/workshop, each linking to a detail page
+// (/en/linogravura-jan-2027/) that has the dates, times and price as text:
+//   "30 JANEIRO SATURDAY 10am – 1pm 45€*"
+//   "4 SESSIONS TUESDAYS 6pm – 9pm 120€* … Session #1 — 05 JANEIRO …"
+// (Until Dec 2026 the posters weren't linked and Claude read the dates off the
+// art.) Titles and descriptions come from the fixed English catalogue below.
 
 interface Offer {
-  match: RegExp; // against the poster title Claude reads
+  match: RegExp; // against the detail page's title
   title: string;
-  kind: 'course' | 'workshop';
-  price: string | null;
-  start?: string; // courses: fixed evening slot
-  end?: string;
   description: string;
   tags: string[];
 }
@@ -32,10 +24,15 @@ interface Offer {
 // generic "seri…" course.
 const CATALOGUE: Offer[] = [
   {
+    match: /j[uú]nior/i,
+    title: 'Junior Printmaking Workshop (ages 8–13)',
+    description:
+      'Printmaking for children aged 8 to 13: scratch a drawing into recycled tetrapak or polypropylene with a drypoint tool, mix colours, then print, sign and number an edition of five prints to take home. Materials included.',
+    tags: ['printmaking', 'drypoint', 'kids', 'workshop', 'porto'],
+  },
+  {
     match: /monotip/i,
     title: 'Monotype Screenprinting Workshop',
-    kind: 'workshop',
-    price: null,
     description:
       'Screenprinting workshop on monotypes: paint and draw directly on the screen to pull unique, one-off prints instead of editions. Materials included.',
     tags: ['printmaking', 'screenprinting', 'monotype', 'workshop', 'porto'],
@@ -43,8 +40,6 @@ const CATALOGUE: Offer[] = [
   {
     match: /introdu[cç][aã]o [aà] serigrafia|stencil|intro.*screen/i,
     title: 'Introduction to Screenprinting Workshop',
-    kind: 'workshop',
-    price: '€45',
     description:
       'Three-hour introduction to hand-made screenprinting with cut stencils and colour overlays: prepare and clean a screen, print with a squeegee and take your one-off prints home. No experience needed; materials included.',
     tags: ['printmaking', 'screenprinting', 'workshop', 'porto'],
@@ -52,21 +47,13 @@ const CATALOGUE: Offer[] = [
   {
     match: /seri\s*ter|screenprinting course/i,
     title: 'SeriTerças — Screenprinting Course',
-    kind: 'course',
-    price: '€120 (4 sessions)',
-    start: '18:00',
-    end: '21:00',
     description:
-      'Four Tuesday-evening sessions covering the full screenprinting process: hand-made and digital film positives, emulsion and exposure, registration, printing and cleaning. Level I participants leave with two numbered, signed editions of ten 35×50 cm prints in 2–3 colours; Level II continues with your own editions. All materials included.',
+      'Four Tuesday-evening sessions covering the full screenprinting process: hand-made and digital film positives, emulsion and exposure, registration, printing and cleaning. Level I participants leave with two numbered, signed editions of 35×50 cm prints in 2–3 colours; Level II continues with your own editions. All materials included.',
     tags: ['printmaking', 'screenprinting', 'course', 'porto'],
   },
   {
     match: /calco|etching|gravura em metal/i,
     title: 'CalcoQuartas — Etching Course',
-    kind: 'course',
-    price: '€140 (4 sessions)',
-    start: '18:00',
-    end: '21:00',
     description:
       'Four Wednesday-evening sessions in chalcography: preparing a zinc plate, drypoint, varnish drawing and acid etching with aquatint, through to printing a numbered, signed edition. All materials included.',
     tags: ['printmaking', 'etching', 'course', 'porto'],
@@ -74,10 +61,6 @@ const CATALOGUE: Offer[] = [
   {
     match: /lito/i,
     title: 'LitoQuintas — Lithography Course',
-    kind: 'course',
-    price: '€140 (4 sessions)',
-    start: '18:00',
-    end: '21:00',
     description:
       'Four Thursday-evening sessions in stone lithography: preparing the stone, drawing, etching, proofing and printing an edition of ten prints in one or two colours, signed and numbered. All materials included.',
     tags: ['printmaking', 'lithography', 'course', 'porto'],
@@ -85,8 +68,6 @@ const CATALOGUE: Offer[] = [
   {
     match: /lino/i,
     title: 'Linocut Workshop',
-    kind: 'workshop',
-    price: '€45',
     description:
       'Three-hour introduction to relief printing: design, carve and print a linoleum block, learning the gouges, rollers and hand-printing techniques. Take home an edition of five prints in one or two colours. No experience needed; materials included.',
     tags: ['printmaking', 'linocut', 'workshop', 'porto'],
@@ -94,8 +75,6 @@ const CATALOGUE: Offer[] = [
   {
     match: /tetrapak|polipropileno|polypropylene|pl[aá]stic/i,
     title: 'Tetrapak & Polypropylene Printmaking Workshop',
-    kind: 'workshop',
-    price: '€45',
     description:
       'Three-hour introduction to intaglio printmaking on everyday matrices: draw and scratch into recycled tetrapak and polypropylene with drypoint tools, ink them and print on an etching press. No experience needed; materials included.',
     tags: ['printmaking', 'drypoint', 'workshop', 'porto'],
@@ -103,8 +82,6 @@ const CATALOGUE: Offer[] = [
   {
     match: /japon|japanese/i,
     title: 'Japanese Bookbinding Workshop (with Alfaiate do Livro)',
-    kind: 'workshop',
-    price: '€60',
     description:
       'Four-hour introduction to Japanese stab binding with Catarina Azevedo of Alfaiate do Livro: learn the basic method and a more complex stitch pattern, then bind a notebook to take home. Bring your own papers and threads to personalise it if you like.',
     tags: ['bookbinding', 'workshop', 'porto'],
@@ -112,148 +89,165 @@ const CATALOGUE: Offer[] = [
   {
     match: /encaderna|bookbinding/i,
     title: 'Traditional Bookbinding Workshop (with Alfaiate do Livro)',
-    kind: 'workshop',
-    price: '€60',
     description:
       'Four-hour introduction to traditional bookbinding with Catarina Azevedo of Alfaiate do Livro: build a small hardcover pocket notebook from scratch to take home.',
     tags: ['bookbinding', 'workshop', 'porto'],
   },
 ];
 
-const MONTH_ABBR: Record<string, number> = {
-  JAN: 1, FEV: 2, MAR: 3, ABR: 4, MAI: 5, JUN: 6,
-  JUL: 7, AGO: 8, SET: 9, OUT: 10, NOV: 11, DEZ: 12,
+// Portuguese and English month names; the first three letters identify a month.
+const MONTHS: Record<string, number> = {
+  JAN: 1, FEV: 2, FEB: 2, MAR: 3, ABR: 4, APR: 4, MAI: 5, MAY: 5, JUN: 6,
+  JUL: 7, AGO: 8, AUG: 8, SET: 9, SEP: 9, OUT: 10, OCT: 10, NOV: 11, DEZ: 12, DEC: 12,
 };
+const MONTH_NAME =
+  '(?:janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro' +
+  '|january|february|march|april|may|june|july|august|september|october|november|december)';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Poster images on the calendar page, keyed by URL, with the month from the filename. */
-function posters(html: string): { url: string; month: number }[] {
-  const found = new Map<string, number>();
-  for (const m of html.matchAll(/https?:\/\/[^"'\s]*?\/wp-content\/uploads\/\d{4}\/\d{2}\/([A-Z]{3})_[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)/g)) {
-    const month = MONTH_ABBR[m[1]];
-    // Normalise the Jetpack CDN (i0.wp.com/…) and query variants to one URL.
-    const url = m[0].replace(/^https?:\/\/i\d\.wp\.com\//, 'https://');
-    if (month && !found.has(url)) found.set(url, month);
+const toText = (html: string) =>
+  html
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+export interface Poster {
+  image: string;
+  link: string | null;
+}
+
+/**
+ * Posters in the calendar (everything from the first month heading to the
+ * footer). No month heading at all = an empty calendar, which is fine; a month
+ * without a single poster means the layout changed.
+ */
+export function posters(html: string): Poster[] {
+  if (!/agenda|calendar/i.test(toText(html.match(/<h1[\s\S]*?<\/h1>|<title>[\s\S]*?<\/title>/i)?.[0] ?? ''))) {
+    throw new Error('Calendar page not recognised (layout changed?)');
   }
-  return [...found].map(([url, month]) => ({ url, month }));
-}
+  const start = html.search(new RegExp(`<h[1-6][^>]*>\\s*(?:<[^>]+>\\s*)*${MONTH_NAME}\\b`, 'i'));
+  if (start === -1) return [];
+  const footer = html.indexOf('<footer', start);
+  const section = html.slice(start, footer === -1 ? undefined : footer);
 
-interface PosterReading {
-  title: string;
-  level: string | null;
-  start: string; // "DD.MM"
-  end: string | null;
-}
-
-// Posters already read (by filename), so each poster costs one Claude call at
-// most — and the calendar keeps working if the API is unavailable. Add new
-// readings here when a run logs one; unknown posters are read by Claude.
-const KNOWN: Record<string, PosterReading> = {
-  'OUT_seri.png': { title: 'SeriTerças', level: 'nível I', start: '06.10', end: '27.10' },
-  'OUT_jap-2.png': { title: 'Encadernação Japonesa', level: null, start: '10.10', end: null },
-  'OUT_tetra.png': { title: 'Gravura em Tetrapak + Polipropileno', level: null, start: '17.10', end: null },
-  'OUT_lino.png': { title: 'Linogravura', level: null, start: '24.10', end: null },
-  'NOV_seri.png': { title: 'SeriTerças', level: 'nível II', start: '03.11', end: '24.11' },
-  'NOV_lito.png': { title: 'LitoQuintas', level: null, start: '05.11', end: '26.11' },
-  'NOV_intro.png': { title: 'Introdução à Serigrafia', level: null, start: '14.11', end: null },
-  'NOV_monotipia.png': { title: 'Monotipia em Serigrafia', level: null, start: '28.11', end: null },
-};
-
-async function readPoster(getClient: () => Anthropic, url: string): Promise<PosterReading | null> {
-  const known = KNOWN[url.split('/').pop() ?? ''];
-  if (known) return known;
-  const client = getClient();
-
-  const response = await client.messages.create({
-    model: READER_MODEL,
-    output_config: { effort: 'medium' },
-    max_tokens: 8000,
-    messages: [
-      {
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'url', url } },
-          {
-            type: 'text',
-            text: `This is a poster for a printmaking course or workshop at Oficina Mescla (Porto). Read ONLY the text printed on it.
-Return a single JSON object, no markdown:
-{"title": the big title text as printed (e.g. "SeriTerças", "Linogravura", "Encadernação Japonesa"),
- "level": the level if printed (e.g. "nível I", "nível II") or null,
- "start": the first date as "DD.MM",
- "end": the last date as "DD.MM" if a range is printed (e.g. "06—27.10" → start "06.10", end "27.10"), else null}`,
-          },
-        ],
-      },
-    ],
-  });
-  const text = replyText(response);
-  const json = text.match(/\{[\s\S]*\}/)?.[0];
-  if (!json) return null;
-  try {
-    const r = JSON.parse(json) as PosterReading;
-    return r.title && /^\d{1,2}\.\d{1,2}$/.test(r.start) ? r : null;
-  } catch {
-    return null;
+  const found = new Map<string, Poster>();
+  for (const [figure] of section.matchAll(/<figure\b[\s\S]*?<\/figure>/g)) {
+    const src = figure.match(/<img\b[^>]*?\ssrc="([^"?]+)/)?.[1];
+    if (!src) continue;
+    // Normalise the Jetpack CDN (i0.wp.com/…) to the original URL.
+    const image = src.replace(/^https?:\/\/i\d\.wp\.com\//, 'https://');
+    const href = figure.match(/<a\b[^>]*?\shref="(https:\/\/oficinamescla\.com\/[^"]+)"/)?.[1] ?? null;
+    // A lightbox link points at the image itself, not at a page.
+    const link = href && !href.includes('/wp-content/') ? href : null;
+    if (!found.has(image)) found.set(image, { image, link });
   }
+  if (found.size === 0) throw new Error('Calendar lists a month but no posters (layout changed?)');
+  return [...found.values()];
 }
 
-export async function run(): Promise<void> {
-  const res = await fetch(AGENDA);
+export interface Details {
+  title: string; // "Linogravura", "Seriterças I"
+  dates: string[]; // every session, YYYY-MM-DD
+  startTime: string | null;
+  endTime: string | null;
+  price: string | null;
+}
+
+/** Read one course/workshop page; null when it has no title or date. */
+export function details(html: string, now = new Date()): Details | null {
+  // "Linogravura, JAN 2027 – Oficina Mescla"
+  const heading = toText(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? '').replace(/\s+[–-]\s+Oficina Mescla$/i, '');
+  const title = heading.replace(/,\s*[A-Za-zç]{3,}\.?\s+\d{4}$/, '').trim();
+  const titleYear = Number(heading.match(/\b(20\d{2})$/)?.[1]) || null;
+
+  // The facts sit above "Registration – …"; below it is the sign-up deadline,
+  // which must not be read as a session.
+  const text = toText(html).split(/\bRegistration\b|\bInscri[cç]/i)[0];
+  const dates: string[] = [];
+  let year = titleYear;
+  let previousMonth = 0;
+  for (const m of text.matchAll(new RegExp(`\\b(\\d{1,2})\\s+(${MONTH_NAME})\\b`, 'gi'))) {
+    const month = MONTHS[m[2].slice(0, 3).toUpperCase()];
+    // No year on the page: a month more than ~2 behind today is next year's.
+    year ??= now.getUTCFullYear() + (month < now.getUTCMonth() + 1 - 2 ? 1 : 0);
+    if (month < previousMonth) year++; // sessions running from December into January
+    previousMonth = month;
+    dates.push(`${year}-${pad(month)}-${pad(Number(m[1]))}`);
+  }
+  if (!title || dates.length === 0) return null;
+
+  // "6pm – 9pm", "9:30am – 1:30pm", "10H00 – 12H30"
+  const clock = '(\\d{1,2})(?:[:hH](\\d{2})?)?\\s*(am|pm)?';
+  const t = text.match(new RegExp(`\\b${clock}\\s*[–—-]\\s*${clock}(?=\\s)`, 'i'));
+  const time = (h: string, min?: string, half?: string) =>
+    `${pad(half ? (Number(h) % 12) + (/pm/i.test(half) ? 12 : 0) : Number(h))}:${min ?? '00'}`;
+
+  const price = text.match(/(\d+(?:[.,]\d{2})?)\s*€|€\s*(\d+(?:[.,]\d{2})?)/);
+  return {
+    title,
+    dates,
+    startTime: t ? time(t[1], t[2], t[3]) : null,
+    endTime: t ? time(t[4], t[5], t[6]) : null,
+    price: price ? `€${price[1] ?? price[2]}` : null,
+  };
+}
+
+async function getHtml(url: string): Promise<string> {
+  const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const list = posters(await res.text());
-  if (list.length === 0) throw new Error('No calendar posters found (filename pattern changed?)');
+  return res.text();
+}
 
-  // Only constructed if a poster isn't in KNOWN (it needs ANTHROPIC_API_KEY).
-  let client: Anthropic | null = null;
+/** Upcoming courses and workshops, without writing anything. */
+export async function collect(): Promise<NewEvent[]> {
+  const list = posters(await getHtml(AGENDA));
   const now = new Date();
   const today = now.toISOString().split('T')[0];
   const events: NewEvent[] = [];
+  let read = 0;
 
-  for (const { url, month: fileMonth } of list) {
-    let reading: PosterReading | null = null;
+  for (const { image, link } of list) {
+    if (!link) {
+      console.warn(`[Oficina Mescla] poster without a detail page: ${image}, skipping`);
+      continue;
+    }
+    let page: Details | null;
     try {
-      reading = await readPoster(() => (client ??= new Anthropic()), url);
+      page = details(await getHtml(link), now);
     } catch (err) {
-      console.warn(`[Oficina Mescla] could not read ${url}:`, err instanceof Error ? err.message : err);
+      console.warn(`[Oficina Mescla] could not read ${link}:`, err instanceof Error ? err.message : err);
       continue;
     }
-    if (!reading) {
-      console.warn(`[Oficina Mescla] no title/date on poster ${url}, skipping`);
+    if (!page) {
+      console.warn(`[Oficina Mescla] no title/date on ${link}, skipping`);
       continue;
     }
-    const offer = CATALOGUE.find((o) => o.match.test(reading.title));
+    read++;
+    const { title: name, dates, startTime, endTime, price } = page;
+    const offer = CATALOGUE.find((o) => o.match.test(name));
     if (!offer) {
-      console.warn(`[Oficina Mescla] unknown offer "${reading.title}" (${url}), skipping`);
+      console.warn(`[Oficina Mescla] unknown offer "${name}" (${link}), add it to CATALOGUE; skipping`);
       continue;
     }
-
-    // "DD.MM" → date; the year is the poster month's next occurrence (a month
-    // more than ~2 months behind today is taken to be next year's).
-    const toDate = (ddmm: string) => {
-      const [d, m] = ddmm.split('.').map(Number);
-      const month = m || fileMonth;
-      const year = month < now.getUTCMonth() + 1 - 2 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
-      return `${year}-${pad(month)}-${pad(d)}`;
-    };
-    const startDate = toDate(reading.start);
-    const lastDate = reading.end ? toDate(reading.end) : null;
+    const startDate = dates[0];
     if (startDate < today) continue; // upcoming only (no extract.ts guard here)
 
-    const level = reading.level?.replace(/n[ií]vel/i, 'Level').trim() ?? null;
-    const title = level ? `${offer.title}, ${level}` : offer.title;
+    const level = name.match(/\b(I{1,3})$/)?.[1];
+    const title = level ? `${offer.title}, Level ${level}` : offer.title;
 
     // A course is one event on its first session; the sessions are listed.
     let description = offer.description;
-    if (offer.kind === 'course' && lastDate) {
-      const sessions: string[] = [];
-      for (let t = Date.parse(`${startDate}T12:00:00Z`); t <= Date.parse(`${lastDate}T12:00:00Z`); t += 7 * 86400000) {
-        const d = new Date(t);
-        sessions.push(`${d.getUTCDate()}/${d.getUTCMonth() + 1}`);
-      }
-      description = `${sessions.length} sessions: ${sessions.join(', ')}, ${offer.start}–${offer.end}. ${description}`;
+    if (dates.length > 1) {
+      const sessions = dates.map((d) => `${Number(d.slice(8))}/${Number(d.slice(5, 7))}`).join(', ');
+      const hours = startTime && endTime ? `, ${startTime}–${endTime}` : '';
+      description = `${dates.length} sessions: ${sessions}${hours}. ${description}`;
     }
-    if (level === 'Level II') description += ' Level II requires having completed Level I.';
+    if (level === 'II') description += ' Level II requires having completed Level I.';
 
     events.push({
       id: makeId(AGENDA, title, startDate),
@@ -261,8 +255,8 @@ export async function run(): Promise<void> {
       type: 'workshop',
       startDate,
       endDate: null,
-      startTime: offer.start ?? null,
-      endTime: offer.end ?? null,
+      startTime,
+      endTime,
       venue: 'Oficina Mescla',
       venueUrl: `${BASE}/`,
       city: 'Porto',
@@ -271,17 +265,23 @@ export async function run(): Promise<void> {
       organiserName: 'Oficina Mescla',
       organiserUrl: `${BASE}/`,
       description,
-      imageUrl: url,
-      ticketsUrl: COURSES,
-      price: level === 'Level II' && offer.kind === 'course' ? null : offer.price,
+      imageUrl: image,
+      ticketsUrl: link,
+      price: price && dates.length > 1 ? `${price} (${dates.length} sessions)` : price,
       tags: offer.tags,
       sourceUrl: AGENDA,
       sourceName: 'Oficina Mescla',
-      externalId: url.split('/').pop() ?? null,
+      externalId: link.split('/').filter(Boolean).pop() ?? null,
       scrapedAt: new Date(),
     });
   }
 
+  // One odd page only warns; none readable means the source needs a fix.
+  if (list.length > 0 && read === 0) throw new Error(`None of ${list.length} calendar poster(s) could be read (layout changed?)`);
   console.log(`[Oficina Mescla] ${events.length} upcoming course(s)/workshop(s) from ${list.length} poster(s)`);
-  await upsertEvents(events);
+  return events;
+}
+
+export async function run(): Promise<void> {
+  await upsertEvents(await collect());
 }
