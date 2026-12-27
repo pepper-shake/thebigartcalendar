@@ -10,6 +10,9 @@ export const SITE_URL = (
 
 export const SITE_NAME = 'The Big Art Calendar';
 
+/** The site's Instagram (@thebigartcalendar): footer link + Organization `sameAs`. */
+export const INSTAGRAM_URL = 'https://www.instagram.com/thebigartcalendar/';
+
 // Region wording for titles/descriptions/copy, tied to PORTUGAL_ONLY_MODE so the
 // site's words match what it shows. Use these instead of writing "Europe".
 export const REGION = PORTUGAL_ONLY_MODE ? 'Portugal' : 'Europe';
