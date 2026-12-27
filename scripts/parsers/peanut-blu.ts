@@ -10,8 +10,8 @@ const INSTAGRAM = 'https://www.instagram.com/peanut.blu/';
 // Peanut Blu is an arts & crafts studio in Lisbon (walk-ins + weekly
 // workshops: mosaic, resin, embroidery, "& Sip" evenings…). Its Carrd site
 // posts each month's programme only as a calendar image, captioned/alt-texted
-// "October Schedule" etc. Claude reads the workshops off that image (vision,
-// like oficina-mescla.ts); walk-in hours are skipped. Booking is by Instagram DM.
+// "October Schedule" etc. Claude reads the workshops off that image
+// (vision); walk-in hours are skipped. Booking is by Instagram DM.
 
 // Workshop photos on the site, alt-texted by craft. A workshop whose title
 // shares a word with one of these gets that photo; otherwise the calendar.
